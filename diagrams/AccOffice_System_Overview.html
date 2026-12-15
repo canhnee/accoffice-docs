@@ -349,15 +349,15 @@
           <rect x="935" y="255" width="252" height="291" rx="10" fill="#fafafa" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
           <text x="1061" y="276" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">Hệ thống Ngoài (Gọi API / Xuất tệp)</text>
 
-          <!-- COLUMN 0: Users -->
-          <g transform="translate(65, 220)">
+          <!-- COLUMN 0: Users (shifted right to x=78 so no left-clipping) -->
+          <g transform="translate(78, 220)">
             <circle cx="0" cy="0" r="14" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.8"/>
             <line x1="0" y1="14" x2="0" y2="48" stroke="#0f172a" stroke-width="1.8"/>
             <line x1="-20" y1="26" x2="20" y2="26" stroke="#0f172a" stroke-width="1.8"/>
             <line x1="0" y1="48" x2="-15" y2="72" stroke="#0f172a" stroke-width="1.8"/>
             <line x1="0" y1="48" x2="15" y2="72" stroke="#0f172a" stroke-width="1.8"/>
             <text x="0" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Nhân sự Nội bộ</text>
-            <text x="0" y="108" text-anchor="middle" font-size="10.5" fill="#475569">Admin · KTT · Kế toán · CSKH</text>
+            <text x="0" y="108" text-anchor="middle" font-size="10" fill="#475569">Admin · KTT · KT · CSKH</text>
           </g>
 
           <!-- COLUMN 1: Frontend & Client Engines -->
@@ -468,39 +468,38 @@
           <rect x="952" y="500" width="218" height="38" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
           <text x="1061" y="523" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">MISA SME / AMIS (3 file .xlsx)</text>
 
-          <!-- ARROWS: User -> SPA -->
-          <line x1="95" y1="220" x2="176" y2="136" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrBlue)"/>
-          <text x="122" y="160" font-size="10" font-weight="600" fill="#1d4ed8">HTTPS</text>
+          <!-- ARROWS: User -> Tầng 1 (1 clean arrow) -->
+          <line x1="102" y1="250" x2="163" y2="250" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <text x="132" y="242" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">HTTPS</text>
 
-          <!-- ARROWS: SPA -> Gateway -->
-          <line x1="357" y1="134" x2="436" y2="146" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrBlue)"/>
-          <line x1="357" y1="242" x2="436" y2="254" stroke="#475569" stroke-width="1.4" marker-end="url(#arrDark)"/>
-          <line x1="357" y1="356" x2="436" y2="362" stroke="#475569" stroke-width="1.4" marker-end="url(#arrDark)"/>
-          <text x="396" y="130" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">REST API</text>
+          <!-- ARROWS: Tầng 1 -> Tầng 2 (1 clean container-to-container arrow) -->
+          <line x1="370" y1="250" x2="423" y2="250" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <text x="396" y="240" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">REST API</text>
 
-          <!-- ARROWS: Gateway -> Backend Services -->
-          <line x1="597" y1="146" x2="676" y2="128" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrBlue)"/>
-          <line x1="597" y1="254" x2="676" y2="217" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrBlue)"/>
-          <line x1="597" y1="262" x2="676" y2="305" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrBlue)"/>
-          <line x1="597" y1="362" x2="676" y2="392" stroke="#475569" stroke-width="1.4" marker-end="url(#arrDark)"/>
-          <line x1="597" y1="466" x2="676" y2="478" stroke="#475569" stroke-width="1.4" marker-end="url(#arrDark)"/>
-          <text x="636" y="120" text-anchor="middle" font-size="10" fill="#1d4ed8">RBAC OK</text>
+          <!-- ARROWS: Tầng 2 -> Tầng 3 (1 clean container-to-container arrow) -->
+          <line x1="610" y1="250" x2="663" y2="250" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <text x="636" y="240" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">RBAC OK</text>
 
-          <!-- ARROWS: Backend -> DB & MinIO -->
-          <line x1="877" y1="128" x2="950" y2="85" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrTeal)"/>
-          <line x1="877" y1="210" x2="950" y2="100" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrTeal)"/>
-          <text x="916" y="82" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f766e">SQL</text>
+          <!-- CLEAN ORTHOGONAL BUS: Tầng 3 -> Lưu trữ Nội bộ (Top-Right, x=914) -->
+          <line x1="877" y1="128" x2="914" y2="128" stroke="#0f766e" stroke-width="1.5"/>
+          <line x1="877" y1="215" x2="914" y2="215" stroke="#0f766e" stroke-width="1.5"/>
+          <line x1="877" y1="305" x2="914" y2="305" stroke="#0f766e" stroke-width="1.5"/>
+          <line x1="877" y1="478" x2="914" y2="478" stroke="#0f766e" stroke-width="1.5"/>
+          <line x1="914" y1="92" x2="914" y2="478" stroke="#0f766e" stroke-width="1.8"/>
 
-          <line x1="877" y1="305" x2="950" y2="180" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrTeal)"/>
-          <line x1="877" y1="468" x2="950" y2="202" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrTeal)"/>
-          <text x="914" y="168" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f766e">S3 API</text>
+          <line x1="914" y1="92" x2="950" y2="92" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrTeal)"/>
+          <text x="932" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">SQL</text>
 
-          <!-- ARROWS: Backend -> External Systems -->
-          <line x1="877" y1="145" x2="950" y2="312" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
-          <line x1="877" y1="388" x2="950" y2="366" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
-          <line x1="877" y1="488" x2="950" y2="420" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
-          <line x1="877" y1="406" x2="950" y2="472" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
-          <line x1="877" y1="230" x2="950" y2="518" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+          <line x1="914" y1="186" x2="950" y2="186" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrTeal)"/>
+          <text x="932" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">S3</text>
+
+          <!-- CLEAN ORTHOGONAL BUS: Tầng 3 -> Hệ thống Ngoài (Bottom-Right, x=924) -->
+          <line x1="924" y1="312" x2="924" y2="519" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="914" y1="312" x2="950" y2="312" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
+          <line x1="924" y1="366" x2="950" y2="366" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
+          <line x1="924" y1="420" x2="950" y2="420" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
+          <line x1="924" y1="472" x2="950" y2="472" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrDark)"/>
+          <line x1="924" y1="519" x2="950" y2="519" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrBlue)"/>
         </svg>
       </div>
     </div>
