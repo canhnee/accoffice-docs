@@ -390,7 +390,7 @@
           </div>
           <div class="node-row">
             <div class="mini-node src-gitlab"><div class="title">CSDL Quan hệ (19 Bảng)</div><div class="sub">13 bảng gốc GitLab + 6 bảng mới (Gia hạn, Duyệt, Ký số...)</div></div>
-            <div class="mini-node src-gitlab"><div class="title">Object Storage (R2/S3)</div><div class="sub">Mẫu DOCX · Bộ cài &gt;100MB · Biểu mẫu NH · PDF ký số</div></div>
+            <div class="mini-node src-own"><div class="title">MinIO Object Storage</div><div class="sub">Đa định dạng: Folder · ZIP/RAR · Ảnh · PDF · DOCX · Bộ cài &gt;100MB</div></div>
           </div>
         </div>
       </div>
@@ -694,7 +694,7 @@ flowchart LR
         end
         subgraph DATA["Lưu trữ Nội bộ"]
             DB[("CSDL Quan hệ<br/>19 Bảng")]
-            R2[("Object Storage<br/>DOCX &amp; File &gt;100MB")]
+            R2[("MinIO Object Storage<br/>Folder · ZIP/RAR · Ảnh · DOCX · &gt;100MB")]
         end
     end
 
@@ -717,6 +717,7 @@ flowchart LR
     P_AR -->|SQL| DB
     P_DOC -->|SQL| DB
     P_DOC -->|Tệp DOCX| R2
+    P_EXT -->|Folder/ZIP/Ảnh/PDF| R2
     P_EXT -->|Audit &amp; Cache| DB
 
     P_EXT -.->|HTTPS GET| E_MST
@@ -729,9 +730,9 @@ flowchart LR
     classDef htech fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,color:#0f172a
     classDef own fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 
-    class CENG,P_CRM,P_AR,P_DOC,DB,R2,E_MST,E_AI gitlab
+    class CENG,P_CRM,P_AR,P_DOC,DB,E_MST,E_AI gitlab
     class E_INV,E_SIGN htech
-    class SPA,GW,P_EXT,E_MISA own
+    class SPA,GW,P_EXT,R2,E_MISA own
       </div>
     </div>
 
@@ -920,9 +921,9 @@ stateDiagram-v2
         <tr>
           <td><strong>Kho Tài liệu &amp; Tri thức</strong></td>
           <td><span class="badge badge-inhouse">Tự xây dựng</span></td>
-          <td><code>/api/files</code> · Object Storage</td>
-          <td>Upload &gt;100MB (Presigned)</td>
-          <td>Phân vùng mật bảo vệ bằng RBAC; 40 biểu mẫu NH đầy đủ; bài viết Markdown chống XSS.</td>
+          <td><code>/api/files</code> · MinIO (S3)</td>
+          <td>Upload &gt;100MB (Presigned/Multipart)</td>
+          <td>Lưu cây thư mục, ZIP/RAR, Ảnh, PDF, DOCX, bộ cài; phân vùng mật RBAC &amp; Markdown chống XSS.</td>
         </tr>
         <tr>
           <td><strong>Cổng Tra cứu MST &amp; HĐĐT</strong></td>
