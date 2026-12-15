@@ -155,7 +155,7 @@
     }
     .mini-node.src-gitlab { background: #fff7ed; border: 1.5px solid #ea580c; }
     .mini-node.src-htech { background: #f5f3ff; border: 1.5px solid #7c3aed; }
-    .mini-node.src-own { background: #eff6ff; border: 1.5px solid #1d4ed8; }
+    .mini-node.src-own { background: #f1f5f9; border: 1.5px solid #64748b; }
     .src-legend {
       display: flex;
       gap: 14px;
@@ -171,7 +171,7 @@
     .src-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
     .dot-gitlab { background: #fff7ed; border: 1.5px solid #ea580c; }
     .dot-htech { background: #f5f3ff; border: 1.5px solid #7c3aed; }
-    .dot-own { background: #eff6ff; border: 1.5px solid #1d4ed8; }
+    .dot-own { background: #f1f5f9; border: 1.5px solid #64748b; }
     .mini-node .title { font-weight: 600; font-size: 12.5px; color: var(--text); margin-bottom: 2px; }
     .mini-node .sub { font-size: 11.5px; color: var(--muted); }
     .arrow-down { text-align: center; font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; padding: 2px 0; }
@@ -320,7 +320,7 @@
       <strong>Quy ước màu nguồn gốc:</strong>
       <span><span class="src-dot dot-gitlab"></span><strong>Màu Cam:</strong> Tham khảo từ Source GitLab</span>
       <span><span class="src-dot dot-htech"></span><strong>Màu Tím:</strong> Tham khảo từ Web htechvn.net</span>
-      <span><span class="src-dot dot-own"></span><strong>Màu Mặc định (Xanh):</strong> Phần của mình tự thiết kế / nâng cấp &amp; tích hợp ngoài</span>
+      <span><span class="src-dot dot-own"></span><strong>Màu Xám (Mặc định):</strong> Phần của mình tự thiết kế / nâng cấp &amp; tích hợp ngoài</span>
     </div>
     <div class="arch-stack">
       <div class="layer-box inhouse">
@@ -575,7 +575,7 @@
           <path d="M 98 815 L 28 815 L 28 705" fill="none" stroke="#0f172a" stroke-width="1.3"/>
 
           <!-- Single-column Use Cases (cx=500, rx=160) -> Color-coded by source! -->
-          <ellipse cx="500" cy="145" rx="160" ry="24" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <ellipse cx="500" cy="145" rx="160" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
           <text x="500" y="149" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Đăng nhập Password &amp; TOTP 2FA (Mới)</text>
 
           <ellipse cx="500" cy="215" rx="160" ry="24" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
@@ -599,7 +599,7 @@
           <ellipse cx="500" cy="665" rx="160" ry="24" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
           <text x="500" y="669" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Xuất 3 tệp Import MISA (GitLab Đề xuất)</text>
 
-          <ellipse cx="500" cy="740" rx="160" ry="24" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <ellipse cx="500" cy="740" rx="160" ry="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
           <text x="500" y="744" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Khóa sổ &amp; Phê duyệt KTT (Mới)</text>
 
           <ellipse cx="500" cy="818" rx="160" ry="24" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
@@ -727,7 +727,7 @@ flowchart LR
 
     classDef gitlab fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#0f172a
     classDef htech fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,color:#0f172a
-    classDef own fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
+    classDef own fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 
     class CENG,P_CRM,P_AR,P_DOC,DB,R2,E_MST,E_AI gitlab
     class E_INV,E_SIGN htech
