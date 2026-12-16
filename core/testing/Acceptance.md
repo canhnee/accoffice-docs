@@ -15,9 +15,11 @@
 | ADM-003 | Lọc theo người dùng, hành động, ngày và chuyển trang. Kiểm tra chi tiết sửa tài khoản và cấu hình | Mới nhất trước, đúng giờ Việt Nam, xem được giá trị trước và sau. Không có mật khẩu, JWT hay thao tác sửa, xóa |
 | ADM-005 | Sửa VAT, thêm giá gói và pháp nhân, lưu và mở lại. Vào công cụ Thuế. Thử giá âm, lẻ và tên gói trùng | Thuế suất mặc định khớp, kể cả 0%. Dữ liệu sai bị từ chối, cấu hình đã lưu được giữ nguyên |
 
+Trong cấu hình dev, kiểm tra thêm nút Đăng nhập nhanh tài khoản dev khi các ô nhập đang trống. Nút gửi admin/admin123 qua API thông thường, có trạng thái chờ và cho thử lại nếu lỗi. DEV_LOGIN_ENABLED=true khôi phục tài khoản admin ở lần khởi động backend kế tiếp.
+
 ## Chạy thử tại máy phát triển
 
-Xem [hướng dẫn local](../../LOCAL-DEVELOPMENT.md). Hạ tầng nằm trong docs/compose.yaml với project accouting-office, BE và FE chạy trên máy. Tại thư mục acc-office chạy lệnh sau.
+Xem [hướng dẫn local](../../README.md#chạy-local). Hạ tầng nằm trong docs/docker-compose.yaml với project accouting-office, BE và FE chạy trên máy. Tại thư mục acc-office chạy lệnh sau.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File docs/scripts/Start-Local.ps1

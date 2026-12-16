@@ -3,7 +3,7 @@ param([switch]$SkipBuild)
 & "$PSScriptRoot/Initialize-Local.ps1"
 
 $settings = Read-LocalSettings
-& docker compose --project-directory $script:LocalDocsRoot -f (Join-Path $script:LocalDocsRoot 'compose.yaml') up -d --wait --wait-timeout 90
+& docker compose --project-directory $script:LocalDocsRoot -f (Join-Path $script:LocalDocsRoot 'docker-compose.yaml') up -d --wait --wait-timeout 90
 if ($LASTEXITCODE -ne 0) { throw 'Docker Compose failed.' }
 Wait-LocalEndpoint ($settings.MINIO_ENDPOINT + '/minio/health/ready')
 
