@@ -1,5 +1,4 @@
-archive/daily-reports/
-daly-reports/
+daily-report/
 .env
 .env.local
 .local/
