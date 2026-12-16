@@ -19,7 +19,7 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-TAX-001 đã có hàm tính và giao diện. TAX-002 đến TAX-006 chưa hoàn thiện nghiệp vụ. MST/BHXH mới có endpoint khung.
+TAX-001 và TAX-002 có giao diện và tính tại trình duyệt. TAX-003 đến TAX-006 chưa hoàn thiện nghiệp vụ. MST/BHXH mới có endpoint khung.
 
 Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
 
@@ -38,9 +38,20 @@ flowchart TD
     Found -->|Không hoặc lỗi| Error[Thông báo để thử lại hoặc nhập tay]
 ```
 
+## Quy tắc tính đơn giá (TAX-002)
+
+Mở Tổng quan → Tính đơn giá & làm tròn hoặc vào `/tax?tool=unit`. Thuế suất ban đầu lấy từ ADM-005. Kế toán có thể chọn lại 0%, 5%, 8% hoặc 10% cho phép tính hiện tại.
+
+1. Nhập tổng đã gồm VAT bằng chữ số liền nhau, từ 0 đến 9.007.199.254.740.991 đồng. Số lượng phải dương, tối đa 64 ký tự, dùng dấu phẩy hoặc dấu chấm cho phần lẻ. Khi nhập sai, ẩn kết quả và nút sao chép.
+2. Lấy tổng chia cho (1 + thuế suất/100), làm tròn đến đồng để được tiền trước thuế. VAT bằng tổng trừ tiền trước thuế. Nếu tính VAT từ tiền trước thuế đã làm tròn cho số khác, hiển thị mức lệch.
+3. Chia riêng tiền trước thuế và tổng đã gồm VAT cho số lượng. Làm tròn mỗi đơn giá đến 4 chữ số thập phân. Khi đúng nửa đơn vị thì làm tròn lên ở tất cả các bước.
+4. Nhân từng đơn giá đã làm tròn với số lượng, làm tròn đến đồng rồi trừ số tiền tương ứng ban đầu. Nếu lệch, hiển thị số chênh có dấu bên cạnh đơn giá. Giữ nguyên tổng gốc.
+5. Nút sao chép lấy chuỗi số theo định dạng Việt Nam, giữ đủ 4 số lẻ cho đơn giá và bỏ ký hiệu đồng.
+
+Xem [ca nghiệm thu](../testing/Acceptance.md#thuế-và-đơn-giá). Trình duyệt chỉ cần đọc cấu hình VAT. Dữ liệu nhập vào phép tính không gửi lên máy chủ.
+
 ## Các điểm cần làm rõ khi triển khai
 
-- TAX-001 dùng VAT mặc định từ ADM-005, còn cần bộ test giá trị biên và làm tròn.
 - TAX-002 cần đối chiếu cách làm tròn đơn giá và tổng với bộ ví dụ thực tế.
 - TAX-003 cần công thức chi tiết và định nghĩa từng khoản chênh được kế toán đối chiếu. Các mức thuế trong bản khảo sát là dữ liệu tham khảo.
 - TAX-004 cần xác minh nguồn cho doanh nghiệp và cá nhân, trường trả về và cách báo dữ liệu thiếu.
