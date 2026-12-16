@@ -1,4 +1,4 @@
-# Nghiệm thu đợt 1 · AUTH, DASH, ADM
+# Nghiệm thu AUTH, DASH, ADM và TAX
 
 [Quay lại SRS](../srs/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
 
@@ -16,6 +16,18 @@
 | ADM-005 | Sửa VAT, thêm giá gói và pháp nhân, lưu và mở lại. Vào công cụ Thuế. Thử giá âm, lẻ và tên gói trùng | Thuế suất mặc định khớp, kể cả 0%. Dữ liệu sai bị từ chối, cấu hình đã lưu được giữ nguyên |
 
 Trong cấu hình dev, kiểm tra thêm nút Đăng nhập nhanh tài khoản dev khi các ô nhập đang trống. Nút gửi admin/admin123 qua API thông thường, có trạng thái chờ và cho thử lại nếu lỗi. DEV_LOGIN_ENABLED=true khôi phục tài khoản admin ở lần khởi động backend kế tiếp.
+
+## Thuế và đơn giá
+
+| Mã | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| TAX-001 | Chọn 8%, tính xuôi với 100000 rồi tính ngược với 108000 | Tiền trước thuế 100.000 đ, VAT 8.000 đ, tổng 108.000 đ |
+| TAX-002 | Từ Tổng quan hoặc Ctrl+K mở TAX-002. Nhập 108000, số lượng 2,5 và VAT 8%. Thử lại với 2.5 | Trước thuế 100.000 đ, VAT 8.000 đ. Sao chép hai đơn giá được `40.000,0000` và `43.200,0000` |
+| TAX-002 | Đổi số lượng thành 0, âm hoặc để trống | Báo lỗi, ẩn kết quả cũ và nút sao chép |
+| TAX-002 | Tổng 1 đ, số lượng 20000, VAT 0% | Đơn giá 0,0001 đ, nhân lại được 2 đ. Cảnh báo lệch +1 đ, tổng gốc vẫn là 1 đ |
+| TAX-002 | Tổng 5 đ, số lượng 1, VAT 10% | Trước thuế 5 đ, VAT 0 đ. Cảnh báo tính lại VAT lệch +1 đ |
+
+Chạy `npm test` trong thư mục frontend với Node.js 22.23.4 để kiểm tra phép tính và `npm run build` để kiểm tra bản dựng.
 
 ## Chạy thử tại máy phát triển
 
