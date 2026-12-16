@@ -1,2 +1,5 @@
 daily-report/*
+.env
+.env.local
+.local/
 ignoreTxt/*
