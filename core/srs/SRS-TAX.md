@@ -50,14 +50,16 @@ Mở Tổng quan → Tính đơn giá & làm tròn hoặc vào `/tax?tool=unit`.
 
 Xem [ca nghiệm thu](../testing/Acceptance.md#thuế-và-đơn-giá). Với TAX-002, trình duyệt chỉ cần đọc cấu hình VAT. Dữ liệu nhập vào phép tính không gửi lên máy chủ.
 
-## TAX-003 · Mô hình tính thử theo gói
+## TAX-003 · Công thức đối soát VAT chênh và TNDN theo gói
 
-Kế toán chọn bảng giá ADM-005 hoặc nhập tay. Các giả định sau cần được đối chiếu với chứng từ mẫu trước khi dùng cho nghiệp vụ. Đây là kịch bản ước tính thu tiền, các tỷ lệ giao diện dùng để thử phép tính.
+Kế toán chọn bảng giá ADM-005 hoặc nhập tay. Giá thu khách, giá niêm yết và tiền xuất chênh đều đã gồm VAT.
 
-- Giá thu, giá niêm yết và tiền xuất chênh đều gồm VAT. Tiền xuất chênh mặc định bằng phần dương của giá thu trừ giá niêm yết. Khi nhập tay, số này giữ nguyên cho tới khi chọn dùng lại chênh lệch tự động.
-- Chia giá thu cho (1 + VAT/100), làm tròn đến đồng để tính giá thu chưa VAT. VAT đầu ra bằng giá thu trừ khoản này.
-- Tách VAT tương tự cho tiền xuất chênh. Nhân phần chưa VAT với TNDN/100 và làm tròn đến đồng. Tổng thuế là VAT đầu ra cộng TNDN ước tính. Tổng thu dự kiến bằng giá thu cộng TNDN ước tính vì giá thu đã gồm VAT.
-- Các phép tính làm tròn nửa đồng lên. Giao diện nhận số tiền nguyên không âm tối đa 12 chữ số, VAT 0/5/8/10% và TNDN giả định 10/13/18/20%.
+- Tiền xuất chênh mặc định bằng phần dương của giá thu khách trừ giá niêm yết; khi nhập tay, số này giữ nguyên cho tới khi chọn dùng lại chênh lệch tự động.
+- Giá thu chưa VAT bằng giá thu chia cho `(1 + VAT/100)`, làm tròn đến đồng.
+- Tổng VAT tính trên tiền xuất chênh: `round(Tiền_xuất_chênh × VAT / (100 + VAT))`.
+- Thuế chênh lệch (TNDN) tính trên phần tiền xuất chênh vượt giá niêm yết sau khi tách VAT: `round(max(0, Tiền_xuất_chênh - Giá_niêm_yết) × TNDN / (100 + VAT))`.
+- Tổng thuế bằng Tổng VAT cộng Thuế chênh lệch (TNDN). Tổng thu bằng Giá thu chưa VAT cộng Tổng thuế.
+- Các phép tính làm tròn nửa đồng lên. Giao diện nhận số tiền nguyên không âm tối đa 12 chữ số, VAT 0/5/8/10% và TNDN 10/13/18/20%.
 
 ## TAX-004 · Nguồn tra cứu
 
