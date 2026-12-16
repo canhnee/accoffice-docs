@@ -2,7 +2,6 @@
 
 **Phiên bản:** 1.0  
 **Ngày lập:** 15/12/2026  
-**Trạng thái:** Sẵn sàng thẩm định & triển khai  
 
 ---
 

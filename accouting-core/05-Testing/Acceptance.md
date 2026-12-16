@@ -1,0 +1,50 @@
+# Nghiệm thu đợt 1 · AUTH, DASH, ADM
+
+[Quay lại SRS](../02-SRS/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
+
+| Mã | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| AUTH-001 | Mở /admin khi chưa đăng nhập. Đăng nhập lần lượt bằng tên và email viết hoa | Chuyển đến /login. Cả hai cách đăng nhập đều trả đúng hồ sơ |
+| AUTH-003 | Thử sai 5 lần xen kẽ tên và email, thử tiếp bằng mật khẩu đúng. Lặp lại với 8 lần sai cho các tên khác nhau cùng IP | Lần thứ 6 hoặc thứ 9 trả 429 kèm thời gian chờ. Người khác ở IP khác vẫn truy cập được. Sau khi hết hạn, đăng nhập thành công |
+| AUTH-004 | Mở hai phiên. Đăng xuất một phiên, sau đó đăng nhập lại và chọn đăng xuất mọi thiết bị | Phiên thứ hai còn dùng được sau lần đầu. Sau lần sau, mọi phiên cũ bị từ chối ở API kế tiếp |
+| AUTH-005 | Nhập sai xác nhận, sai mật khẩu cũ, mật khẩu mới trùng cũ, rồi đổi đúng | Ba trường hợp đầu có lỗi. Sau khi đổi, cần đăng nhập lại bằng mật khẩu mới |
+| DASH-001 | So sánh trang chủ của hai vai trò. USER mở trực tiếp /admin và gọi GET /api/admin/users | Chỉ ADMIN có mục Quản trị. USER về trang chủ và API trả 403 |
+| DASH-002 | Ctrl+K, nhập “quan tri”, Enter, Back, Forward. Thử Escape và menu trên điện thoại | ADMIN đến trang quản trị, lịch sử trình duyệt hoạt động, Escape đóng tìm nhanh. USER không có kết quả quản trị |
+| DASH-003 | Ghim Thuế, tải lại, mở Thuế hai lần, về Tổng quan, đổi người dùng | Ghim còn nguyên, lịch sử chỉ có một mục Thuế. Tài khoản khác có danh sách riêng |
+| ADM-001 | Tạo tài khoản, thử trùng tên hoặc email, sửa họ tên, đổi quyền, khóa rồi mở lại. Thử tự khóa hoặc tự hạ quyền | Trùng trả 409. Đổi quyền hoặc khóa thu hồi phiên cũ. Người đang bị khóa không đăng nhập được. ADMIN không thể tự mất quyền |
+| ADM-003 | Lọc theo người dùng, hành động, ngày và chuyển trang. Kiểm tra chi tiết sửa tài khoản và cấu hình | Mới nhất trước, đúng giờ Việt Nam, xem được giá trị trước và sau. Không có mật khẩu, JWT hay thao tác sửa, xóa |
+| ADM-005 | Sửa VAT, thêm giá gói và pháp nhân, lưu và mở lại. Vào công cụ Thuế. Thử giá âm, lẻ và tên gói trùng | Thuế suất mặc định khớp, kể cả 0%. Dữ liệu sai bị từ chối, cấu hình đã lưu được giữ nguyên |
+
+## Chạy thử tại máy phát triển
+
+Xem [hướng dẫn local](../../LOCAL-DEVELOPMENT.md). Hạ tầng nằm trong docs/compose.yaml với project accouting-office, BE và FE chạy trên máy. Tại thư mục acc-office chạy lệnh sau.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File docs/scripts/Start-Local.ps1
+```
+
+## Kiểm thử tự động
+
+- Backend có PasswordPolicyTest và AccountIntegrationTest. Bộ tích hợp chỉ chạy khi TEST_DB_URL trỏ tới cơ sở PostgreSQL thử nghiệm có tên kết thúc bằng _test. Flyway tạo bảng trên DB này, mỗi bài tích hợp hoàn tác dữ liệu của nó. Dùng tài khoản DB từ DB_USER và DB_PASSWORD. Không đặt biến khởi tạo admin trong môi trường CI.
+- Ví dụ nếu DB thử nghiệm đã có sẵn ở cổng 55439, đặt `$env:TEST_DB_URL='jdbc:postgresql://127.0.0.1:55439/accoffice_test'` trong cửa sổ backend rồi chạy `mvn.cmd test`. Kiểm tra số bài bị bỏ qua.
+- Frontend dùng `npm.cmd run build` để kiểm tra TypeScript và đóng gói. Kiểm tra luồng màn hình theo bảng trên ở 1366×900 và 375×812.
+
+### Chạy kiểm tra trình duyệt
+
+[Kịch bản Playwright](browser_check.py) dùng Python 3, gói playwright và Edge. Đặt ACC_TEST_BROWSER nếu dùng kênh Chromium khác. Kịch bản **tạo tài khoản, thêm pháp nhân và đổi VAT trên máy chủ nối với localhost:5173**. Chỉ dùng khi frontend và backend đang trỏ vào dữ liệu thử riêng có thể bỏ đi. TEST_DB_URL chỉ dành cho Maven, không thay đổi kết nối của máy chủ chạy độc lập.
+
+Chạy tại thư mục chứa kịch bản, đặt thêm ACC_TEST_ADMIN nếu tên quản trị khác admin.
+
+```powershell
+$env:ACC_TEST_DISPOSABLE='1'
+$env:ACC_TEST_PASSWORD=(Get-Credential -UserName admin -Message 'Tài khoản thử nghiệm').GetNetworkCredential().Password
+try { python browser_check.py }
+finally { Remove-Item Env:ACC_TEST_PASSWORD, Env:ACC_TEST_DISPOSABLE -ErrorAction SilentlyContinue }
+```
+
+## Lưu ý khi đưa lên máy chủ
+
+- Trước khi chạy V3 trên dữ liệu cũ, rà các username chỉ khác nhau ở chữ hoa và thường. Chỉ mục duy nhất mới sẽ từ chối các tên trùng đó. Phiên JWT cũ không có mã phiên cần đăng nhập lại.
+- Đặt JWT_SECRET ngẫu nhiên riêng cho môi trường, ít nhất 32 byte. Nếu không khai báo biến này, ứng dụng sinh khóa theo lần chạy và phiên cũ mất hiệu lực khi khởi động lại. Dùng HTTPS và đặt CORS_ALLOWED_ORIGINS đúng địa chỉ giao diện.
+- Nginx ghi đè X-Forwarded-For bằng IP kết nối. Nếu API chỉ nhận lưu lượng qua proxy tin cậy, cấu hình xử lý forwarded headers tại máy chủ theo mạng triển khai và kiểm tra IP trong nhật ký. Mặc định API dùng IP kết nối trực tiếp, các máy đi qua cùng proxy có thể chung ngưỡng đăng nhập sai.
+- Phần bảng giá và pháp nhân hiện lưu cấu hình. Kiểm tra áp dụng cho hợp đồng và VAT chênh khi triển khai DOC và TAX.
