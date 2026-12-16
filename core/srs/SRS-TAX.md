@@ -19,9 +19,9 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-TAX-001 và TAX-002 có giao diện và tính tại trình duyệt. TAX-003 đến TAX-006 chưa hoàn thiện nghiệp vụ. MST/BHXH mới có endpoint khung.
+Sáu công cụ có màn hình trong /tax. TAX-003 đang tính thử. TAX-004 lấy kết quả doanh nghiệp tự động, còn cá nhân tra trên cổng Cục Thuế. TAX-005 cần dữ liệu do Admin nhập qua TAX-006.
 
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
+Trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
 
 ## Luồng nghiệp vụ
 
@@ -48,15 +48,41 @@ Mở Tổng quan → Tính đơn giá & làm tròn hoặc vào `/tax?tool=unit`.
 4. Nhân từng đơn giá đã làm tròn với số lượng, làm tròn đến đồng rồi trừ số tiền tương ứng ban đầu. Nếu lệch, hiển thị số chênh có dấu bên cạnh đơn giá. Giữ nguyên tổng gốc.
 5. Nút sao chép lấy chuỗi số theo định dạng Việt Nam, giữ đủ 4 số lẻ cho đơn giá và bỏ ký hiệu đồng.
 
-Xem [ca nghiệm thu](../testing/Acceptance.md#thuế-và-đơn-giá). Trình duyệt chỉ cần đọc cấu hình VAT. Dữ liệu nhập vào phép tính không gửi lên máy chủ.
+Xem [ca nghiệm thu](../testing/Acceptance.md#thuế-và-đơn-giá). Với TAX-002, trình duyệt chỉ cần đọc cấu hình VAT. Dữ liệu nhập vào phép tính không gửi lên máy chủ.
 
-## Các điểm cần làm rõ khi triển khai
+## TAX-003 · Mô hình tính thử theo gói
 
-- TAX-002 cần đối chiếu cách làm tròn đơn giá và tổng với bộ ví dụ thực tế.
-- TAX-003 cần công thức chi tiết và định nghĩa từng khoản chênh được kế toán đối chiếu. Các mức thuế trong bản khảo sát là dữ liệu tham khảo.
-- TAX-004 cần xác minh nguồn cho doanh nghiệp và cá nhân, trường trả về và cách báo dữ liệu thiếu.
-- TAX-005/006 cần bộ danh mục thực tế, mẫu CSV và quy tắc cập nhật/thay thế khi nhập.
+Kế toán chọn bảng giá ADM-005 hoặc nhập tay. Các giả định sau cần được đối chiếu với chứng từ mẫu trước khi dùng cho nghiệp vụ. Đây là kịch bản ước tính thu tiền, các tỷ lệ giao diện dùng để thử phép tính.
 
-## Phần API đang có
+- Giá thu, giá niêm yết và tiền xuất chênh đều gồm VAT. Tiền xuất chênh mặc định bằng phần dương của giá thu trừ giá niêm yết. Khi nhập tay, số này giữ nguyên cho tới khi chọn dùng lại chênh lệch tự động.
+- Chia giá thu cho (1 + VAT/100), làm tròn đến đồng để tính giá thu chưa VAT. VAT đầu ra bằng giá thu trừ khoản này.
+- Tách VAT tương tự cho tiền xuất chênh. Nhân phần chưa VAT với TNDN/100 và làm tròn đến đồng. Tổng thuế là VAT đầu ra cộng TNDN ước tính. Tổng thu dự kiến bằng giá thu cộng TNDN ước tính vì giá thu đã gồm VAT.
+- Các phép tính làm tròn nửa đồng lên. Giao diện nhận số tiền nguyên không âm tối đa 12 chữ số, VAT 0/5/8/10% và TNDN giả định 10/13/18/20%.
 
-GET /api/settings/vat trả VAT mặc định. GET /api/tax/mst/{mst} đang trả READY_TO_IMPLEMENT. GET /api/tax/bhxh/provinces đang trả rỗng. Các hợp đồng API nghiệp vụ còn lại sẽ được bổ sung khi triển khai.
+## TAX-004 · Nguồn tra cứu
+
+- Doanh nghiệp dùng 10 chữ số hoặc 10 chữ số kèm dấu gạch ngang và 3 chữ số. Khi bấm Tra cứu, backend gửi mã đến VietQR, kiểm tra mã trả về, hiển thị tên, địa chỉ, trạng thái và ghi chú độ trễ nếu có. Phân biệt nguồn thiếu trường, không tìm thấy, quá tải và lỗi kết nối. Không tạo hồ sơ CRM.
+- Cá nhân nhập 10 hoặc 12 chữ số. Trình duyệt cho sao chép và mở [cổng Cục Thuế](https://tracuunnt.gdt.gov.vn/tcnnt/mstcn.jsp) để tự điền mã và CAPTCHA. AccOffice chưa tự lấy kết quả cá nhân. Mã nhập ở chế độ này không gửi đến VietQR. Điền DOC-004 thuộc đợt DOC.
+
+## TAX-005 và TAX-006 · Danh mục BHXH
+
+Admin nhập CSV hoặc TSV UTF-8 có thể có BOM, dấu phân cách là dấu phẩy, chấm phẩy hoặc tab. Dòng đầu theo đúng thứ tự dưới đây. Tệp tối đa 5 MB và 20.000 dòng dữ liệu. Mỗi cột bắt buộc có giá trị.
+
+```csv
+ma_tinh,ten_tinh,ma_xa,ten_xa,ma_cq,ten_cq
+```
+
+Giới hạn ký tự theo thứ tự là 20, 120, 20, 150, 30, 200. Mã dùng chữ Latin không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang, giữ số 0 đầu. Mỗi cặp mã tỉnh và mã xã có một cơ quan. Từ chối cặp trùng trong tệp, tên tỉnh hoặc cơ quan không nhất quán với mã. Chế độ mặc định thêm hoặc sửa theo cặp mã. Thay thế toàn bộ xóa các địa bàn vắng mặt trong tệp.
+
+Xem trước hiển thị tối đa 5 dòng và số dòng thêm, sửa, giữ nguyên trong tệp, xóa. Xác nhận gửi lại tệp và mã kiểm tra. Máy chủ khóa ghi, kiểm tra lại dữ liệu và từ chối khi nội dung tệp, chế độ hoặc danh mục thay đổi. Thao tác ghi và cập nhật danh mục chạy trong một giao dịch. Người dùng chọn tỉnh trước khi tìm xã hoặc cơ quan bằng mã hoặc tên có/không dấu.
+
+## API
+
+| Phương thức và đường dẫn | Quyền và kết quả |
+|---|---|
+| GET /api/settings/vat | Người đăng nhập đọc tỷ lệ VAT mặc định |
+| GET /api/tax/packages | Người đăng nhập đọc tên và giá gói |
+| GET /api/tax/mst/{mst} | Người đăng nhập tra doanh nghiệp. 400 sai mã, 404 không có kết quả, 429 quá tải, 502 lỗi nguồn |
+| GET /api/tax/bhxh/provinces | Người đăng nhập đọc mã, tên và số địa bàn từng tỉnh |
+| GET /api/tax/bhxh?province=01 | Người đăng nhập đọc địa bàn thuộc tỉnh đã chọn |
+| POST /api/admin/bhxh/import | Admin gửi multipart gồm file và replace. Bỏ revision để xem trước, gửi revision đã nhận để áp dụng. 409 khi bản xem trước hết hiệu lực |
