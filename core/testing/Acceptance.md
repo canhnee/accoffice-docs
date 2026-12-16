@@ -26,6 +26,12 @@ Trong cấu hình dev, kiểm tra thêm nút Đăng nhập nhanh tài khoản de
 | TAX-002 | Đổi số lượng thành 0, âm hoặc để trống | Báo lỗi, ẩn kết quả cũ và nút sao chép |
 | TAX-002 | Tổng 1 đ, số lượng 20000, VAT 0% | Đơn giá 0,0001 đ, nhân lại được 2 đ. Cảnh báo lệch +1 đ, tổng gốc vẫn là 1 đ |
 | TAX-002 | Tổng 5 đ, số lượng 1, VAT 10% | Trước thuế 5 đ, VAT 0 đ. Cảnh báo tính lại VAT lệch +1 đ |
+| TAX-003 | Nhập giá thu 1080000, giá niêm yết 864000, VAT 8%, TNDN 20% | Xuất chênh 216.000 đ, phần chưa VAT 200.000 đ, TNDN thử 40.000 đ, tổng thuế 120.000 đ, tổng thu 1.120.000 đ. Đổi xuất chênh thành 108000 thì tổng thu còn 1.100.000 đ |
+| TAX-004 | Chọn doanh nghiệp, thử abc, 0101243150, 0000000000. Chọn cá nhân và thử mã giả 12 số | Mã sai bị chặn. Doanh nghiệp hiện dữ liệu VietQR hoặc thông báo riêng khi nguồn lỗi hay chưa có kết quả. Mã cá nhân sao chép được, tự xác nhận tại cổng Cục Thuế |
+| TAX-006 | Admin dùng [CSV giả lập](bhxh-demo.csv) trên cơ sở dữ liệu thử. Thử thêm dòng trùng, hủy xem trước, sau đó nhập tệp gốc. Thử lại bằng tài khoản Kế toán | Tệp trùng báo dòng sai. Hủy giữ dữ liệu cũ. Tệp gốc có 3 địa bàn. Chỉ Admin thấy công cụ nhập, API từ chối USER |
+| TAX-005 | Lọc tinh mau a, chọn TEST01, gõ dong hoặc 009 rồi thử 010 | Tìm được Xã Đông, sao chép mã 009 giữ số 0 đầu. Không thấy địa bàn bên TEST02 |
+
+Tệp giả lập chỉ dùng thử, không chứa mã BHXH thực. Chỉ thử thay thế toàn bộ trên cơ sở dữ liệu riêng có thể bỏ đi.
 
 Chạy `npm test` trong thư mục frontend với Node.js 22.23.4 để kiểm tra phép tính và `npm run build` để kiểm tra bản dựng.
 
