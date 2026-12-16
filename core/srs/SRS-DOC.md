@@ -19,9 +19,7 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-DOC-001 mới có API danh sách mẫu. DOCX Engine, form điền, lập hợp đồng và kết xuất chưa có xử lý nghiệp vụ thực tế.
-
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
+Đã hoàn thiện đầy đủ luồng nghiệp vụ `DOC-001` đến `DOC-006` gồm backend lưu trữ mẫu trên MinIO/PostgreSQL và giao diện `Workspace.tsx` + `docxEngine.ts` + `word.ts` + `Preview.tsx` trên trình duyệt. Trạng thái nghiệm thu được theo dõi trong báo cáo tiến độ. Chỉ chuyển `đã check` khi người dùng xác nhận đợt test theo quy ước workspace.
 
 ## Luồng nghiệp vụ
 
@@ -47,4 +45,7 @@ flowchart LR
 
 ## Phần API đang có
 
-GET /api/templates lấy danh sách sắp theo category và name. Chưa có đầy đủ API upload/cấu hình/tìm mẫu và tạo chứng từ. Chi tiết còn lại sẽ bổ sung theo bộ mẫu khi triển khai.
+- `GET /api/templates`: lấy danh sách mẫu sắp theo `category` và `name`.
+- `GET /api/templates/entities`: lấy danh sách pháp nhân bên A từ `ADM-005`.
+- `GET /api/templates/{id}/original`: tải tệp `.docx` gốc từ MinIO.
+- `POST /api/templates` (ADMIN): kiểm tra tệp `.docx` an toàn (không macro/ActiveX/nhúng), lưu MinIO và công bố cấu hình ô điền.
