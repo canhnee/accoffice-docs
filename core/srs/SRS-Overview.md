@@ -1,6 +1,6 @@
 # AccOffice · Đặc tả MVP cho kế toán nội bộ
 
-Bản làm việc ngày 16/12/2026, dùng để triển khai và đối chiếu khi nghiệm thu. [Phạm vi Core](../../AccOffice_Core_KeToan_Va_Kien_Truc.md) xác định **38 chức năng trong 8 nhóm**. [Danh mục MVP](../01-Requirements/Feature-Catalog.csv) liệt kê từng mã. [Đặc tả khảo sát](../../overview-accouting-crm/AccOffice_Master_Specification.md) và [danh mục gốc](../../overview-accouting-crm/AccOffice_Feature_Catalog.csv) vẫn giữ 64 mã để truy vết. Khi có khác biệt, áp dụng bản Core. Chưa có biên bản nghiệm thu.
+Bản làm việc ngày 16/12/2026, dùng để triển khai và đối chiếu khi nghiệm thu. [Phạm vi Core](../requirements/MVP-Scope.md) xác định **38 chức năng trong 8 nhóm**. [Danh mục MVP](../requirements/Feature-Catalog.csv) liệt kê từng mã. [Đặc tả khảo sát](../../archive/research/AccOffice_Master_Specification.md) và [danh mục gốc](../../archive/research/AccOffice_Feature_Catalog.csv) vẫn giữ 64 mã để truy vết. Khi có khác biệt, áp dụng bản Core. Chưa có biên bản nghiệm thu.
 
 ## Phạm vi và thứ tự
 
@@ -88,4 +88,4 @@ Sơ đồ chỉ ghi các cột chính. V3 thêm email tùy chọn và hai bảng
 - Mọi đường dẫn API trong ba đặc tả đều bắt đầu bằng /api. Dữ liệu thành công có ok=true và data nếu có. Lỗi nghiệp vụ có ok=false, code, message. UI xử lý cả phản hồi chỉ có mã HTTP.
 - Dùng Bearer JWT, 401 khi hết phiên, 403 khi thiếu quyền, 400 nếu dữ liệu sai, 409 khi trùng thông tin và 429 khi vượt ngưỡng. Không ghi mật khẩu hay JWT vào nhật ký.
 - Trình bày thời gian theo giờ Việt Nam, tiền theo đồng nguyên. Kiểm thử bàn phím và màn hình 375px, 1280px. Có thông báo lỗi và cách thử lại.
-- [Các ca nghiệm thu](../05-Testing/Acceptance.md) và các giả định ghi trong từng SRS là cơ sở để kế toán xem xét. Việc có tài liệu hoặc giao diện chưa xác nhận chức năng đã nghiệm thu.
+- [Các ca nghiệm thu](../testing/Acceptance.md) và các giả định ghi trong từng SRS là cơ sở để kế toán xem xét. Việc có tài liệu hoặc giao diện chưa xác nhận chức năng đã nghiệm thu.

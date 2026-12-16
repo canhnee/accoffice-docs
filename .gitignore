@@ -1,5 +1,5 @@
-daily-report/*
+archive/reports/
 .env
 .env.local
 .local/
-ignoreTxt/*
+archive/private-notes/

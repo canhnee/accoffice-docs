@@ -1,6 +1,6 @@
 # Nghiệm thu đợt 1 · AUTH, DASH, ADM
 
-[Quay lại SRS](../02-SRS/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
+[Quay lại SRS](../srs/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
 
 | Mã | Thao tác | Kết quả mong đợi |
 |---|---|---|

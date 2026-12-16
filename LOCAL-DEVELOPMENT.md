@@ -98,4 +98,4 @@ Volume accouting-office_postgres_data và accouting-office_minio_data giữ dữ
 
 ## Kiểm thử
 
-[Acceptance.md](accouting-core/05-Testing/Acceptance.md) mô tả bài test backend và luồng giao diện. Dùng database tên kết thúc bằng _test khi chạy test tích hợp. Kịch bản browser_check.py tạo tài khoản và sửa cấu hình nên chỉ chạy với dữ liệu thử riêng.
+[Acceptance.md](core/testing/Acceptance.md) mô tả bài test backend và luồng giao diện. Dùng database tên kết thúc bằng _test khi chạy test tích hợp. Kịch bản browser_check.py tạo tài khoản và sửa cấu hình nên chỉ chạy với dữ liệu thử riêng.
