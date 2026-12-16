@@ -12,7 +12,7 @@ foreach ($kind in @('frontend', 'backend')) {
 }
 if (Test-Path -LiteralPath $script:LocalStatePath) { Save-LocalProcesses $state }
 if (!$KeepInfrastructure) {
-    & docker compose --project-directory $script:LocalDocsRoot -f (Join-Path $script:LocalDocsRoot 'compose.yaml') stop
+    & docker compose --project-directory $script:LocalDocsRoot -f (Join-Path $script:LocalDocsRoot 'docker-compose.yaml') stop
     if ($LASTEXITCODE -ne 0) { throw 'Docker Compose stop failed.' }
 }
 Write-Host 'Local processes stopped. Docker volumes retain the data.'

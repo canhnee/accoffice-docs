@@ -25,6 +25,6 @@ Ngoài MVP có 26 chức năng trong bản khảo sát ban đầu.
 | AI-001 đến AI-003 | 3 | Hoãn OCR, Chat và RAG |
 | DOC-007, ADM-002, ADM-004 | 3 | Bỏ lịch sử phiếu theo khách hàng, phê duyệt đa cấp và báo cáo quản trị |
 
-Kiến trúc đang triển khai dùng **React 19, TypeScript, Vite, Java 17, Spring Boot 3, PostgreSQL 16 và MinIO**. [Compose và cách chạy local](../../LOCAL-DEVELOPMENT.md) áp dụng cho mã nguồn hiện tại.
+Kiến trúc đang triển khai dùng **React 19, TypeScript, Vite, Java 17, Spring Boot 3, PostgreSQL 16 và MinIO**. [Compose và cách chạy local](../../README.md#chạy-local) áp dụng cho mã nguồn hiện tại.
 
 [Đề xuất Core ban đầu](../../archive/research/AccOffice_Core_KeToan_Va_Kien_Truc.md) ghi nhận việc thu gọn từ 64 xuống 38 chức năng. Phần NestJS/Fastify và lộ trình 4–5 tuần trong bản đó là đề xuất trước khi khởi tạo source. Khi xem lại bối cảnh, tra [khu lưu trữ](../../archive/README.md).

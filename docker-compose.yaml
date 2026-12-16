@@ -6,8 +6,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME:-accoffice}
-      POSTGRES_USER: ${DB_USER:-accoffice}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run scripts/Initialize-Local.ps1 first}
+      POSTGRES_USER: ${DB_USER:-root}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin123}
       TZ: Asia/Ho_Chi_Minh
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
@@ -27,8 +27,8 @@ services:
     restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-accoffice_minio}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Run scripts/Initialize-Local.ps1 first}
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-root}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-admin123}
       MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:5173,http://127.0.0.1:5173
     ports:
       - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"

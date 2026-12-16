@@ -12,11 +12,7 @@ function New-LocalSecret {
 
 if (!(Test-Path -LiteralPath $settingsPath)) {
     $template = [IO.File]::ReadAllText((Join-Path $script:LocalDocsRoot '.env.example'))
-    $template = $template.Replace('replace-with-a-local-password', (New-LocalSecret))
-    # Use a distinct storage password.
-    $template = [regex]::Replace($template, '(?m)^MINIO_SECRET_KEY=.*$', ('MINIO_SECRET_KEY=' + (New-LocalSecret)))
     $template = $template.Replace('replace-with-at-least-32-random-bytes', (New-LocalSecret))
-    $template = $template.Replace('replace-with-a-password-containing-upper-lower-and-digits', ('Aa1' + (New-LocalSecret)))
     [IO.File]::WriteAllText($settingsPath, $template, $script:LocalUtf8)
 }
 $settings = Read-LocalSettings
@@ -27,7 +23,9 @@ if (!(Test-Path -LiteralPath $script:LocalBackendRoot) -or !(Test-Path -LiteralP
 Copy-Item -LiteralPath $settingsPath -Destination (Join-Path $script:LocalBackendRoot '.env') -Force
 $frontendEnv = Join-Path $script:LocalFrontendRoot '.env.local'
 if (!(Test-Path -LiteralPath $frontendEnv)) {
-    [IO.File]::WriteAllText($frontendEnv, "VITE_API_BASE_URL=/api" + [Environment]::NewLine, $script:LocalUtf8)
+    [IO.File]::WriteAllText($frontendEnv, "VITE_API_BASE_URL=/api" + [Environment]::NewLine + "VITE_DEV_QUICK_LOGIN=true" + [Environment]::NewLine, $script:LocalUtf8)
+} elseif ([IO.File]::ReadAllText($frontendEnv) -notmatch '(?m)^VITE_DEV_QUICK_LOGIN=') {
+    [IO.File]::AppendAllText($frontendEnv, [Environment]::NewLine + "VITE_DEV_QUICK_LOGIN=true" + [Environment]::NewLine, $script:LocalUtf8)
 }
 
 $access = @(
@@ -46,8 +44,8 @@ $access = @(
     ('MinIO username ' + $settings.MINIO_ACCESS_KEY)
     ('MinIO password ' + $settings.MINIO_SECRET_KEY)
     ''
-    'These are local-only credentials. The app creates the initial admin only when users is empty.'
-    'If you change a password through the app, use the new password on later logins.'
+    'DEV_LOGIN_ENABLED=true restores the configured admin account at backend startup.'
+    'The login page quick-login button uses admin/admin123 through the regular login API.'
 )
 [IO.File]::WriteAllLines((Join-Path $script:LocalStateRoot 'access.md'), $access, $script:LocalUtf8)
 Write-Host 'Local configuration ready. Credentials are in docs/.local/access.md.'

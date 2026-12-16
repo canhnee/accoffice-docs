@@ -27,4 +27,4 @@ flowchart TD
 - Tên đăng nhập cố định, dài 3–80 ký tự ASCII gồm chữ, số, dấu chấm, gạch dưới và gạch ngang. Email không bắt buộc. Không xóa cứng người dùng.
 - Giữ các mức VAT 0, 5, 8, 10 theo công cụ hiện có. Cấu hình là giá trị gợi ý khi mở trang, không suy ra quy định thuế hay tự áp dụng theo ngày. Giữ trường thời hạn cũ nếu có.
 - Giá gói là số nguyên VND không âm. Tên gói và mã số thuế pháp nhân không lặp. Cho phép để trống danh sách pháp nhân khi chưa có thông tin.
-- Ghi thay đổi cấu hình và hồ sơ trước/sau, không ghi bí mật. Tạo quản trị đầu tiên qua biến môi trường khi bảng users trống. Không có mật khẩu khởi tạo mặc định.
+- Ghi thay đổi cấu hình và hồ sơ trước/sau, không ghi bí mật. Cấu hình dev dùng admin/admin123 và khôi phục tài khoản khi DEV_LOGIN_ENABLED=true. Khi tắt cờ dev, chỉ tạo quản trị đầu tiên từ biến môi trường nếu bảng users trống và áp dụng kiểm tra mật khẩu thông thường.
