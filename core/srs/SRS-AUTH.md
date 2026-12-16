@@ -1,13 +1,27 @@
-# AUTH · Xác thực và quản lý phiên
+# AUTH · Đăng nhập và tài khoản cá nhân
 
-[Phạm vi](SRS-Overview.md) · Cả hai vai trò dùng /login và /account. Quản trị viên cấp tài khoản. Không có đăng ký công khai.
+[Phạm vi MVP](SRS-Overview.md) · [Danh mục chức năng](../requirements/Feature-Catalog.csv)
 
-| Mã | API và dữ liệu | Điều kiện nghiệm thu |
+Nhóm này giúp nhân viên vào AccOffice bằng đúng tài khoản, sử dụng công cụ theo quyền và kết thúc phiên khi rời máy. Admin cấp tài khoản tại ADM-001, cả Admin và Kế toán dùng các trang Đăng nhập và Tài khoản.
+
+## Đặc tả nghiệp vụ
+
+Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, luồng thao tác và kết quả. Cột Điều kiện nghiệm thu ghi các tình huống cần kiểm tra khi bàn giao.
+
+| Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
-| AUTH-001 | POST /auth/login với username, password. GET /auth/me trả id, username, fullName, role | Username hoặc email, bỏ khoảng trắng hai đầu, không phân biệt hoa thường. Đúng và đang hoạt động trả accessToken và user. Sai trả 401 chung. Tài khoản khóa với mật khẩu đúng trả 403 |
-| AUTH-003 | Kiểm tra ở /auth/login | Trong 15 phút, sau 5 lần sai cho một tài khoản hoặc 8 lần sai từ IP, chặn yêu cầu kế tiếp với 429 và thời gian chờ. Không khóa toàn hệ thống |
-| AUTH-004 | POST /auth/logout hoặc /auth/logout?all=true | Thu hồi phiên hiện tại hoặc mọi phiên của chính mình, về trang đăng nhập. API kế tiếp từ phiên đã thu hồi trả 401 |
-| AUTH-005 | POST /auth/change-password với oldPassword, newPassword | Kiểm tra xác nhận trên giao diện. Sai mật khẩu cũ, mật khẩu mới yếu hoặc trùng cũ đều bị từ chối. Thành công yêu cầu đăng nhập lại trên mọi thiết bị |
+| AUTH-001 | **Đăng nhập**<br>Admin và Kế toán vào hệ thống bằng tên đăng nhập hoặc email và mật khẩu. Hệ thống kiểm tra thông tin, trạng thái tài khoản và cấp phiên để mở các công cụ đúng quyền. Trong môi trường dev, nút Đăng nhập nhanh gửi tài khoản admin đã cấu hình qua cùng luồng đăng nhập. | Đăng nhập bằng tên hoặc email trả đúng hồ sơ. Sai thông tin có lỗi dễ hiểu, tài khoản khóa không vào được. Nút dev hoạt động khi các ô nhập đang trống và không tạo nhiều yêu cầu khi đang chờ. |
+| AUTH-003 | **Hạn chế nhập sai**<br>Hệ thống tạm dừng đăng nhập khi có nhiều lần sai để hạn chế dò mật khẩu. Ngưỡng hiện tại là 5 lần sai cho một tài khoản hoặc 8 lần sai từ một địa chỉ IP. Lần khóa đầu 5 phút, tái phạm tăng lên 10 rồi tối đa 15 phút. Màn hình cho biết thời gian chờ còn lại. Đăng nhập đúng xóa lịch sử sai của tài khoản. | Trong thời gian khóa, yêu cầu tiếp theo bị từ chối và hiện thời gian chờ. Hết hạn có thể thử lại. Đúng mật khẩu xóa lịch sử sai của tài khoản. Tài khoản khác ở IP khác vẫn sử dụng được. |
+| AUTH-004 | **Đăng xuất**<br>Admin và Kế toán kết thúc phiên đang dùng khi rời máy. Lựa chọn Đăng xuất mọi thiết bị thu hồi tất cả phiên của chính tài khoản đó, hữu ích khi đã đăng nhập ở nhiều máy. Sau thao tác, giao diện trở về trang đăng nhập. | Phiên bị thu hồi không gọi được API tiếp theo. Đăng xuất một phiên giữ các phiên khác. Đăng xuất mọi thiết bị làm mọi phiên cũ của tài khoản mất hiệu lực. |
+| AUTH-005 | **Đổi mật khẩu**<br>Người dùng vào Tài khoản, nhập mật khẩu hiện tại, mật khẩu mới và xác nhận lại. Hệ thống kiểm tra mật khẩu cũ, độ phù hợp của mật khẩu mới và yêu cầu đăng nhập lại sau khi lưu. Trang có nút hiện/ẩn mật khẩu để kiểm tra khi nhập. | Mật khẩu cũ sai, xác nhận không khớp hoặc mật khẩu mới không hợp lệ phải được báo rõ. Đổi thành công thu hồi mọi phiên. Tài khoản dev sẽ được khôi phục theo cấu hình ở lần khởi động backend kế tiếp. |
+
+## Hiện trạng triển khai
+
+Các luồng đã có trên API/giao diện, đang chờ người dùng check. Nút đăng nhập nhanh dev gọi cùng API bằng tài khoản đã cấu hình.
+
+Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
+
+## Luồng đăng nhập
 
 ```mermaid
 sequenceDiagram
@@ -42,4 +56,12 @@ sequenceDiagram
 - Dùng BCrypt. Mật khẩu mới có ít nhất 8 ký tự, có hoa, thường và số, tối đa 72 byte UTF-8. Không chuẩn hóa nội dung mật khẩu.
 - JWT mặc định 12 giờ. Chọn lưu trong sessionStorage của tab để phù hợp API Bearer đang có. Đóng tab không tương đương thu hồi phiên phía máy chủ. JWT trước V3 cần đăng nhập lại.
 - Tên và email của cùng tài khoản tính chung số lần sai. Dùng địa chỉ kết nối đến API. Nếu triển khai qua proxy cần cấu hình địa chỉ khách từ proxy tin cậy, tránh tính chung cả văn phòng.
-- Đề xuất buộc đăng nhập lại cả phiên hiện tại sau khi đổi mật khẩu để đơn giản hóa xử lý trên máy dùng chung.
+- Đổi mật khẩu thu hồi cả phiên hiện tại và yêu cầu đăng nhập lại.
+
+
+## Giao tiếp API
+
+- POST /api/auth/login nhận username và password, trả accessToken và user. GET /api/auth/me đọc hồ sơ phiên.
+- POST /api/auth/logout thu hồi phiên hiện tại, thêm ?all=true để thu hồi mọi phiên của tài khoản.
+- POST /api/auth/change-password nhận oldPassword và newPassword. Xác nhận mật khẩu được kiểm tra ở giao diện.
+- Phản hồi lỗi dùng 400 cho dữ liệu sai, 401 cho sai thông tin/hết phiên, 403 cho tài khoản bị khóa với mật khẩu đúng và 429 khi còn thời gian khóa.
