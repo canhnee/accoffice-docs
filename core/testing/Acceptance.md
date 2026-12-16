@@ -1,4 +1,4 @@
-# Nghiệm thu AUTH, DASH, ADM và TAX
+# Nghiệm thu AUTH, DASH, ADM, TAX và LIB
 
 [Quay lại SRS](../srs/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
 
@@ -34,6 +34,18 @@ Trong cấu hình dev, kiểm tra thêm nút Đăng nhập nhanh tài khoản de
 Tệp giả lập chỉ dùng thử, không chứa mã BHXH thực. Chỉ thử thay thế toàn bộ trên cơ sở dữ liệu riêng có thể bỏ đi.
 
 Chạy `npm test` trong thư mục frontend với Node.js 22.23.4 để kiểm tra phép tính và `npm run build` để kiểm tra bản dựng.
+
+## Kho tài liệu LIB
+
+Dùng bộ dữ liệu thử riêng. Mở `/library` trong hai phiên Admin và Kế toán. Bật MinIO và khởi động lại backend để Flyway áp dụng V4. Khi frontend chạy ở cổng khác 5173, cấu hình CORS tương ứng cho cả API và MinIO.
+
+| Mã | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| LIB-002 | Admin tải tệp lớn hơn 100 MiB vào Token/Driver, tải thư mục con và thử dừng một lần tải khác | Có tiến trình. Tệp chưa hoàn tất không hiện trong kho. Chọn Token để chuyển cả nhánh, kiểm tra thư mục con và nhật ký |
+| LIB-001 | Kế toán lọc thư mục, tìm theo tên không dấu, tải lại và so sánh SHA-256. Xem thử ảnh hoặc PDF | Tìm đúng tệp, bản tải khớp bản gốc, có nhật ký đọc |
+| LIB-004 | Giữ đường dẫn content, Admin chuyển tệp sang nội bộ rồi Kế toán làm mới và gọi lại API | Kế toán không thấy tệp và nhận 403 khi đọc trực tiếp. Admin vẫn đọc được. Xóa tệp rồi thử lại trả 404 |
+| LIB-003 | Admin tải biểu mẫu thử vào MB, gõ quan doi và chọn MB rồi chuyển sang NAB, BVB, SMBC | Chỉ hiện đúng mã MB. Thử thêm các tệp khác theo mã. Cần đối chiếu riêng 40 hồ sơ thật trước khi nghiệm thu đủ dữ liệu |
+| LIB-005 | Admin thêm bài Markdown có tiêu đề, danh sách, khối lệnh và HTML thô. Kế toán tìm theo nội dung, sao chép lệnh, thử gọi API ghi. Admin sửa và xóa | Đọc và sao chép được, không thực thi HTML, USER bị từ chối ghi, danh sách phản ánh thay đổi |
 
 ## Chạy thử tại máy phát triển
 
