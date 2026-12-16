@@ -3,7 +3,7 @@
 | Khu vực | Nội dung |
 |---|---|
 | [core/requirements](core/requirements/MVP-Scope.md) | Phạm vi và danh mục 38 chức năng MVP |
-| [core/srs](core/srs/SRS-Overview.md) | Đặc tả, sơ đồ và ba module AUTH, DASH, ADM |
+| [core/srs](core/srs/SRS-Overview.md) | Đặc tả nghiệp vụ, sơ đồ và điều kiện nghiệm thu của đủ 8 module, 38 chức năng |
 | [core/testing](core/testing/Acceptance.md) | Tiêu chí nghiệm thu và kịch bản kiểm tra |
 | [archive](archive/README.md) | Khảo sát, sơ đồ và đề xuất cũ |
 | [scripts](scripts/Start-Local.ps1) | Khởi tạo, bật và dừng môi trường local |
