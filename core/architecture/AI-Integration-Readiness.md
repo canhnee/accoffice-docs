@@ -8,11 +8,11 @@ Tài liệu đánh giá khả năng sẵn sàng của kiến trúc & nền tản
 |---:|---|---|---|
 | 1 | **Ownership (`owner_id`)** | `files` mới có `created_by`; chưa có `owner_id` và `scope`. | **Chưa đạt:** Phải bổ sung `owner_id` và `scope` ở Giai đoạn 2 (`V7`) để phân biệt nguồn dùng chung vs cá nhân. |
 | 2 | **Access Control (Pre-filter & Re-check)** | `files` có `is_internal`; `articles` không có cờ phân quyền, mọi user đều đọc được. | **Đạt một phần:** Đợt thử nghiệm AI chỉ dùng `LIB-005` + `TAX-005` (loại `LIB-004`). Với `Tệp của tôi`, bắt buộc pre-filter theo `(owner_id, file_id, version_no)` trước khi xếp hạng. |
-| 3 | **Document Version** | `articles` chỉ có `updated_at` (không có bảng version hoặc hash); `files` chưa có `file_versions`. | **Chưa đạt:** Phải lưu `version_no` + `content_hash` khi chọn nguồn và tạo `file_versions` (`V9`) để biết bản nào đang được index. |
+| 3 | **Document Version** | `articles` chỉ có `updated_at` (không có bảng version hoặc hash); `files` chưa có `file_versions`. | **Chưa đạt:** Phải lưu `version_no` + `content_hash` khi chọn nguồn và tạo `file_versions` (`V8`) để biết bản nào đang được index. |
 | 4 | **Metadata** | `articles` có `id, title, updated_at`; `files` có `name, mime, size, prefix_path`. | **Đạt một phần:** Cần thêm metadata phân mảnh (`heading_path`, `page_no`/`offset`, `source_type`) trong bảng `ai_chunk` tương lai. |
 | 5 | **Trạng thái tài liệu** | `files` mới có `ready` (`boolean`); `articles` không có trạng thái duyệt đưa vào AI. | **Chưa đạt:** Cần trạng thái `READY` (loại `TEMPORARY`, `TRASH`, `PURGING`, `UPLOADING`) trên `files` và bảng `ai_source` riêng để tách *quyền đọc* khỏi *quyền tham gia AI*. |
-| 6 | **Chọn nguồn cho AI (Opt-in)** | Chưa có bảng chọn nguồn (`ai_source` / `ai_conversation_sources`). | **Chưa đạt:** Phải thiết kế bảng liên kết rõ nguồn được chọn: Admin chọn từng bài `LIB-005`; User chọn từng cặp `(file_id, version_no)` cho từng cuộc trò chuyện. |
-| 7 | **Thu hồi quyền tức thì** | Chưa có cơ chế event/hook vô hiệu hóa chỉ mục khi đổi quyền. | **Chưa đạt:** Khi sửa/rút/xóa bài `LIB-005`, khóa user, đưa vào thùng rác hoặc bàn giao (`LIB-013`), giao dịch thay đổi phải đánh dấu vô hiệu hóa bản ghi ở `ai_source` / `ai_chunk` ngay lập tức. |
+| 6 | **Chọn nguồn cho AI (Opt-in)** | Chưa có bảng chọn nguồn (`ai_source` / `ai_conversation_sources`). | **Chưa đạt:** Thiết kế `V10` phải có `ai_source` (Admin chọn từng bài `LIB-005`) và bảng **`ai_conversation_sources(conversation_id, file_id, version_id, enabled_at, revoked_at)`** gắn chặt hội thoại ↔ cặp `(file_id, version_id)` được user chọn. |
+| 7 | **Thu hồi quyền tức thì** | Chưa có cơ chế event/hook vô hiệu hóa chỉ mục khi đổi quyền. | **Chưa đạt:** Thu hồi phải có hiệu lực ngay ở 4 tình huống: (1) Admin rút/sửa bài `LIB-005`; (2) chủ kho sửa tạo version mới / đưa vào `TRASH` / xóa; (3) bàn giao `LIB-013` đổi `owner_id` hoặc khóa tài khoản; (4) **khi mở lại lịch sử hội thoại cũ** (`GET /api/ai/messages/{id}/sources/{ref}` kiểm tra lại quyền + `revoked_at` tại thời điểm mở, ẩn trích đoạn nếu nguồn đã thu hồi). |
 | 8 | **Xóa dữ liệu & dọn tóm tắt** | Chưa có bảng hội thoại `ai_conversation` / `ai_summary_source`. | **Chưa đạt:** Phải lưu vết nguồn tham gia tạo tóm tắt hội thoại để khi xóa/thu hồi nguồn thì hủy tóm tắt liên quan và dọn đoạn sau 180 ngày. |
 | 9 | **Re-index khi tài liệu thay đổi** | Chưa có `ai_index_job` và khóa idempotency. | **Chưa đạt:** Cần tác vụ nền tách đoạn (250–400 token, lặp 30–50 token), khóa idempotency `(source, version, chunk_config, embed_model)` và không fallback về bản cũ nếu re-index bản mới lỗi. |
 | 10 | **Truy vết nguồn trích dẫn (Citation)** | Chưa có `ai_citation`. | **Chưa đạt:** LLM chỉ được trả ID đoạn do backend cấp; backend đối chiếu đoạn gốc, dựng link `[1]` và kiểm tra quyền lại lúc mở citation (`GET /api/ai/messages/{id}/sources/{ref}`). |
@@ -20,12 +20,14 @@ Tài liệu đánh giá khả năng sẵn sàng của kiến trúc & nền tản
 
 ---
 
-## 2. Đánh giá hạ tầng hiện tại cho RAG
+## 2. Đánh giá hạ tầng hiện tại cho RAG (Phân tách Pilot vs Mở rộng)
 
-1. **PostgreSQL 16 + `pgvector` + `pg_trgm`:**
-   - Compose hiện tại dùng `postgres:16-alpine` (chưa có `pgvector`). Khi triển khai Giai đoạn 5, đổi sang image `pgvector/pgvector:pg16` trên chính server PostgreSQL hiện tại — giữ nguyên toàn bộ dữ liệu hiện có mà không cần triển khai thêm Qdrant/Milvus/Elasticsearch.
-   - Hỗ trợ tìm kiếm kết hợp (Hybrid Search): tìm mã chính xác (`bhxh.ma_cq`, `ma_tinh`, mã lỗi) + `pg_trgm` trên cột không dấu + vector similarity (`768d` hoặc `1024d`) gộp bằng Reciprocal Rank Fusion (RRF).
-2. **Frontend Streaming:**
+1. **Bước 1 — Đợt thử nghiệm (Pilot `LIB-005` + `TAX-005`) trên PostgreSQL 16 hiện có:**
+   - Compose hiện tại dùng `postgres:16-alpine` (đã có sẵn `pg_trgm` và tìm kiếm toàn văn/từ khóa). Theo [RAG-AccOffice.md](../research/RAG-AccOffice.md), cần **đo trước** chất lượng tìm kiếm từ khóa chính xác (`bhxh.ma_cq`, `ma_tinh`, mã lỗi) + `pg_trgm` trên cột không dấu trước khi thêm hạ tầng vector.
+2. **Bước 2 — Quyết định công nghệ Vector & Mở rộng nguồn cá nhân (`Tệp của tôi`):**
+   - **Chưa chốt mặc định đổi sang `pgvector/pgvector:pg16`** nếu chưa có số liệu benchmark thực tế. Việc bổ sung `pgvector` (hoặc công nghệ tương đương) chỉ được quyết định sau khi: (a) đo đối chiếu độ chính xác so với tìm kiếm từ khóa/trigram, (b) kiểm thử đầy đủ `pg_dump`/`pg_restore` trên dữ liệu thật, và (c) có phương án rollback image DB về `postgres:16-alpine` nếu phát sinh sự cố.
+   - Khi mở rộng sang `Tệp của tôi`, luôn tách riêng khỏi phạm vi Pilot và bắt buộc opt-in theo từng `(file_id, version_id)` trong `ai_conversation_sources`.
+3. **Frontend Streaming:**
    - `httpClient.ts` hiện tại chỉ parse `res.json()`. Khi làm `AI-002`, cần bổ sung một SSE stream reader riêng dùng `fetch` + `authFetch` (hỗ trợ auto-refresh token và `AbortController` cho nút **Dừng**).
 
 ---
@@ -47,7 +49,7 @@ flowchart LR
         REVOKE --> AIS
     end
 
-    AIS -->|"Idempotent Chunking & Embedding"| IDX["PostgreSQL: ai_chunk (pg_trgm + pgvector)"]
+    AIS -->|"Idempotent Chunking & Indexing"| IDX["PostgreSQL: ai_chunk (pg_trgm + vector sau benchmark)"]
 
     USER["Kế toán"] -->|"POST /api/ai/conversations/{id}/messages"| ORCH["AI RAG Orchestrator"]
     ORCH -->|"1. Kiểm tra phiên, quota ngày, quyền nguồn"| AIS

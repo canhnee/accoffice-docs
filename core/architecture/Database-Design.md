@@ -10,8 +10,8 @@ Tài liệu rà soát toàn bộ Flyway migrations hiện có (`V1–V6`), thi�
 | `V2__seed_settings.sql` | Đã commit (`main`) | Seed `default_vat_rate`, `vat_diff_packages` | Idempotent (`ON CONFLICT DO NOTHING`), an toàn. |
 | `V3__accounts_and_sessions.sql` | Đã commit (`main`) | Thêm `users.email`, index `lower(username)`/`lower(email)`, bảng `auth_sessions`, `login_attempts`, seed `legal_entities` | `login_attempts` chưa có PK (chỉ có 3 index); chấp nhận được cho bảng append-only có dọn theo `ts`. |
 | `V4__library_uploads.sql` | Đã commit (`main`) | Thêm `files.ready` + partial index `idx_files_pending`; bảng `library_cleanup` | Thiết kế outbox rất tốt. |
-| `V5__signing_history.sql` | **Local untracked** | Bảng `signing_history(id, user_id, tool, filename, detail, mime, size, minio_key, created_at)` | Tự giữ `minio_key` riêng ngoài `files`; nên chuyển sang tham chiếu `file_id` nullable khi refactor nền tảng lưu trữ chung. |
-| `V6__auth_refresh_tokens.sql` | **Local untracked** | Thêm `refresh_token_hash`, `refresh_expires_at` + partial unique index trên `auth_sessions` | Thiết kế tốt (lưu SHA-256 hash, hỗ trợ rotation). |
+| `V5__signing_history.sql` | **Local untracked (đã chạy trên DB local: `success = t`)** | Bảng `signing_history(id, user_id, tool, filename, detail, mime, size, minio_key, created_at)` | Tự giữ `minio_key` riêng ngoài `files`; giữ nguyên file/checksum đã chạy, bổ sung `file_id` ở `V7`. |
+| `V6__auth_refresh_tokens.sql` | **Local untracked (đã chạy trên DB local: `success = t`)** | Thêm `refresh_token_hash`, `refresh_expires_at` + partial unique index trên `auth_sessions` | Thiết kế tốt (lưu SHA-256 hash, hỗ trợ rotation); commit nguyên trạng ở Giai đoạn 0. |
 
 ---
 
@@ -22,6 +22,7 @@ Sơ đồ dưới đây phản ánh chính xác toàn bộ bảng vật lý đan
 ```mermaid
 erDiagram
     USERS ||--o{ AUTH_SESSIONS : "có phiên (V3 + V6 local)"
+    USERS ||--o{ LOGIN_ATTEMPTS : "chống dò mật khẩu (V3, khóa theo key)"
     USERS o|--o{ ACTIVITY_LOG : "thực hiện"
     USERS o|--o{ SYSTEM_SETTINGS : "cập nhật"
     USERS o|--o{ TEMPLATES : "tạo mẫu"
@@ -44,6 +45,10 @@ erDiagram
         timestamptz expires_at
         varchar refresh_token_hash "local V6"
         timestamptz refresh_expires_at "local V6"
+    }
+    LOGIN_ATTEMPTS {
+        varchar key "V3: user:<name> hoặc ip:<addr>"
+        timestamptz ts "append-only, 3 index, không PK"
     }
     FILES {
         bigint id PK
@@ -215,29 +220,45 @@ erDiagram
 
 | Bảng | Kết luận | Giải thích nghiệp vụ & kỹ thuật |
 |---|---|---|
-| `files` (mở rộng) | **Bắt buộc** | Trung tâm dữ liệu dùng chung: thêm `scope`, `owner_id`, `folder_id`, `status`, `expires_at`, `deleted_at`, `purge_after`, `current_version`, `source_module`. |
-| `folders` | **Cần (từ Phase 3)** | Bắt buộc để hỗ trợ **thư mục rỗng** và kiểm tra trùng tên/di chuyển cây theo `LIB-007`, `LIB-009`. Với kho chung `LIB-001` hiện tại có thể tiếp tục dùng `prefix_path` hoặc đồng bộ dần. |
-| `storage_quotas` | **Cần (từ Phase 3)** | Bắt buộc cho `LIB-008`: lưu `quota_bytes`, `used_bytes`, `reserved_bytes` để khóa hàng nguyên tử `FOR UPDATE` thay vì `SUM(size)` toàn bảng mỗi lần upload. |
-| `upload_sessions` | **Cần (từ Phase 3)** | Bắt buộc để tách vòng đời giữ chỗ (`reserved_bytes`), idempotency khi retry mất mạng (`LIB-011`) và hết hạn 24h (`LIB-007`). |
-| `file_versions` | **Cần (từ Phase 4)** | Cần tối thiểu cho `LIB-012` (Admin duyệt đúng phiên bản đã gửi, phát hiện nguồn đổi giữa chừng) và `AI-003` (truy vết `version_id` đang lập chỉ mục). Không cần diff nhị phân phức tạp. |
-| `storage_events` | **Nên tách gọn** | `activity_log` hiện tại hướng tới bảng Admin Audit chung (lọc theo user/action/ngày). `storage_events` đánh index theo `(file_id, created_at DESC)` phục vụ truy vết vòng đời từng tệp, bàn giao, hỗ trợ và đồng bộ AI mà không làm phình `activity_log`. |
-| `publication_requests` | **Cần cho `LIB-012`** | Quản lý trạng thái `PENDING / APPROVED / REJECTED / CANCELLED`, giữ `source_version_id` và `target_file_id` độc lập. |
-| `transfer_requests` + `transfer_items` | **Cần cho `LIB-013`** | Cần cho xem trước (preview) và xử lý/retry từng tệp khi bàn giao gặp lỗi một phần. |
-| `business_document_refs` | **KHÔNG CẦN** | Tạo thêm bảng liên kết đa hình chung sẽ phức tạp hóa join và thiếu FK cứng ở PostgreSQL. Thay vào đó, chỉ cần thêm cột `file_id BIGINT REFERENCES files(id)` trực tiếp trên `templates`, `signing_links` và `signing_history`. |
+| `files` (mở rộng) | **Bắt buộc (`V7`/`V8`)** | Trung tâm dữ liệu dùng chung: thêm `scope`, `owner_id`, `folder_id`, `status`, `expires_at`, `deleted_at`, `purge_after`, `current_version`, `source_module`. |
+| `folders` | **Cần (`V8`)** | Bắt buộc để hỗ trợ **thư mục rỗng** và kiểm tra trùng tên/di chuyển cây theo `LIB-007`, `LIB-009`. Với kho chung `LIB-001` hiện tại có thể tiếp tục dùng `prefix_path` hoặc đồng bộ dần. |
+| `storage_quotas` | **Cần (`V8`)** | Bắt buộc cho `LIB-008`: lưu `quota_bytes`, `used_bytes`, `reserved_bytes` để khóa hàng nguyên tử `FOR UPDATE` thay vì `SUM(size)` toàn bảng mỗi lần upload. |
+| `upload_sessions` | **Cần (`V8`)** | Bắt buộc để tách vòng đời giữ chỗ (`reserved_bytes`), idempotency khi retry mất mạng (`LIB-011`) và hết hạn 24h (`LIB-007`). |
+| `file_versions` | **Cần ngay từ `V8`** | Bắt buộc có từ khi mở upload kho cá nhân (`V8`) để mọi lượt `complete` đều ghi `version_no = 1`, tránh thiếu version cho `TEMPORARY`/`TRASH` khi khôi phục, phục vụ `LIB-012` (duyệt đúng `source_version_id`) và `AI-003`. Không cần diff nhị phân phức tạp. |
+| `storage_events` | **Nên tách gọn (`V8`)** | `activity_log` hiện tại hướng tới bảng Admin Audit chung (lọc theo user/action/ngày). `storage_events` đánh index theo `(file_id, created_at DESC)` phục vụ truy vết vòng đời từng tệp (kể cả sự kiện kết thúc `PURGED`), bàn giao, hỗ trợ và đồng bộ AI mà không làm phình `activity_log`. |
+| `publication_requests` | **Cần cho `LIB-012` (`V9`)** | Quản lý trạng thái `PENDING / APPROVED / REJECTED / CANCELLED`, luôn tham chiếu `source_version_id` (`REFERENCES file_versions(id)`) và `target_file_id` độc lập. |
+| `transfer_requests` + `transfer_items` | **Cần cho `LIB-013` (`V9`)** | Cần cho xem trước (preview) và xử lý/retry từng tệp khi bàn giao gặp lỗi một phần. |
+| `business_document_refs` | **KHÔNG CẦN** | Tạo thêm bảng liên kết đa hình chung sẽ phức tạp hóa join và thiếu FK cứng ở PostgreSQL. Thay vào đó, chỉ cần thêm cột `file_id BIGINT REFERENCES files(id) ON DELETE SET NULL` trực tiếp trên `templates`, `signing_links` và `signing_history`. |
 
 ---
 
 ## 5. Đặc tả chi tiết ràng buộc, Index & Xử lý đồng thời
 
-### 5.1. Ràng buộc chính (Constraints)
-- **Check constraints đề xuất cho các migration mới:**
-  - `files`: `CHECK (size >= 0)`, `CHECK (scope IN ('SHARED', 'INTERNAL', 'PERSONAL'))`, `CHECK (status IN ('UPLOADING', 'READY', 'TEMPORARY', 'TRASH', 'PURGING', 'CANCELLED'))`.
+### 5.1. Ràng buộc chính (Constraints) & Toàn vẹn sở hữu
+- **Bất biến Ownership & Scope (`files` và `folders`):**
+  - `files`:
+    - `CHECK (size >= 0)`
+    - `CHECK (current_version >= 1)`
+    - `CHECK (scope IN ('SHARED', 'INTERNAL', 'PERSONAL'))`
+    - `CHECK ((scope = 'PERSONAL' AND owner_id IS NOT NULL) OR (scope IN ('SHARED', 'INTERNAL') AND owner_id IS NULL))`
+    - `CHECK (status IN ('UPLOADING', 'READY', 'TEMPORARY', 'TRASH', 'PURGING', 'CANCELLED'))` *(Lưu ý: `PURGED` không phải giá trị lưu trong `files.status`; sau khi xóa MinIO xong, hàng `files` bị xóa hoặc kết thúc và ghi sự kiện `PURGED` vào `storage_events` — khớp với nút kết thúc `[*]` trên State Diagram).*
+  - `folders`:
+    - `CHECK (scope IN ('SHARED', 'INTERNAL', 'PERSONAL'))`
+    - `CHECK ((scope = 'PERSONAL' AND owner_id IS NOT NULL) OR (scope IN ('SHARED', 'INTERNAL') AND owner_id IS NULL))`
+    - `CHECK (parent_id IS NULL OR parent_id <> id)`
+- **Toàn vẹn cùng chủ sở hữu (Same-Owner Integrity) giữa `folders`, `files`, `upload_sessions`:**
+  - Trên `folders`: tạo composite unique `UNIQUE (id, owner_id)` và composite FK `(parent_id, owner_id) REFERENCES folders(id, owner_id)` (bảo đảm thư mục con không thể trỏ sang thư mục cha của người khác). Chống vòng lặp cây bằng kiểm tra `path` + CTE đệ quy trong service khi `PATCH /api/me/folders/{id}`.
+  - Trên `files`: tạo composite unique `UNIQUE (id, owner_id)` và composite FK `(folder_id, owner_id) REFERENCES folders(id, owner_id)` (khi `folder_id IS NOT NULL`, tệp cá nhân chỉ có thể nằm trong thư mục của chính `owner_id`).
+  - Trên `upload_sessions`: `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, `CHECK (expected_size >= 0)`, `CHECK (expires_at > created_at)`, `CHECK (status IN ('RESERVED', 'COMPLETED', 'CANCELLED', 'EXPIRED'))`, và ràng buộc `(target_file_id, user_id) REFERENCES files(id, owner_id)` khi `target_file_id IS NOT NULL`.
+- **Phiên bản, Công bố & Hạn mức:**
+  - `file_versions`: `UNIQUE (file_id, version_no)`, `CHECK (version_no >= 1)`, `CHECK (size >= 0)`, FK `file_id REFERENCES files(id) ON DELETE CASCADE`.
+  - `publication_requests`: chuẩn hóa 100% theo `source_version_id BIGINT NOT NULL REFERENCES file_versions(id)` (và `source_file_id BIGINT NOT NULL REFERENCES files(id)`, `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`).
   - `storage_quotas`: `CHECK (quota_bytes >= 0 AND used_bytes >= 0 AND reserved_bytes >= 0)`.
-  - `upload_sessions`: `CHECK (expected_size >= 0)`, `CHECK (status IN ('RESERVED', 'COMPLETED', 'CANCELLED', 'EXPIRED'))`.
-- **Unique constraints chống trùng tên trong cùng thư mục:**
+- **Unique partial indexes chống trùng tên & idempotency (cú pháp chuẩn PostgreSQL):**
   - Ở kho cá nhân (`scope = 'PERSONAL'`), tệp hoạt động (`status IN ('READY', 'TEMPORARY')`):
     `CREATE UNIQUE INDEX uq_personal_file_name ON files (owner_id, COALESCE(folder_id, 0), LOWER(name)) WHERE scope = 'PERSONAL' AND status IN ('READY', 'TEMPORARY');`
-  - Ở bảng `upload_sessions`: `UNIQUE (user_id, idempotency_key) WHERE idempotency_key IS NOT NULL`.
+  - Ở bảng `upload_sessions`:
+    `CREATE UNIQUE INDEX uq_upload_sessions_idempotency ON upload_sessions (user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;`
 
 ### 5.2. Indexes hiệu năng
 - `idx_files_shared_search ON files (section, is_internal, prefix_path, name) WHERE ready = TRUE AND scope IN ('SHARED', 'INTERNAL')`
@@ -247,10 +268,17 @@ erDiagram
 - `idx_articles_updated ON articles (updated_at DESC, id DESC)` (phục vụ `/api/articles/search`)
 
 ### 5.3. Transaction Boundary, Concurrency & Chính sách xóa
-- **Concurrency trên Quota:** Mọi thao tác giữ chỗ (`POST /uploads`), hoàn tất (`complete`), hủy (`cancel`), xóa (`purging`) đều khóa hàng `SELECT ... FROM storage_quotas WHERE user_id = ? FOR UPDATE`.
-- **Concurrency trên Công bố & Dọn dẹp:**
-  - Duyệt công bố (`LIB-012`) khóa hàng `files` nguồn (`FOR UPDATE`) để xác minh `status = 'READY'` và `current_version == source_version_no` trước khi copy.
+- **Concurrency trên Quota (1 tài khoản):** Mọi thao tác giữ chỗ (`POST /api/me/uploads`), hoàn tất (`complete`), hủy (`cancel`), xóa (`purging`) đều khóa hàng `SELECT ... FROM storage_quotas WHERE user_id = ? FOR UPDATE`.
+- **Thứ tự khóa xác định chống Deadlock khi Bàn giao 2 tài khoản (`LIB-013`):**
+  - Khi chuyển tệp từ `from_user_id` sang `to_user_id`, bắt buộc khóa 2 dòng trên `storage_quotas` theo thứ tự **`ORDER BY user_id ASC` với `FOR UPDATE`** (`SELECT * FROM storage_quotas WHERE user_id IN (?, ?) ORDER BY user_id ASC FOR UPDATE`), luôn khóa `user_id` nhỏ hơn trước để loại trừ hoàn toàn deadlock khi 2 giao dịch bàn giao chạy chéo nhau.
+  - Khóa yêu cầu bàn giao (`transfer_requests`) và từng mục (`transfer_items`) trước khi cập nhật `owner_id` và quota để bảo đảm retry mục lỗi là idempotent (không trừ/cộng quota 2 lần).
+- **Concurrency trên Công bố & Dọn dẹp (`LIB-012`, `LIB-010`):**
+  - Duyệt công bố (`LIB-012`) khóa hàng `publication_requests` (`FOR UPDATE`) và hàng `files` nguồn (`FOR UPDATE`) để xác minh `status = 'READY'` và `current_version_id == source_version_id` (tương ứng `version_no`) trước khi copy sang kho chung.
   - Dọn tệp tạm chủ động (`LIB-010`) dùng `confirmation_token` chứa hash danh sách `(file_id, current_version)` — nếu danh sách hoặc version thay đổi trả `409 Conflict`.
-- **Chính sách xóa dữ liệu:**
+- **Chính sách xóa dữ liệu & khóa ngoại tham chiếu `files(id)`:**
   - Không xóa cứng tức thì khi người dùng bấm xóa: chuyển `status = 'TRASH'` (30 ngày) hoặc `status = 'PURGING'` (hết hạn tạm / xóa vĩnh viễn).
-  - Chỉ giải phóng `used_bytes` sau khi `MinioStorageService.deleteObject` thành công; xóa hàng `files` (hoặc giữ log sự kiện `storage_events` tách biệt nếu cần audit dài hạn — khi đó FK `storage_events.file_id` dùng `ON DELETE SET NULL` để không mất lịch sử audit).
+  - Chỉ giải phóng `used_bytes` sau khi `MinioStorageService.deleteObject` thành công; ghi sự kiện `PURGED` vào `storage_events`, rồi mới xóa hàng `files` (hoặc giữ audit dài hạn nhờ `storage_events.file_id` dùng `ON DELETE SET NULL`).
+  - Chính sách `ON DELETE` cho các bảng nghiệp vụ tham chiếu `files(id)`:
+    - `templates.file_id`, `signing_links.file_id`, `signing_history.file_id`, `storage_events.file_id`, `publication_requests.target_file_id`, `upload_sessions.target_file_id`: **`ON DELETE SET NULL`** (giữ nguyên lịch sử thao tác/chứng từ khi tệp đã hết hạn hoặc bị dọn).
+    - `file_versions.file_id`: **`ON DELETE CASCADE`** (chỉ chạy khi hàng `files` đã bị purge hoàn toàn sau khi MinIO đã xóa sạch các object version).
+    - `transfer_items.file_id`, `publication_requests.source_file_id`: **`ON DELETE RESTRICT`** trong khi yêu cầu còn hiệu lực; xóa yêu cầu liên quan hoặc đóng trạng thái trước khi purge.

@@ -56,12 +56,12 @@ Các file local chưa commit gồm: `SigningHistoryController.java`, `SigningHis
 | 4. Thư mục nhiều cấp | Bảng `folders` lưu `(id, scope, owner_id, parent_id, name, path, status)` để giữ thư mục rỗng; cấm di chuyển thư mục vào chính nó/thư mục con (`path` check). |
 | 5. Hạn mức dung lượng (Quota) | Bảng `storage_quotas(user_id PK, quota_bytes, used_bytes, reserved_bytes)`. `remaining = max(0, quota_bytes - used_bytes - reserved_bytes)`. |
 | 6. Upload trực tiếp MinIO | Mọi upload của người dùng (`LIB-002`, `LIB-007`, `LIB-011` tệp lớn) đều dùng presigned PUT (30 phút) để không nghẽn RAM backend. |
-| 7. Upload session & upload dở | Bảng `upload_sessions(id UUID, user_id, target_file_id, staging_key, expected_size, status, expires_at, idempotency_key)`. Quá 24h job tự hủy trả `reserved_bytes` và đẩy `staging_key` vào outbox xóa. |
+| 7. Upload session & upload dở | Bảng `upload_sessions(id UUID, user_id, target_file_id, staging_key, expected_size, status, expires_at, idempotency_key)`. Quá 24h job tự hủy trả `reserved_bytes` và đẩy `staging_key` vào outbox xóa. Worker dọn `ready = FALSE` sau 2 giờ của kho công ty lọc cứng `scope IN ('SHARED', 'INTERNAL')` để không xóa nhầm phiên cá nhân. |
 | 8. Upload đồng thời vượt quota | Trong transaction `POST /uploads`, dùng `SELECT ... FROM storage_quotas WHERE user_id = ? FOR UPDATE` để kiểm tra và cộng `reserved_bytes` nguyên tử. |
 | 9. Thùng rác & khôi phục | `status = 'TRASH'`, `deleted_at`, `purge_after = deleted_at + 30 days`. Vẫn tính `used_bytes`. Khôi phục nếu thư mục cha đã mất cho chọn đích mới hoặc về gốc. |
 | 10. Tự động dọn tệp tạm | `status = 'TEMPORARY'`, `expires_at = created_at + 7 days`. Hết hạn chuyển `PURGING` (bỏ qua thùng rác). Chủ động dọn dùng luồng `preview` → `confirm` kèm `token`/`revision`. |
 | 11. Lịch sử & nhật ký | Ghi `storage_events` (sự kiện lưu trữ/bàn giao/công bố/hỗ trợ) và phát `ActivityEvent` cho hành động quản trị. |
-| 12. Phiên bản tệp | Bảng `file_versions(id, file_id, version_no, minio_key, size, sha256, created_by, created_at)` phục vụ `LIB-012` (duyệt đúng bản đã gửi) và `AI-003` (truy vết bản đang lập chỉ mục). |
+| 12. Phiên bản tệp | Bảng `file_versions(id, file_id, version_no, minio_key, size, sha256, created_by, created_at)` được tạo ngay từ `V8` (cùng kho cá nhân) để mọi lượt `complete` đều ghi nhận `version_no = 1`, phục vụ `LIB-012` (duyệt đúng `source_version_id`) và `AI-003`. |
 | 13. Công bố ra kho chung | `publication_requests` tạo bản sao object mới trên MinIO (`copyObject`) và row `files` mới (`scope = 'SHARED'`/`'INTERNAL'`). Hai bản độc lập hoàn toàn sau khi duyệt. |
 | 14. Bàn giao khi nghỉ việc | `transfer_requests` + `transfer_items`: chọn tệp `READY` (loại `TEMPORARY`, `TRASH`, nháp riêng), tạo bản sao/chuyển vào thư mục `"Được bàn giao"` của người nhận sau khi xác minh từng mục. |
 | 15. Dữ liệu & object mồ côi | Mọi xóa vật lý đều đi qua bảng outbox `library_cleanup` với `@Scheduled` xử lý từng item độc lập (không rollback cả batch khi 1 key lỗi), đánh dấu `PURGING` trước khi xóa. |
@@ -74,7 +74,7 @@ Các file local chưa commit gồm: `SigningHistoryController.java`, `SigningHis
 
 ### 4.1. Sequence Diagram Upload và Download
 
-*(Tham khảo thêm luồng upload nguyên tử chi tiết trong [SRS-LIB-Personal.md](../srs/SRS-LIB-Personal.md#6-minio-và-postgresql).)*
+*(Tham khảo thêm luồng upload nguyên tử chi tiết trong [SRS-LIB-Personal.md](../srs/SRS-LIB-Personal.md#6-cách-lưu-trên-minio-và-postgresql).)*
 
 ```mermaid
 sequenceDiagram
@@ -138,21 +138,25 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor U as Người dùng (2 tab đồng thời)
-    participant T1 as Request Upload A (6 GiB)
-    participant T2 as Request Upload B (6 GiB)
-    participant DB as PostgreSQL (storage_quotas: limit 10 GiB)
+    participant T1 as Request Upload A (4 GiB)
+    participant T2 as Request Upload B (4 GiB)
+    participant DB as PostgreSQL (storage_quotas 10 GiB, đã dùng 3 GiB)
 
     par Gửi đồng thời
-        T1->>DB: BEGIN; SELECT * FROM storage_quotas WHERE user_id=? FOR UPDATE
-        T2->>DB: BEGIN; SELECT * FROM storage_quotas WHERE user_id=? FOR UPDATE (chờ lock)
+        T1->>DB: BEGIN
+        T1->>DB: SELECT ... FROM storage_quotas WHERE user_id=? FOR UPDATE
+        T2->>DB: BEGIN
+        T2->>DB: SELECT ... FROM storage_quotas WHERE user_id=? FOR UPDATE (chờ lock)
     end
-    Note over T1,DB: T1 giữ lock: used(0) + reserved(0) + 6 GiB <= 10 GiB
-    T1->>DB: UPDATE reserved_bytes = 6 GiB; INSERT upload_session A; COMMIT
+    Note over T1,DB: T1 giữ lock: used(3) + reserved(0) + 4 GiB = 7 GiB <= 10 GiB
+    T1->>DB: UPDATE reserved_bytes = 4 GiB
+    T1->>DB: INSERT upload_session A
+    T1->>DB: COMMIT
     T1-->>U: 200 OK (cấp presigned URL cho A)
 
-    Note over T2,DB: T2 nhận lock: used(0) + reserved(6 GiB) + 6 GiB = 12 GiB > 10 GiB
+    Note over T2,DB: T2 nhận lock: used(3) + reserved(4) + 4 GiB = 11 GiB > 10 GiB
     T2->>DB: ROLLBACK
-    T2-->>U: 409 Conflict (Vượt hạn mức, cần giải phóng ít nhất 2 GiB)
+    T2-->>U: 409 Conflict (Vượt hạn mức, cần giải phóng ít nhất 1 GiB)
 ```
 
 ### 4.4. State Diagram Vòng đời tệp
@@ -171,9 +175,9 @@ stateDiagram-v2
     TRASH --> READY : Khôi phục (kiểm tra cây thư mục & trùng tên)
     TRASH --> PURGING : Xóa vĩnh viễn hoặc quá 30 ngày
 
-    PURGING --> PURGED : Đã xóa object MinIO & trừ used_bytes
+    PURGING --> PURGING : Thử lại khi MinIO lỗi
+    PURGING --> [*] : Đã xóa MinIO, trả used_bytes, ghi event PURGED
     CANCELLED --> [*]
-    PURGED --> [*]
 ```
 
 ### 4.5. Activity Diagram Công bố tài liệu (`LIB-012`)

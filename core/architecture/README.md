@@ -10,7 +10,7 @@ Thư mục này chứa tài liệu Architecture Review và thiết kế kiến t
 |---|---|---|
 | `source/accoffice-backend` | `2807beb` | Refresh token + `V6__auth_refresh_tokens.sql`; tìm kiếm phân trang `/files/search`, `/files/folders`, `/articles/search`, `/articles/{id}`; `SigningHistoryController` + `V5__signing_history.sql`; `MinioStorageService.putBytes` |
 | `source/accoffice-frontend` | `b79c890` | `httpClient.ts` (`localStorage` + `POST /auth/refresh`); phân trang `Files.tsx` & `Guides.tsx`; gom tab `DocumentsPage.tsx` + `word.ts`; `PdfWorkspace.tsx` + `signingHistoryApi.ts` tự động upload kết quả PDF lên backend; chỉnh sửa nhỏ `Activity.tsx`, `Users.tsx` |
-| `docs` | `69b9288` | Thư mục mẫu kiểm thử `core/testing/doc-samples/` (local untracked) |
+| `docs` | `97eb598` (`main`) | Thư mục mẫu kiểm thử `core/testing/doc-samples/` (local untracked); đợt khắc phục Prompt 01B trên nhánh `docs/architecture-review-remediation` |
 
 ## 2. Danh mục tài liệu kiến trúc
 
@@ -39,7 +39,7 @@ Thư mục này chứa tài liệu Architecture Review và thiết kế kiến t
 | 8 | Sequence Diagram Lưu kết quả DOC, SIGN, INV | [Storage-Architecture.md](Storage-Architecture.md#42-sequence-diagram-lưu-kết-quả-từ-doc-sign-inv) | Cơ chế opt-in theo `LIB-011` |
 | 9 | Sequence Diagram Quản lý Quota | [Storage-Architecture.md](Storage-Architecture.md#43-sequence-diagram-quản-lý-quota-và-upload-đồng-thời) | Khóa hàng nguyên tử chống race condition |
 | 10 | State Diagram Vòng đời tệp | [Storage-Architecture.md](Storage-Architecture.md#44-state-diagram-vòng-đời-tệp) | Đồng bộ `stateDiagram-v2` trong [SRS-LIB-Personal.md](../srs/SRS-LIB-Personal.md) |
-| 11 | Activity Diagram Công bố tài liệu | [Storage-Architecture.md](Storage-Architecture.md#45-activity-diagram-công-bố-tài-liệu) | Bản sao độc lập `LIB-012` |
-| 12 | Activity Diagram Bàn giao tài liệu | [Storage-Architecture.md](Storage-Architecture.md#46-activity-diagram-bàn-giao-tài-liệu) | Chuyển quyền `LIB-013` |
+| 11 | Activity Diagram Công bố tài liệu | [Storage-Architecture.md](Storage-Architecture.md#45-activity-diagram-công-bố-tài-liệu-lib-012) | Bản sao độc lập `LIB-012` |
+| 12 | Activity Diagram Bàn giao tài liệu | [Storage-Architecture.md](Storage-Architecture.md#46-activity-diagram-bàn-giao-tài-liệu-lib-013) | Chuyển quyền `LIB-013` |
 | 13 | Sơ đồ tích hợp AI RAG trong tương lai | [AI-Integration-Readiness.md](AI-Integration-Readiness.md#3-sơ-đồ-tích-hợp-ai-rag-trong-tương-lai) | Liên kết chi tiết tới [RAG-AccOffice.md](../research/RAG-AccOffice.md) |
 | 14 | Cây thư mục lưu trữ MinIO | [Storage-Architecture.md](Storage-Architecture.md#5-cây-thư-mục-lưu-trữ-minio) | Phân tách `staging/`, `library/`, `templates/`, `users/` |

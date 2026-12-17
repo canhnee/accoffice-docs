@@ -1,111 +1,105 @@
 # Lộ trình Refactor & Triển khai (Refactoring Roadmap)
 
-Kế hoạch chia làm **6 giai đoạn nhỏ, độc lập**, ưu tiên **ổn định lỗi local → hoàn thiện MVP → chuẩn hóa nền tảng lưu trữ chung → mở rộng kho cá nhân → chuẩn bị tích hợp AI RAG**.
+Kế hoạch chia thành **Giai đoạn 0 → Giai đoạn 4** cùng **các nhánh MVP song song (Track 1A/1B/1C)**, bảo đảm **ổn định lỗi local → dựng nền tảng Core Storage (`V7` Compatibility Release) ngay không chờ đối tác → mở rộng kho cá nhân (`V8–V9`) → chuẩn bị AI RAG (`V10`)**.
 
-## 1. Phân loại phạm vi tổng thể
+## 1. Phân loại phạm vi: Bắt buộc MVP vs Đề xuất kỹ thuật vs Quyết định PO
 
-| Nhóm | Giai đoạn | Các hạng mục / Mã chức năng |
-|---|---|---|
-| **Ổn định khẩn (Pre-merge)** | Giai đoạn 0 | Sửa bug `is_internal` (`FileService`), bỏ fallback `JWT_SECRET` cứng, sửa `FileService.cleanup()`, tắt auto-upload trái SRS ở `SigningHistory` local, đồng bộ Playwright tests |
-| **Bắt buộc đáp ứng MVP** | Giai đoạn 1 | `DOC-003` (`PUT/DELETE /api/templates/{id}`, chọn NCC dùng chung), `LIB-003` (nạp 40 tệp NH thật), `SIGN-001/002/007` & `INV-001..004` (sau khi chốt nhà cung cấp ký số & MS-Invoice) |
-| **Refactor kiến trúc** | Giai đoạn 2 | Trích xuất nền tảng `storage` dùng chung cho `library`, `document`, `signing`, `einvoice`, `ai`; hợp nhất `TemplateController` và `SigningHistory` về cùng `files` (`file_id`) |
-| **Mở rộng sau MVP** | Giai đoạn 3 & 4 | `LIB-006..010` (Kho cá nhân, thư mục rỗng, quota giữ chỗ nguyên tử, thùng rác 30d, tệp tạm 7d) → `LIB-011..013` (Lưu opt-in từ DOC/SIGN/INV, công bố bản sao, bàn giao nghỉ việc) |
-| **Dự kiến tương lai** | Giai đoạn 5 | `AI-002`, `AI-003` (RAG trên `LIB-005` + `TAX-005`, sau đó mở opt-in nguồn Tệp của tôi) |
+| Nhóm công việc | Bắt buộc đáp ứng MVP | Đề xuất cải tiến kỹ thuật (Refactor / Enhancement) | Cần Product Owner quyết định |
+|---|---|---|---|
+| **Ổn định & Bảo mật (`GĐ 0`)** | Sửa bug SQL `is_internal` (`LIB-001/004`), tắt auto-upload trái SRS ở `PdfWorkspace` (`SIGN-003..006`), giữ nguyên checksum `V5/V6` | Sửa `FileService.cleanup()` tách transaction từng item (`LIB-002`), tách `JWT_SECRET` dev vs prod, đồng bộ `word_print.py` | Giữ `localStorage` + refresh token hay quay lại `sessionStorage` (`AUTH-001`) |
+| **Lưu trữ lõi (`GĐ 1` — `V7`)** | — | Tách `com.accoffice.storage`, đưa `TemplateController` & `SigningHistory` về `files` (`file_id`), tạo **Compatibility Release** lọc cứng `scope IN ('SHARED','INTERNAL')` | Chính sách chuyển tiếp hoặc dọn dữ liệu `signing_history` local cũ |
+| **Hoàn thiện MVP (`Track 1A/1B/1C`)** | - Kiểm chứng `DOC-001..006` trên mẫu thật (checkbox, bảng, hợp đồng nhiều trang, tiếng Việt, sửa tay)<br>- Kéo-thả **đổi thứ tự** ghép PDF (`SIGN-003`)<br>- Nạp 40 tệp NH thật (`LIB-003` data gap)<br>- `INV-004` (khi có album mẫu & báo giá)<br>- `SIGN-001/002/007`, `INV-001..003` (khi có đối tác) | - `DOC-003` mở rộng: `PUT/DELETE /api/templates/{id}`, dropdown NCC dùng chung, nhập dữ liệu thử tùy chỉnh *(ngoài câu chữ bắt buộc của `SRS-DOC.md:15`)* | - Phương án fallback tra MST cá nhân cho **`TAX-004`** (do cổng Cục Thuế có CAPTCHA)<br>- Chốt có làm phần mở rộng `DOC-003` (`PUT/DELETE`) không<br>- Chốt đối tác CA (`SIGN-001/002`), bộ chuyển `.doc/.odt` (`SIGN-007`), MS-Invoice (`INV-001..003`) |
+| **Kho cá nhân (`GĐ 2–3` — `V8–V9`)** | — *(Ngoài 38 mã MVP)* | `LIB-006..010` (`V8` gồm sẵn `file_versions`) → `LIB-011..013` (`V9`) | Hạn mức mặc định (10 GiB), định dạng cho phép, thời hạn tạm/thùng rác, quy trình bàn giao nghỉ việc |
+| **Trợ lý AI RAG (`GĐ 4` — `V10`)** | — *(Định hướng tương lai)* | `AI-002`, `AI-003`: Pilot `LIB-005` + `TAX-005` đo từ khóa/`pg_trgm` trước → quyết định vector → mở opt-in `Tệp của tôi` | Cho phép/cấm gửi trích đoạn ra LLM ngoài, hạn mức câu/ngày, duyệt lại `LIB-005` |
 
 ---
 
 ## 2. Chi tiết từng giai đoạn triển khai
 
-### Giai đoạn 0 — Ổn định nhánh local & dọn nợ Critical (Bắt buộc trước khi merge code local hiện tại)
-- **Mục tiêu:** Khắc phục toàn bộ lỗi nghiêm trọng ở working tree local trước khi merge lên `main`.
-- **Mã chức năng liên quan:** `AUTH-001`, `LIB-001`, `LIB-002`, `LIB-004`, `SIGN-003..006`.
+### Giai đoạn 0 — Ổn định nhánh local & dọn nợ Critical (Bắt buộc trước khi merge code local)
+- **Mục tiêu:** Khắc phục toàn bộ lỗi nghiêm trọng ở working tree local và đóng kiểm chứng `DOC` trước khi merge lên `main`.
+- **Mã chức năng liên quan:** `AUTH-001`, `ADM-001`, `LIB-001`, `LIB-002`, `LIB-004`, `DOC-001..006`, `SIGN-003..006`.
 - **File / Module dự kiến thay đổi:**
-  - BE: `FileService.java` (sửa `internal` → `is_internal`, sửa `cleanup()` xử lý độc lập từng item), `application.yml` (chỉ bật secret fallback ở profile `dev`), quyết định tạm tách hoặc giữ metadata-only cho `SigningHistoryController.java` + `V5__signing_history.sql`.
-  - FE: `PdfWorkspace.tsx` (bỏ auto-upload `Blob`, trả lại xử lý thuần client-side cho tới khi có `LIB-011` opt-in), `tests/library_editor.py`, `tests/word_print.py`.
-- **Phụ thuộc:** Không phụ thuộc bên ngoài; cần Product Owner chốt giữ `localStorage` hay quay lại `sessionStorage` cho JWT.
-- **Rủi ro:** Nếu môi trường local đã chạy `V5__signing_history.sql`, không sửa file `V5` mà xử lý chuyển tiếp ở `V7`.
-- **Migration cần thiết:** Không thêm migration mới (chỉ chốt trạng thái `V5` và `V6`).
-- **Test cần viết:** Integration test cho `/api/files/search`, `/api/files/folders`, `/api/articles/search`, `/api/articles/{id}`, `/api/auth/refresh`.
-- **Điều kiện hoàn thành:** Toàn bộ endpoint tìm kiếm chạy không lỗi trên PostgreSQL thật; không tự động đẩy file PDF lên MinIO.
-- **Điều kiện nghiệm thu:** `mvn test` và Playwright test pass 100% trên DB `_test`.
-- **Rollback:** Revert các commit của nhánh sửa lỗi trước khi merge vào `main`.
+  - BE: Commit nguyên trạng `V5__signing_history.sql` và `V6__auth_refresh_tokens.sql` (vì đã chạy trên DB local, giữ nguyên checksum); sửa `FileService.java` (`internal` → `is_internal`, tách `cleanup()` độc lập từng item); giới hạn `JWT_SECRET` fallback chỉ ở profile `dev` (`application.yml`); tạm dừng nhận `file` tự động upload ở `SigningHistoryController` (hoặc giữ metadata-only tới khi có `LIB-011`).
+  - FE: Bỏ auto-upload `Blob` ở `PdfWorkspace.tsx`; đồng bộ `tests/library_editor.py`, `tests/word_print.py`.
+- **Phụ thuộc:** Không phụ thuộc đối tác ngoài; PO chốt cơ chế lưu token (`localStorage` vs `sessionStorage`).
+- **Rủi ro:** Sửa nhầm file `V5`/`V6` đã chạy sẽ làm Flyway lỗi checksum trên DB local.
+- **Migration cần thiết:** Không thêm migration mới (chỉ commit nguyên trạng `V5`, `V6`).
+- **Test cần viết:** Integration test `/api/files/search`, `/api/files/folders`, `/api/articles/search`, `/api/articles/{id}`, `/api/auth/refresh`, `ADM-001` role-change revocation; bộ test E2E/integration cho `DOC-001..006` trên mẫu thật (checkbox, bảng, hợp đồng nhiều trang, tiếng Việt, sửa tay).
+- **Điều kiện hoàn thành & nghiệm thu:** `mvn test`, `npm.cmd test`, và Playwright pass 100% trên DB `_test`; không còn lỗi SQL `internal`; không tự động upload PDF.
+- **Rollback:** Revert các commit sửa lỗi trên nhánh trước khi merge vào `main`.
 
 ---
 
-### Giai đoạn 1 — Hoàn thiện các phần MVP còn thiếu (`DOC`, `LIB-003`, `SIGN`, `INV`)
-- **Mục tiêu:** Đóng toàn bộ phần `PARTIAL` và `MISSING` trong phạm vi 38 chức năng MVP.
-- **Mã chức năng liên quan:** `DOC-003`, `LIB-003`, `SIGN-001`, `SIGN-002`, `SIGN-007`, `INV-001..004`.
+### Giai đoạn 1 — Refactor Nền tảng Lưu trữ dùng chung (`Core Storage` — Compatibility Release `V7`)
+> **Ưu tiên chạy ngay sau Giai đoạn 0**, không bị chặn bởi tiến độ tích hợp đối tác thứ 3 (`SIGN-001/002`, `INV-001..003`).
+- **Mục tiêu:** Trích xuất `com.accoffice.storage` làm lõi lưu trữ duy nhất cho `library`, `document`, `signing`, `einvoice`, `ai`; phát hành **Compatibility Release** chặn cứng `scope`/`owner_id` để làm điểm rollback an toàn cho mọi giai đoạn sau.
+- **Mã chức năng liên quan:** `LIB-001..004`, `DOC-002/003`, nền tảng bắt buộc cho `LIB-006..013`.
 - **File / Module dự kiến thay đổi:**
-  - `TemplateController.java` & `Workspace.tsx` (thêm `PUT/DELETE /api/templates/{id}`, dropdown NCC dùng chung).
-  - `signing/` (`SigningController`, `SigningLink` entity, giao diện ký số), `einvoice/` (`EInvoiceController`, `EInvoicePage.tsx`).
-- **Phụ thuộc:** Chốt hợp đồng/API với nhà cung cấp Chữ ký số (`SIGN-001/002`), MS-Invoice (`INV-001..003`), giải pháp chuyển `.doc/.odt` (`SIGN-007`), và bộ 40 tệp ngân hàng thật (`LIB-003`).
-- **Rủi ro:** Độ trễ hoặc thay đổi đặc tả API từ bên thứ 3 (MS-Invoice, CA).
-- **Migration cần thiết:** Không bắt buộc nếu dùng `signing_links` ở `V1`; có thể bổ sung bảng `einvoice_jobs` nếu MS-Invoice yêu cầu lưu lịch sử batch.
-- **Test cần viết:** Mock integration test cho luồng ký số public token hết hạn/đã ký; test `PUT/DELETE /api/templates/{id}`.
-- **Điều kiện hoàn thành:** Admin sửa/xóa được mẫu Word; ký số và hóa đơn điện tử chạy thông qua adapter tách biệt.
-- **Điều kiện nghiệm thu:** Đạt đủ ca thử trong `Acceptance.md` cho `DOC`, `SIGN`, `INV`.
-- **Rollback:** Tắt feature flag hoặc giữ stub `/api/einvoice/*` và `/api/signing/public/**` nếu đối tác lỗi.
-
----
-
-### Giai đoạn 2 — Refactor Nền tảng Lưu trữ dùng chung (`Core Storage`)
-- **Mục tiêu:** Tách module `com.accoffice.storage` làm lõi lưu trữ duy nhất cho `library`, `document`, `signing`, `einvoice`, `ai`.
-- **Mã chức năng liên quan:** `LIB-001..004`, `DOC-002/003`, nền tảng cho `LIB-006..013`.
-- **File / Module dự kiến thay đổi:**
-  - BE: Tạo package `com.accoffice.storage` (`StorageService`, `StorageCleanupJob`, `StorageAccessPolicy`, `MinioStorageAdapter`); refactor `FileService`, `TemplateController`, `SigningHistoryController` gọi qua `StorageService` và dùng `file_id`.
+  - BE: Tạo `com.accoffice.storage` (`StorageService`, `StorageCleanupJob` lọc theo `scope`, `StorageAccessPolicy`, `MinioStorageAdapter`); refactor `FileService`, `TemplateController`, `SigningHistoryController` gọi qua `StorageService` và dùng `file_id`; ép mọi endpoint `/api/files*` lọc `scope IN ('SHARED', 'INTERNAL') AND owner_id IS NULL`.
 - **Phụ thuộc:** Hoàn thành Giai đoạn 0.
-- **Rủi ro:** Sai lệch quyền hoặc đường dẫn MinIO khi backfill `templates` sang `files`.
-- **Migration cần thiết:** `V7__storage_core_foundation.sql` (thêm `scope`, `owner_id`, `status`, `current_version`, `source_module`, `expires_at`, `deleted_at`, `purge_after`, `CHECK` constraints, `file_id` FK).
-- **Test cần viết:** Test đối chiếu số lượng bản ghi & kích thước trước/sau `V7`; test kiểm tra không còn object mồ côi khi `complete`/`delete` lỗi.
-- **Điều kiện hoàn thành:** `FileService` và `TemplateController` đọc/ghi/xóa file qua `StorageService`; `MinioClient` chỉ được gọi trong `storage`.
-- **Điều kiện nghiệm thu:** Toàn bộ test hồi quy `LIB-001..005` và `DOC-001..006` pass 100% không mất dữ liệu cũ.
-- **Rollback:** Rollback JAR backend về bản cũ (schema `V7` chỉ mở rộng cột mới có default nên tương thích ngược).
+- **Rủi ro:** Sai lệch quyền hoặc mất liên kết object khi backfill `templates` và `signing_history` sang `files`.
+- **Migration cần thiết:** `V7__storage_core_foundation.sql` (mở rộng `files` với `scope`, `owner_id`, `status`, `current_version`, `source_module`, `expires_at`, `deleted_at`, `purge_after`, `CHECK` constraints; thêm `file_id` FK cho `templates`, `signing_links`, `signing_history`; backfill dữ liệu cũ).
+- **Test cần viết:** Test đối chiếu số bản ghi/byte trước & sau `V7`; **ma trận test rollback 2 `USER` + 1 `ADMIN`** chứng minh `/api/files*` không bao giờ lộ tệp `PERSONAL`; test không tạo object mồ côi khi `complete`/`delete` lỗi.
+- **Điều kiện hoàn thành & nghiệm thu:** `MinioClient` chỉ gọi trong `storage`; toàn bộ test hồi quy `LIB-001..005`, `DOC-001..006` và ma trận cô lập `scope` pass 100%.
+- **Rollback:** Trước khi ghi bất kỳ tệp `PERSONAL` nào, có thể rollback về bản `main` trước `V7`. Sau GĐ 1, đây là phiên bản tối thiểu được phép rollback về.
 
 ---
 
-### Giai đoạn 3 — Mở rộng Kho cá nhân, Thư mục, Quota, Thùng rác & Tệp tạm (`LIB-006..010`)
-- **Mục tiêu:** Cung cấp không gian **Tệp của tôi** cho từng tài khoản với kiểm soát hạn mức và vòng đời tự động.
+### Nhánh song song hoàn thiện MVP còn thiếu (Track 1A / 1B / 1C — độc lập với GĐ 1/GĐ 2)
+Có thể thực hiện song song theo mức độ sẵn sàng dữ liệu và đối tác:
+- **Track 1A — Hạng mục MVP nội bộ (không chờ đối tác):**
+  1. **`DOC-001..006` (Kiểm chứng MVP) & Đề xuất `DOC-003`:** Hoàn tất kiểm thử thực tế trên mẫu công ty; nếu PO duyệt mở rộng `DOC-003`, bổ sung `PUT/DELETE /api/templates/{id}`, dropdown NCC dùng chung và nhập dữ liệu thử tùy chỉnh.
+  2. **`SIGN-003` (MVP):** Bổ sung kéo-thả để **đổi thứ tự** tệp PDF trong `MergePdfPanel` (ngoài nút Lên/Xuống hiện có).
+  3. **`LIB-003` (Dữ liệu):** Nạp bộ 40 tệp mẫu ngân hàng thật (phần mềm đã `đã check`).
+  4. **`TAX-004` (Track riêng):** Xác nhận phương án xử lý MST cá nhân (tối ưu UX fallback mở cổng Cục Thuế hoặc adapter riêng nếu có giải pháp hợp lệ).
+- **Track 1B — Phụ thuộc dữ liệu nội bộ (`INV-004`):**
+  - Xây dựng album mẫu hóa đơn và bảng báo giá theo 5 nhà cung cấp (không phụ thuộc API MS-Invoice).
+- **Track 1C — Phụ thuộc đối tác thứ 3 (`SIGN-001/002/007`, `INV-001..003`):**
+  - Triển khai qua adapter tách biệt (`SigningController`, `EInvoiceController`) sau khi PO ký kết/cấp tài khoản với nhà cung cấp Chữ ký số, MS-Invoice và chốt công cụ chuyển `.doc/.odt`.
+- **Rollback các Track:** Đóng feature flag từng desk/endpoint stub mà không ảnh hưởng `Core Storage`.
+
+---
+
+### Giai đoạn 2 — Mở rộng Kho cá nhân, Thư mục, `file_versions`, Quota, Thùng rác & Tệp tạm (`LIB-006..010`)
+- **Mục tiêu:** Cung cấp không gian **Tệp của tôi** cho từng tài khoản với kiểm soát hạn mức nguyên tử và vòng đời tự động.
 - **Mã chức năng liên quan:** `LIB-006`, `LIB-007`, `LIB-008`, `LIB-009`, `LIB-010`.
 - **File / Module dự kiến thay đổi:**
-  - BE: Controllers `/api/me/storage`, `/api/me/files`, `/api/me/folders`, `/api/me/uploads`, `/api/me/trash`, `/api/me/cleanup/{preview,confirm}`, `/api/admin/storage/quotas/{userId}`; job dọn `TEMPORARY` (7 ngày), `TRASH` (30 ngày) và `UPLOAD_SESSION` quá 24h.
-  - FE: Feature `features/personal-storage/` (UI Tệp của tôi, thanh quota, thùng rác, dialog dọn dẹp 2 bước).
-- **Phụ thuộc:** Hoàn thành Giai đoạn 2; PO chốt hạn mức mặc định (10 GiB), định dạng cho phép và thời hạn giữ.
-- **Rủi ro:** Race condition khi upload song song vượt quota; khôi phục cây thư mục khi cha đã bị xóa.
-- **Migration cần thiết:** `V8__personal_folders_and_quotas.sql` (`folders`, `storage_quotas`, `upload_sessions`, `storage_events`, unique index chống trùng tên).
-- **Test cần viết:** Test concurrency 2 luồng giữ chỗ quota đồng thời (`409`); test cô lập user (`404`); test vòng đời `TEMPORARY` / `TRASH` / `PURGING`; test `preview -> confirm` chống lệch token.
-- **Điều kiện hoàn thành:** Đáp ứng đầy đủ ca `01`–`12` trong `Acceptance-Personal.md`.
-- **Điều kiện nghiệm thu:** Kiểm thử đa phiên (An, Bình, Admin) + giả lập đồng hồ hết hạn đạt 100%.
-- **Rollback:** Tắt menu Tệp của tôi trên FE và khóa endpoint `/api/me/**`; giữ nguyên bảng/dữ liệu trên DB.
+  - BE: Controllers `/api/me/storage`, `/api/me/files`, `/api/me/folders`, `/api/me/uploads`, `/api/me/trash`, `/api/me/cleanup/{preview,confirm}`, `/api/admin/storage`, `/api/admin/storage/{userId}/quota`; worker dọn `TEMPORARY` (7 ngày), `TRASH` (30 ngày) và `upload_sessions` (24 giờ, tách biệt worker 2 giờ kho công ty).
+  - FE: Feature `features/personal-storage/` (UI Tệp của tôi, thanh quota, thùng rác, dialog dọn dẹp 2 bước phân biệt `estimatedFreedBytes` vs `actualFreedBytes`).
+- **Phụ thuộc:** Hoàn thành Giai đoạn 1 (`Compatibility Release`); PO chốt hạn mức mặc định, định dạng và thời hạn lưu.
+- **Rủi ro:** Race condition khi upload song song vượt quota; khôi phục cây thư mục khi cha đã mất.
+- **Migration cần thiết:** `V8__personal_folders_and_quotas.sql` (`folders`, `storage_quotas`, `upload_sessions`, `storage_events`, **`file_versions`** tạo ngay ở `V8` + backfill version 1 cho cả `READY`, `TEMPORARY`, `TRASH`, composite FK cùng `owner_id`, `CREATE UNIQUE INDEX ...`).
+- **Test cần viết:** Concurrency 2 luồng giữ chỗ quota (`409`); cô lập `owner_id` trả `404`; vòng đời `TEMPORARY`/`TRASH`/`PURGING`; `complete` đua với hết hạn 24h; `preview -> confirm` chống lệch token.
+- **Điều kiện hoàn thành & nghiệm thu:** Đạt ca `01`–`12` trong `Acceptance-Personal.md`.
+- **Rollback:** Tắt menu Tệp của tôi trên FE và khóa `/api/me/**`; **chỉ rollback về tối thiểu Compatibility Release (GĐ 1)** để không lộ dữ liệu `PERSONAL`.
 
 ---
 
-### Giai đoạn 4 — Lưu kết quả từ công cụ, Công bố bản sao & Bàn giao (`LIB-011..013`)
-- **Mục tiêu:** Liên thông các công cụ nghiệp vụ (`DOC`, `SIGN`, `INV`) vào **Tệp của tôi** theo cơ chế opt-in và hoàn thiện vòng đời quản trị nhân sự.
+### Giai đoạn 3 — Lưu kết quả từ công cụ, Công bố bản sao & Bàn giao (`LIB-011..013`)
+- **Mục tiêu:** Liên thông `DOC`, `SIGN`, `INV` vào **Tệp của tôi** theo cơ chế opt-in và hoàn thiện quy trình công bố/bàn giao.
 - **Mã chức năng liên quan:** `LIB-011`, `LIB-012`, `LIB-013`.
 - **File / Module dự kiến thay đổi:**
-  - FE: Nút **"Lưu vào Tệp của tôi"** (chọn Tài liệu / Tạm 7 ngày) trên `Preview.tsx` (`DOC`), `PdfWorkspace.tsx` (`SIGN`), `EInvoicePage.tsx` (`INV`); giao diện Công bố & Admin Duyệt công bố; giao diện Bàn giao tài liệu.
-  - BE: Endpoints `/api/me/publications`, `/api/admin/storage/publications`, `/api/admin/storage/transfers/{preview,confirm}`.
-- **Phụ thuộc:** Hoàn thành Giai đoạn 3 (và Giai đoạn 1 nếu nối `INV-003`/`SIGN-001`).
-- **Rủi ro:** Lỗi từng phần khi bàn giao khối lượng lớn; duyệt công bố trên phiên bản nguồn vừa bị sửa/xóa.
-- **Migration cần thiết:** `V9__versions_publications_transfers.sql` (`file_versions`, `publication_requests`, `transfer_requests`, `transfer_items`).
-- **Test cần viết:** Ca `13`–`18` trong `Acceptance-Personal.md` (idempotency lưu từ công cụ, bản sao độc lập khi công bố, chặn duyệt bản cũ, bàn giao lỗi từng phần & thử lại).
-- **Điều kiện hoàn thành:** Lưu opt-in hoạt động từ `DOC`/`SIGN`; công bố và bàn giao có nhật ký đầy đủ.
-- **Điều kiện nghiệm thu:** Đạt ca `13`–`18` của `Acceptance-Personal.md`.
+  - FE: Nút **"Lưu vào Tệp của tôi"** (opt-in Tài liệu / Tạm 7 ngày) trên `Preview.tsx` (`DOC`), `PdfWorkspace.tsx` (`SIGN`), `EInvoicePage.tsx` (`INV`); UI Công bố & Duyệt; UI Bàn giao.
+  - BE: Endpoints `/api/me/publications`, `/api/admin/storage/publications/{id}/decision`, `/api/admin/storage/transfers/{preview,confirm}` (ràng buộc `previewToken` với danh sách `(fileId, version)` và khóa `storage_quotas ORDER BY user_id ASC FOR UPDATE`).
+- **Phụ thuộc:** Hoàn thành Giai đoạn 2 (và Track 1C nếu nối `INV-003`/`SIGN-001`).
+- **Rủi ro:** Deadlock khi bàn giao 2 chiều; lỗi từng phần khi bàn giao khối lượng lớn; duyệt công bố trên phiên bản cũ.
+- **Migration cần thiết:** `V9__publications_and_transfers.sql` (`publication_requests` dùng `source_version_id`, `transfer_requests`, `transfer_items`).
+- **Test cần viết:** Ca `13`–`18` trong `Acceptance-Personal.md` (idempotency lưu từ công cụ, bản sao độc lập khi công bố, chặn duyệt bản cũ, bàn giao đồng thời chống deadlock & retry mục lỗi).
+- **Điều kiện hoàn thành & nghiệm thu:** Đạt ca `13`–`18` của `Acceptance-Personal.md`.
 - **Rollback:** Đóng nút lưu từ công cụ và endpoint `/publications`, `/transfers`.
 
 ---
 
-### Giai đoạn 5 — Chuẩn bị & Tích hợp Trợ lý AI RAG (`AI-002`, `AI-003`)
-- **Mục tiêu:** Triển khai Trợ lý hỏi đáp chỉ đọc trên `LIB-005` + `TAX-005` trước, sau đó mở rộng nguồn `Tệp của tôi` (opt-in từng tệp + version).
+### Giai đoạn 4 — Chuẩn bị & Tích hợp Trợ lý AI RAG (`AI-002`, `AI-003`)
+- **Mục tiêu:** Triển khai Pilot chỉ đọc trên `LIB-005` + `TAX-005` (đo từ khóa + `pg_trgm` trước), sau đó mới đánh giá bổ sung vector và mở nguồn `Tệp của tôi` (opt-in theo `(file_id, version_id)`).
 - **Mã chức năng liên quan:** `AI-002`, `AI-003` (kèm liên kết `LIB-006..013`).
 - **File / Module dự kiến thay đổi:**
-  - Infra: Chuyển image DB sang `pgvector/pgvector:pg16`.
-  - BE: Module `com.accoffice.ai` (Chunker, Hybrid Search RRF, SSE Controller, Citation Verifier, Daily Quota).
-  - FE: Chat drawer/page riêng với SSE streaming reader (`AbortController`) + mở nguồn trích dẫn `[1]`.
-- **Phụ thuộc:** Hoàn thành Giai đoạn 2–4 (đặc biệt `file_versions` và sự kiện thu hồi quyền tức thì); PO chốt chính sách gửi dữ liệu ra mô hình ngoài.
-- **Rủi ro:** Rò rỉ tài liệu mật/cá nhân khi tìm kiếm hoặc bịa citation.
-- **Migration cần thiết:** `V10__ai_rag_foundation.sql` (cài `vector`, `pg_trgm`, 9 bảng `ai_*`).
-- **Test cần viết:** Đủ 20 ca chức năng/bảo mật và bộ đo 100 câu trong `Acceptance-AI.md` + ca `19`–`20` trong `Acceptance-Personal.md`.
-- **Điều kiện hoàn thành:** Đạt ngưỡng bộ đo 100 câu (**0 vi phạm quyền**, p95 ≤ 5s ý đầu / ≤ 20s toàn câu).
-- **Điều kiện nghiệm thu:** Nghiệm thu theo `Acceptance-AI.md`.
-- **Rollback:** Tắt module `ai` qua cấu hình; không ảnh hưởng tới bất kỳ nghiệp vụ kế toán MVP nào.
+  - BE: Module `com.accoffice.ai` (Chunker, Search/RRF, SSE Controller, Citation Verifier kiểm tra quyền cả lúc mở lại lịch sử, Daily Quota).
+  - FE: Chat drawer/page riêng với SSE reader (`AbortController`) + mở nguồn trích dẫn `[1]`.
+- **Phụ thuộc:** Hoàn thành GĐ 1–3 (`file_versions` và cơ chế thu hồi quyền tức thì); PO chốt chính sách gửi dữ liệu ra LLM ngoài; hoàn tất benchmark từ khóa/`pg_trgm` và test backup/restore trước khi chọn công nghệ vector.
+- **Rủi ro:** Rò rỉ tài liệu cá nhân hoặc mở lại trích dẫn của nguồn đã bị thu hồi.
+- **Migration cần thiết:** `V10__ai_rag_foundation.sql` (`pg_trgm` + các bảng `ai_*` bao gồm `ai_conversation_sources`; cột vector chỉ thêm sau khi chốt kết quả benchmark và đường rollback image DB).
+- **Test cần viết:** Đủ 20 ca trong `Acceptance-AI.md` + ca `19`–`20` trong `Acceptance-Personal.md` + kiểm thử thu hồi nguồn khi mở lại hội thoại cũ.
+- **Điều kiện hoàn thành & nghiệm thu:** Đạt ngưỡng bộ đo 100 câu (**0 vi phạm quyền**, p95 ≤ 5s ý đầu / ≤ 20s toàn câu).
+- **Rollback:** Tắt module `ai` qua cấu hình; hoàn toàn không ảnh hưởng nghiệp vụ kế toán MVP.
