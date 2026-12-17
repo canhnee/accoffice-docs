@@ -6,6 +6,8 @@
 | [Tệp của tôi](core/srs/SRS-LIB-Personal.md) | Mở rộng LIB ngoài MVP, gồm phân quyền, sơ đồ MinIO và [kịch bản kiểm thử](core/testing/Acceptance-Personal.md) |
 | [Trợ lý AI](core/srs/SRS-AI.md) | Đề xuất ngoài MVP, gồm [nghiên cứu RAG](core/research/RAG-AccOffice.md) và [kịch bản thử](core/testing/Acceptance-AI.md) |
 | [core/srs](core/srs/SRS-Overview.md) | Đặc tả nghiệp vụ, sơ đồ và điều kiện nghiệm thu của đủ 8 module, 38 chức năng |
+| [core/architecture](core/architecture/README.md) | Kiến trúc hệ thống Modular Monolith, lưu trữ dùng chung, DB, API, phân quyền và sẵn sàng AI RAG |
+| [core/review](core/review/README.md) | Kết quả Architecture Review, Gap Analysis 48 chức năng, nợ kỹ thuật và lộ trình refactor |
 | [core/testing](core/testing/Acceptance.md) | Tiêu chí nghiệm thu và kịch bản kiểm tra |
 | [archive](archive/README.md) | Khảo sát, sơ đồ và đề xuất cũ |
 | [scripts](scripts/Start-Local.ps1) | Khởi tạo, bật và dừng môi trường local |
