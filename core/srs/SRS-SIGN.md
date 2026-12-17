@@ -57,4 +57,4 @@ Với SIGN-001 và SIGN-002, khi có kết quả ký thành công, người kh�
 
 ## Phần API đang có
 
-GET /api/signing/health chỉ báo trạng thái module. Hợp đồng tích hợp ký sẽ bổ sung cùng phương án nhà cung cấp.
+GET /api/signing/health báo trạng thái module. Các endpoint `/api/signing/history` lưu nhật ký thao tác cá nhân dạng metadata-only (không tự động upload nội dung tệp đầu vào hoặc đầu ra của công cụ PDF lên backend; mọi API lịch sử kiểm tra quyền sở hữu `userId == actor.id()`). Hợp đồng tích hợp ký sẽ bổ sung cùng phương án nhà cung cấp.

@@ -54,7 +54,7 @@ sequenceDiagram
 - Trang đăng nhập có tên hoặc email, mật khẩu, nút hiện mật khẩu, lỗi và nút gửi. Trang cá nhân có hồ sơ, ba ô mật khẩu và lựa chọn đăng xuất.
 - Môi trường dev có nút đăng nhập nhanh bằng admin/admin123. VITE_DEV_QUICK_LOGIN=true bật nút. Backend DEV_LOGIN_ENABLED=true khôi phục tài khoản dev ở mỗi lần khởi động, chỉ thu hồi phiên khi cấu hình tài khoản thay đổi. Nút vẫn dùng POST /auth/login và các giới hạn đăng nhập hiện có.
 - Dùng BCrypt. Mật khẩu mới có ít nhất 8 ký tự, có hoa, thường và số, tối đa 72 byte UTF-8. Không chuẩn hóa nội dung mật khẩu.
-- JWT mặc định 12 giờ. Chọn lưu trong sessionStorage của tab để phù hợp API Bearer đang có. Đóng tab không tương đương thu hồi phiên phía máy chủ. JWT trước V3 cần đăng nhập lại.
+- JWT mặc định 2 ngày kèm refresh token xoay vòng 7 ngày (`V6`, khóa hàng `FOR UPDATE OF s` khi rotate). Giai đoạn 0 đang lưu token ở `localStorage` để duy trì phiên đa tab và xóa toàn bộ query cache/tab khi đăng xuất hoặc đổi tài khoản; **điểm cần Product Owner quyết định:** giữ `localStorage` hay chuyển refresh token sang `HttpOnly` cookie / `sessionStorage` để giảm rủi ro XSS. Đóng tab không tương đương thu hồi phiên phía máy chủ.
 - Tên và email của cùng tài khoản tính chung số lần sai. Dùng địa chỉ kết nối đến API. Nếu triển khai qua proxy cần cấu hình địa chỉ khách từ proxy tin cậy, tránh tính chung cả văn phòng.
 - Đổi mật khẩu thu hồi cả phiên hiện tại và yêu cầu đăng nhập lại.
 
