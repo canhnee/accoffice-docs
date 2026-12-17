@@ -5,6 +5,9 @@ import secrets
 from playwright.sync_api import expect, sync_playwright
 
 
+ORIGIN = os.getenv("ACC_TEST_ORIGIN", "http://localhost:5173")
+
+
 def exercise(page, username, password):
     page.set_default_timeout(10000)
 
@@ -18,16 +21,16 @@ def exercise(page, username, password):
         field("Tên đăng nhập hoặc email").fill(name)
         field("Mật khẩu").fill(secret)
         button("Đăng nhập").click()
-        page.wait_for_url("http://localhost:5173/")
-        expect(page.get_by_text("Công cụ kế toán")).to_be_visible()
+        page.wait_for_url(ORIGIN + "/")
+        expect(page.get_by_role("heading", name="Tổng quan công cụ")).to_be_visible()
 
-    page.goto("http://localhost:5173/admin")
+    page.goto(ORIGIN + "/admin")
     login(username, password)
-    button("Ghim Thuế, MST và BHXH").click()
+    page.locator('button[title="Ghim"]').first.click()
     page.reload()
-    expect(button("Bỏ ghim Thuế, MST và BHXH")).to_be_visible()
+    expect(page.locator('button[title="Bỏ ghim"]').first).to_be_visible()
     page.keyboard.press("Control+k")
-    search = page.get_by_placeholder("Nhập tên công cụ…")
+    search = page.get_by_placeholder("Tìm nhanh công cụ, mã nghiệp vụ (VAT, MST, hợp đồng, PDF)…")
     expect(search).to_be_visible()
     page.keyboard.press("Escape")
     expect(search).to_have_count(0)
@@ -64,18 +67,20 @@ def exercise(page, username, password):
     field("Địa chỉ").last.fill("Đà Nẵng")
     button("Lưu cấu hình").click()
     expect(page.get_by_text("Đã lưu cấu hình.")).to_be_visible()
-    page.get_by_role("link", name="Thuế, MST và BHXH", exact=True).click()
-    expect(page.locator("select")).to_have_value(rate)
-    page.get_by_role("link", name="Tổng quan").click()
-    expect(page.locator("section").last.get_by_text("Thuế, MST và BHXH")).to_be_visible()
+    page.get_by_role("navigation", name="Điều hướng chính").get_by_text("Thuế & MST", exact=True).click()
+    expect(page.get_by_text(f"Thuế suất mặc định: {rate}%")).to_be_visible()
+    expect(page.get_by_role("button", name=f"{rate}%", exact=True)).to_have_attribute("aria-pressed", "true")
+    page.get_by_role("navigation", name="Điều hướng chính").get_by_role("link", name="Tổng quan", exact=True).click()
+    page.get_by_role("button", name="Mở gần đây", exact=False).click()
+    expect(page.get_by_text("Thuế & MST").first).to_be_visible()
     button("Đăng xuất").click()
 
     page.set_viewport_size({"width": 375, "height": 812})
     login(name + "@example.org", initial)
-    page.goto("http://localhost:5173/admin")
-    expect(page.get_by_text("Công cụ kế toán")).to_be_visible()
-    expect(page.get_by_text("Quản trị", exact=True)).to_have_count(0)
-    expect(page.get_by_text("Đã ghim")).to_have_count(0)
+    page.goto(ORIGIN + "/admin")
+    expect(page.get_by_role("button", name="Mở menu")).to_be_visible()
+    expect(page.get_by_role("link", name="Admin", exact=True)).to_have_count(0)
+    expect(page.get_by_text("Kế toán viên", exact=True)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
     button("Mở menu").click()
     page.get_by_role("link", name="Tài khoản", exact=True).click()
