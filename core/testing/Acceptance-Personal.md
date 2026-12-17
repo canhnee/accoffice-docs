@@ -2,7 +2,7 @@
 
 [Đặc tả và sơ đồ](../srs/SRS-LIB-Personal.md) · [Nghiệm thu MVP](Acceptance.md) · [Thử nghiệm AI](Acceptance-AI.md)
 
-**Kế hoạch sau MVP, chưa chạy.** Dùng PostgreSQL và MinIO thử riêng, ba phiên độc lập cho An, Bình và Admin. Tạo hai tệp tên giống nhau có nội dung phân biệt. Chuẩn bị bản nháp DOC và một PDF giả. Ghi số byte và mã băm của tệp đầu vào. Dùng đồng hồ thử cho các mốc hết hạn. Không dùng hồ sơ thật.
+**Đợt 02B đã triển khai và chạy kiểm thử kỹ thuật (`LIB-006..013`, ca 01–14, 16–18); chờ người dùng nghiệm thu.** Dùng PostgreSQL 16 và MinIO thử riêng, ba phiên độc lập cho An, Bình và Admin. Ca 15 (ký số đối tác & hóa đơn) và ca 19–20 (AI RAG) hoãn sang đợt đối tác và đợt AI. Tạo hai tệp tên giống nhau có nội dung phân biệt. Chuẩn bị bản nháp DOC và một PDF giả. Ghi số byte và mã băm của tệp đầu vào. Dùng đồng hồ thử cho các mốc hết hạn. Không dùng hồ sơ thật.
 
 | Mã | Đặc tả | Kết quả mong đợi |
 |---|---|---|

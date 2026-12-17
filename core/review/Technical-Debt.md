@@ -19,7 +19,7 @@ Tổng hợp toàn bộ nợ kỹ thuật phát hiện qua rà soát `accoffice-
 | ID | Vấn đề | Vị trí cụ thể | Ảnh hưởng & Hướng xử lý |
 |---|---|---|---|
 | **TD-04** | **Batch rollback trong `FileService.cleanup()`** *(Đã xử lý GĐ 0)* | `FileService.java` (`cleanup()`), `MinioStorageService.java` | Đã bỏ `@Transactional` bao trùm network I/O, dùng `TransactionTemplate` cho từng bước ngắn, bỏ qua object đang được tệp hoạt động tham chiếu, xử lý `NoSuchKey`/`NoSuchBucket` idempotent, lỗi 1 object đẩy lùi `remove_after + 10 phút` không dừng batch (`FileCleanupTest`). |
-| **TD-05** | **Rủi ro orphan object ở `FileService.complete()` và `TemplateController.publish()`** *(`main`)* | `FileService.java` (`complete`), `TemplateController.java` (`publish`) | `complete()` chạy `verifyAndCopy` sang `library/<uuid>` bên trong `@Transactional`: nếu commit DB thất bại, object đích mồ côi vì `library_cleanup` chỉ giữ `staging/...`. `publish()` không có outbox nếu `deleteObject` bù lỗi thất bại. **Đưa vào GĐ 1 (`Core Storage`).** |
+| **TD-05** | **Rủi ro orphan object ở `FileService.complete()` và `TemplateController.publish()`** *(Đã xử lý 02B — `V7`)* | `StorageCoreService.java`, `TemplateController.java`, `PersonalStorageService.java` | Đã chuyển qua `com.accoffice.storage`; lỗi lưu DB sau upload/copy đẩy `objectKey` vào outbox `library_cleanup` và có `reconcileReportOnly()`. |
 | **TD-06** | **Test E2E Playwright lệch với thay đổi local** *(Đã xử lý GĐ 0)* | `tests/library_editor.py`, `tests/word_print.py`, `tests/pdf_no_upload.py` | Đã đồng bộ sang `sessionStorage` (theo tab), `/files/search`, `/files/folders`, `/articles/search`, và bổ sung kiểm tra network không gửi file ở công cụ PDF. |
 | **TD-07** | **Phạm vi lưu phiên `sessionStorage` vs lưu lâu dài** *(Chờ PO chốt)* | `httpClient.ts`, `AppShell.tsx` | Đã giữ `sessionStorage` theo tab như `main` (có `sessionEpoch` + `jti` + đồng bộ logout liên tab cùng phiên qua `BroadcastChannel`/`storage`). **Chờ PO quyết định** có mở lưu lâu dài (`localStorage` hoặc `HttpOnly` cookie) hay giữ `sessionStorage`. |
 
@@ -29,11 +29,11 @@ Tổng hợp toàn bộ nợ kỹ thuật phát hiện qua rà soát `accoffice-
 
 | ID | Vấn đề | Vị trí cụ thể | Ảnh hưởng & Hướng xử lý |
 |---|---|---|---|
-| **TD-08** | **Thiếu `CHECK` constraints trong `V1–V6`** | `V1__init_core.sql` → `V6__auth_refresh_tokens.sql` | Chưa có check `size >= 0`, `role IN ('USER','ADMIN')`, `category IN (...)` ở tầng DB. **Bổ sung ở `V7+` cho các cột/bảng mới và hiện hữu.** |
+| **TD-08** | **Thiếu `CHECK` constraints trong `V1–V6`** *(Đã bổ sung `V7–V9` cho `files` & bảng lưu trữ)* | `V7__storage_core_foundation.sql`, `V8__personal_folders_and_quotas.sql`, `V9__publications_and_transfers.sql` | Đã bổ sung `CHECK` cho `files` (`size`, `current_version`, `scope`, `owner_id`, `status`), `folders`, `storage_quotas`, `upload_sessions`, `file_versions`, `publication_requests`, `transfer_requests`, `transfer_items`. Các bảng `V1` khác (`users`, `templates`) giữ tương thích cũ. |
 | **TD-09** | **Bảng chết chưa sử dụng (`mst_history`, `signing_links`)** | `V1__init_core.sql` | Đã tạo trong schema từ V1 nhưng chưa có entity/repository/service. **Đánh dấu rõ: `signing_links` giữ cho Đợt 5 (`SIGN-001`), `mst_history` xem xét bỏ hoặc dùng nếu cần lịch sử tra MST.** |
 | **TD-10** | **`TemplateController` thiếu `PUT`/`DELETE` và gọi thẳng MinIO + SQL** | `TemplateController.java`, `Workspace.tsx` | Admin chưa sửa cấu hình hoặc xóa mẫu đã công bố; chưa chọn lại nhà cung cấp cũ. **Chuyển qua `storage` và bổ sung `PUT`/`DELETE /api/templates/{id}`.** |
 | **TD-11** | **`ensureBucketExists()` tạo network RTT thừa** *(Đã xử lý GĐ 0)* | `MinioStorageService.java` | Đã cache cờ `volatile boolean bucketReady` sau lần kiểm tra đầu tiên. |
-| **TD-12** | **Bundle Frontend lớn & nén ZIP trùng lặp** | `vite build` output (`PdfWorkspace` ~916 kB, `index` ~523 kB); `PdfWorkspace.tsx` (`PdfToPngPanel`) | Chunk chính vượt 500 kB; `PdfToPngPanel` nén ZIP lại lần 2 khi người dùng bấm Tải về. **Cache Blob ZIP đã tạo và tách `manualChunks` (`pdf-lib`, `docxtemplater`, `react-markdown`) trong `vite.config.ts`.** |
+| **TD-12** | **Bundle Frontend lớn & nén ZIP trùng lặp** *(Còn tồn đọng nhẹ)* | `vite build` output (`PdfWorkspace` ~917 kB, `index` ~545 kB); `PdfWorkspace.tsx` (`PdfToPngPanel`) | Chunk chính vượt 500 kB; `PdfToPngPanel` nén ZIP lại lần 2 khi bấm Tải về. **Cách tái hiện:** chạy `npm run build` trong `accoffice-frontend`. **Ảnh hưởng:** tăng thời gian tải lần đầu, chưa ảnh hưởng nghiệp vụ; tách `manualChunks` ở đợt tối ưu sau. |
 
 ---
 

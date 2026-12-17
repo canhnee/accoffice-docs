@@ -1,6 +1,6 @@
 # LIB mở rộng · Tệp của tôi
 
-**17/12/2026 · Đề xuất ngoài MVP · Chưa triển khai**
+**17/12/2026 · Đề xuất ngoài MVP · Đã triển khai đợt 02B (`V7–V9`), chờ người dùng nghiệm thu** (`app.storage.auto-purge-enabled: false` mặc định khi chưa chốt chính sách xóa tự động)
 
 [Kho hiện tại](SRS-LIB.md) · [Tổng quan](SRS-Overview.md) · [Kịch bản nghiệm thu](../testing/Acceptance-Personal.md) · [Chatbot](SRS-AI.md)
 

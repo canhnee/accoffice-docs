@@ -56,7 +56,7 @@ sequenceDiagram
 - Dùng BCrypt. Mật khẩu mới có ít nhất 8 ký tự, có hoa, thường và số, tối đa 72 byte UTF-8. Không chuẩn hóa nội dung mật khẩu.
 - JWT mặc định 2 ngày kèm refresh token xoay vòng 7 ngày (`V6`, khóa hàng `FOR UPDATE OF s` khi rotate). Trong khi chờ Product Owner duyệt cơ chế lưu lâu dài, giữ phạm vi lưu tại `sessionStorage` theo từng tab như `main` (ràng buộc request và refresh theo `sessionEpoch` + `jti` để tránh retry chéo phiên hoặc ghi đè token sau đăng xuất):
   - **Tab độc lập:** mở tab mới có thể đăng nhập tài khoản khác độc lập; đăng xuất tab này không ảnh hưởng tab độc lập khác.
-  - **Tab nhân bản / cùng phiên:** dùng chung `sessionId` (`jti`) được đồng bộ sự kiện đăng xuất qua `BroadcastChannel`/`storage` để xóa ngay token, cache và dữ liệu hiển thị ở mọi tab cùng phiên.
+  - **Tab nhân bản / cùng phiên:** dùng chung `sessionId` (`jti`) được phối hợp refresh qua Web Locks (`navigator.locks`) và phát sự kiện `REFRESHED` trên `BroadcastChannel` (không lưu token vào `localStorage`) để tránh mất phiên khi 2 tab clone cùng hết hạn; đồng thời đồng bộ sự kiện đăng xuất qua `BroadcastChannel`/`storage` để xóa ngay token, cache và dữ liệu hiển thị ở mọi tab cùng phiên. Mọi phản hồi JSON/Blob/ArrayBuffer đều kiểm tra lại `sessionEpoch` sau khi đọc xong body trước khi trả dữ liệu.
   - **Đóng rồi mở lại tab:** mất `sessionStorage` của tab và yêu cầu đăng nhập lại. Đóng tab không thu hồi phiên phía máy chủ (dùng Đăng xuất / Đăng xuất mọi thiết bị để thu hồi).
 - Tên và email của cùng tài khoản tính chung số lần sai. Dùng địa chỉ kết nối đến API. Nếu triển khai qua proxy cần cấu hình địa chỉ khách từ proxy tin cậy, tránh tính chung cả văn phòng.
 - Đổi mật khẩu thu hồi cả phiên hiện tại và yêu cầu đăng nhập lại.

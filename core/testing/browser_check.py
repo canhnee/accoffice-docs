@@ -26,9 +26,12 @@ def exercise(page, username, password):
 
     page.goto(ORIGIN + "/admin")
     login(username, password)
-    page.locator('button[title="Ghim"]').first.click()
+    pin_btn = page.locator('button[title="Ghim"]').first
+    pin_card_text = pin_btn.locator("xpath=ancestor::div[contains(@class,'group')][1]").first.inner_text().splitlines()[0]
+    pin_btn.click()
     page.reload()
-    expect(page.locator('button[title="Bỏ ghim"]').first).to_be_visible()
+    pinned_section = page.get_by_text("Công cụ đã ghim").locator("xpath=ancestor::div[2]")
+    expect(pinned_section.get_by_text(pin_card_text, exact=False).first).to_be_visible()
     page.keyboard.press("Control+k")
     search = page.get_by_placeholder("Tìm nhanh công cụ, mã nghiệp vụ (VAT, MST, hợp đồng, PDF)…")
     expect(search).to_be_visible()
@@ -71,8 +74,10 @@ def exercise(page, username, password):
     expect(page.get_by_text(f"Thuế suất mặc định: {rate}%")).to_be_visible()
     expect(page.get_by_role("button", name=f"{rate}%", exact=True)).to_have_attribute("aria-pressed", "true")
     page.get_by_role("navigation", name="Điều hướng chính").get_by_role("link", name="Tổng quan", exact=True).click()
-    page.get_by_role("button", name="Mở gần đây", exact=False).click()
-    expect(page.get_by_text("Thuế & MST").first).to_be_visible()
+    recent_btn = page.get_by_role("button", name="Mở gần đây", exact=False)
+    recent_btn.click()
+    recent_panel = recent_btn.locator("xpath=ancestor::div[3]")
+    expect(recent_panel.get_by_text("Thuế, MST & BHXH", exact=False).or_(recent_panel.get_by_text("Thuế & MST", exact=False)).first).to_be_visible()
     button("Đăng xuất").click()
 
     page.set_viewport_size({"width": 375, "height": 812})
