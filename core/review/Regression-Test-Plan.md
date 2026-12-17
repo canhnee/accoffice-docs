@@ -43,8 +43,9 @@ Tài liệu định nghĩa ma trận kiểm thử bắt buộc chạy trước m
    - Bàn giao 5 tệp có 1 tệp lỗi → 4 tệp thành công đổi `owner_id` + quota đúng, 1 tệp lỗi giữ nguyên quyền cũ, bấm thử lại chỉ xử lý mục lỗi và không trừ/cộng quota 2 lần.
 5. **Công bố đúng phiên bản & Dọn dẹp sau đóng yêu cầu (`LIB-010`, `LIB-012`, `P1-02`, `P1-03`):**
    - Hai tệp `A` và `B` cùng `version_no = 1` nhưng khác `file_versions.id` → cố gắn `source_version_id` của `B` vào yêu cầu công bố của `A` phải bị chặn ở DB (`foreign_key_violation`).
+   - Cố chèn cặp khóa chỉ có một ID (`(source_file_id, NULL)` hoặc `(NULL, source_version_id)`) vào `publication_requests` phải bị chặn ở DB (`foreign_key_violation` do `MATCH FULL`).
    - Sửa/nâng cấp phiên bản tệp (`current_version` tăng) hoặc xóa bản nguồn sau khi đã bấm `preview` hoặc gửi công bố → thao tác `confirm`/`decision` trả `409 Conflict`.
-   - Dọn tệp (`DELETE FROM files`) khi `publication_requests` đang `PENDING` hoặc `transfer_items` đang `PENDING`/`IN_PROGRESS` phải bị chặn; sau khi đã đóng (`APPROVED`/`REJECTED`/`CANCELLED`/`TRANSFERRED`/`FAILED`), dọn tệp thành công, `file_versions` cascade sạch, lịch sử đã đóng giữ nguyên snapshot audit (`ON DELETE SET NULL`), và chạy lại job sau sự cố vẫn an toàn.
+   - Dọn tệp (`DELETE FROM files`) khi `publication_requests` đang `PENDING` hoặc `transfer_items` đang `PENDING`/`IN_PROGRESS` phải bị chặn (`check_violation`); sau khi đã đóng (`APPROVED`/`REJECTED`/`CANCELLED`/`TRANSFERRED`/`FAILED`), dọn tệp thành công, `file_versions` cascade sạch, **cả `source_file_id` và `source_version_id` đều chuyển về `NULL`**, lịch sử đã đóng giữ nguyên snapshot audit (`source_file_name`, `source_version_no`, `file_name`), và chạy lại job sau sự cố vẫn an toàn.
 
 ### 2.3. Kiểm thử AI Revocation & Backup/Restore (GĐ 1 & GĐ 4)
 1. **Thời điểm thu hồi nguồn AI (`AI-003`):**

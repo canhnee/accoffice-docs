@@ -113,7 +113,8 @@ erDiagram
     USERS ||--o{ UPLOAD_SESSIONS : "phiên tải lên"
     UPLOAD_SESSIONS o|--o| FILES : "active_file_id / completed_file_id"
     FILES ||--o{ STORAGE_EVENTS : "lịch sử lưu trữ"
-    FILES ||--o{ PUBLICATION_REQUESTS : "source_file_id"
+    FILE_VERSIONS ||--o{ PUBLICATION_REQUESTS : "(source_version_id, source_file_id) MATCH FULL"
+    FILES o|--o{ PUBLICATION_REQUESTS : "target_file_id"
     USERS ||--o{ TRANSFER_REQUESTS : "from/to user"
     TRANSFER_REQUESTS ||--o{ TRANSFER_ITEMS : "chi tiết từng tệp"
     FILES ||--o{ TRANSFER_ITEMS : "file_id"
@@ -262,9 +263,9 @@ erDiagram
     - `CHECK (expected_size >= 0)`, `CHECK (expires_at > created_at)`, `CHECK (status IN ('RESERVED', 'COMPLETED', 'CANCELLED', 'EXPIRED'))`.
 - **Phiên bản, Công bố, Bàn giao & Hạn mức (`P1-02`, `P1-03`):**
   - `file_versions`: `UNIQUE (file_id, version_no)`, **`UNIQUE (id, file_id)`**, `CHECK (version_no >= 1)`, `CHECK (size >= 0)`, FK `file_id REFERENCES files(id) ON DELETE CASCADE`.
-  - `publication_requests`:
-    - `source_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, `source_version_id BIGINT`, `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, kèm các cột snapshot bất biến (`source_file_name`, `source_version_no`, `source_size`).
-    - Composite FK **`(source_version_id, source_file_id) REFERENCES file_versions(id, file_id) ON DELETE SET NULL`** (bảo đảm ở cấp DB `source_version_id` bắt buộc thuộc đúng `source_file_id`, ngăn gắn nhầm ID phiên bản của tệp khác).
+  - `publication_requests` **(Phương án B — dùng duy nhất composite FK `MATCH FULL`, bỏ FK đơn trên `source_file_id`)**:
+    - `source_file_id BIGINT` *(nullable, KHÔNG đặt FK đơn `REFERENCES files(id)` để tránh `ON DELETE SET NULL` xóa `source_file_id` trước khi composite FK xử lý `source_version_id`)*, `source_version_id BIGINT`, `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, kèm các cột snapshot bất biến (`source_file_name`, `source_version_no`, `source_size`).
+    - Duy nhất một composite FK: **`FOREIGN KEY (source_version_id, source_file_id) REFERENCES file_versions(id, file_id) MATCH FULL ON DELETE SET NULL`** — bảo đảm ở cấp DB: (1) mọi cặp đều phải khớp đúng `file_versions(id, file_id)`, (2) từ chối cặp chỉ có một ID (`(fileId, NULL)` hoặc `(NULL, versionId)`), và (3) khi purge `files` → `file_versions` cascade → tự động đặt **cả hai** `source_file_id` và `source_version_id` về `NULL`.
     - `CHECK (status <> 'PENDING' OR (source_file_id IS NOT NULL AND source_version_id IS NOT NULL))` (chặn xóa `files`/`file_versions` khi yêu cầu đang `PENDING`, nhưng cho phép purge sau khi đã `APPROVED`/`REJECTED`/`CANCELLED` mà vẫn giữ snapshot audit).
   - `transfer_items`: `file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, kèm snapshot (`file_name`, `file_size`, `relative_path`), và `CHECK (status NOT IN ('PENDING', 'IN_PROGRESS') OR file_id IS NOT NULL)` (chặn purge khi bàn giao đang mở, nhưng cho phép purge sau khi đã `TRANSFERRED`/`FAILED`).
   - `storage_quotas`: `CHECK (quota_bytes >= 0 AND used_bytes >= 0 AND reserved_bytes >= 0)`.
@@ -295,5 +296,6 @@ erDiagram
   - **Thứ tự bắt buộc trước khi đẩy `library_cleanup`:** Trong transaction khóa `files FOR UPDATE`, kiểm tra không còn `publication_requests` ở trạng thái `PENDING` và không còn `transfer_items` ở trạng thái `PENDING`/`IN_PROGRESS` trỏ tới tệp (nếu còn → từ chối `409 Conflict`, **tuyệt đối không xóa MinIO trước**). Sau khi đạt, mới đánh dấu `status = 'PURGING'` và đẩy key vào `library_cleanup`.
   - Sau khi `MinioStorageService.deleteObject` thành công trên từng key (tất cả version của tệp), ghi sự kiện `PURGED` vào `storage_events`, trừ `used_bytes`, rồi chạy `DELETE FROM files WHERE id = ?`.
   - Chính sách `ON DELETE` cho toàn bộ FK tham chiếu `files(id)` / `file_versions(id)`:
-    - `templates.file_id`, `signing_links.file_id`, `signing_history.file_id`, `storage_events.file_id`, `upload_sessions.completed_file_id`, `publication_requests.(source_file_id, source_version_id, target_file_id)`, `transfer_items.file_id`: **`ON DELETE SET NULL`** — giữ nguyên lịch sử thao tác và snapshot audit (`source_file_name`, `source_version_no`, `file_name`, `file_size`) sau khi các yêu cầu đã đóng (`APPROVED`/`REJECTED`/`CANCELLED`/`TRANSFERRED`/`FAILED`), trong khi `CHECK` constraint vẫn bảo vệ cứng các yêu cầu đang `PENDING`/`IN_PROGRESS`.
+    - `templates.file_id`, `signing_links.file_id`, `signing_history.file_id`, `storage_events.file_id`, `upload_sessions.completed_file_id`, `publication_requests.target_file_id`, `transfer_items.file_id`: **`ON DELETE SET NULL`**.
+    - `publication_requests.(source_version_id, source_file_id)`: **một composite FK duy nhất `REFERENCES file_versions(id, file_id) MATCH FULL ON DELETE SET NULL`** (không tạo FK đơn riêng trên `source_file_id`), bảo đảm sau khi yêu cầu đã đóng và tệp bị purge thì **cả hai** `source_file_id` và `source_version_id` cùng về `NULL` và giữ nguyên snapshot audit (`source_file_name`, `source_version_no`, `source_size`), trong khi `CHECK` constraint vẫn chặn xóa khi `PENDING`/`IN_PROGRESS`.
     - `file_versions.file_id`: **`ON DELETE CASCADE`** (chỉ chạy khi xóa hẳn hàng `files` sau khi MinIO đã xóa sạch các object version và không còn yêu cầu mở).
