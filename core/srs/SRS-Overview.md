@@ -17,7 +17,7 @@ Mỗi module có bảng Mã, Đặc tả và Điều kiện nghiệm thu. Đặc
 | 5 | [SIGN](SRS-SIGN.md) · Ký số và xử lý PDF | 7 | Ký trực tiếp, tạo liên kết ký, xử lý PDF tại trình duyệt |
 | 6 | [INV](SRS-INV.md) · Tiện ích hóa đơn điện tử | 4 | Tra TK01-MS, khởi tạo mẫu, tải PDF/XML, xem báo giá và mẫu |
 
-Ngoài MVP có CRM, gia hạn, công nợ, MISA, lịch sử phiếu theo khách hàng, phê duyệt đa cấp, báo cáo quản trị, 2FA và phân quyền bốn vai trò. OCR và trợ lý AI để sau. Cần xác nhận nhà cung cấp ký số, API MS-Invoice và danh mục tài liệu mật trước các đợt liên quan.
+Ngoài MVP có CRM, gia hạn, công nợ, MISA, lịch sử phiếu theo khách hàng, phê duyệt đa cấp, báo cáo quản trị, 2FA và phân quyền bốn vai trò. OCR và trợ lý AI để sau. [Đề xuất chatbot và RAG](SRS-AI.md) mô tả AI-002 và AI-003 ngoài phạm vi 38 chức năng. Cần xác nhận nhà cung cấp ký số, API MS-Invoice và danh mục tài liệu mật trước các đợt liên quan.
 
 ## Tác nhân và quyền
 

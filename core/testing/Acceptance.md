@@ -2,6 +2,8 @@
 
 [Quay lại SRS](../srs/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
 
+Các tình huống [chatbot và RAG](Acceptance-AI.md) là đề xuất riêng ngoài đợt nghiệm thu MVP.
+
 | Mã | Thao tác | Kết quả mong đợi |
 |---|---|---|
 | AUTH-001 | Mở /admin khi chưa đăng nhập. Đăng nhập lần lượt bằng tên và email viết hoa | Chuyển đến /login. Cả hai cách đăng nhập đều trả đúng hồ sơ |

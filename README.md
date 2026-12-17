@@ -3,6 +3,7 @@
 | Khu vực | Nội dung |
 |---|---|
 | [core/requirements](core/requirements/MVP-Scope.md) | Phạm vi và danh mục 38 chức năng MVP |
+| [Trợ lý AI](core/srs/SRS-AI.md) | Đề xuất ngoài MVP, gồm [nghiên cứu RAG](core/research/RAG-AccOffice.md) và [kịch bản thử](core/testing/Acceptance-AI.md) |
 | [core/srs](core/srs/SRS-Overview.md) | Đặc tả nghiệp vụ, sơ đồ và điều kiện nghiệm thu của đủ 8 module, 38 chức năng |
 | [core/testing](core/testing/Acceptance.md) | Tiêu chí nghiệm thu và kịch bản kiểm tra |
 | [archive](archive/README.md) | Khảo sát, sơ đồ và đề xuất cũ |
