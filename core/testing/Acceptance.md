@@ -49,6 +49,14 @@ Dùng bộ dữ liệu thử riêng. Mở `/library` trong hai phiên Admin và 
 | LIB-003 | Admin tải biểu mẫu thử vào MB, gõ quan doi và chọn MB rồi chuyển sang NAB, BVB, SMBC | Chỉ hiện đúng mã MB. Thử thêm các tệp khác theo mã. Cần đối chiếu riêng 40 hồ sơ thật trước khi nghiệm thu đủ dữ liệu |
 | LIB-005 | Admin thêm bài Markdown có tiêu đề, danh sách, khối lệnh và HTML thô. Kế toán tìm theo nội dung, sao chép lệnh, thử gọi API ghi. Admin sửa và xóa | Đọc và sao chép được, không thực thi HTML, USER bị từ chối ghi, danh sách phản ánh thay đổi |
 
+## Hóa đơn điện tử (INV-004) và Ghép PDF (SIGN-003)
+
+| Mã | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| INV-004 | Admin mở `/einvoice`, thêm mẫu mới kèm ảnh minh họa và PDF báo giá, sửa thông tin rồi xóa một mục thử nghiệm | Lưu và cập nhật đúng thông tin, hiển thị ngày cập nhật; sau khi xóa không còn trong danh sách và MinIO không còn rác |
+| INV-004 | Kế toán mở `/einvoice`, lọc theo nhà cung cấp (`VNPT`, `Viettel`, `BKAV`, `MISA`, `Softdreams`), tìm theo từ khóa, mở ảnh lớn (lightbox) và tải PDF báo giá. Thử gọi API ghi | Không thấy nút thêm/sửa/xóa; ảnh mở rõ qua `blob:` URL, PDF tải về đúng tên tệp; API `POST`/`PUT`/`DELETE` trả `403` với tài khoản `USER` |
+| SIGN-003 | Mở `/signing`, chọn từ hai tệp PDF trở lên, kéo-thả đổi thứ tự danh sách (ví dụ `alpha.pdf`, `beta.pdf` thành `beta.pdf`, `alpha.pdf`) rồi ghép PDF | Thứ tự trong danh sách cập nhật ngay khi thả; tệp PDF ghép có các trang đúng thứ tự mới và không gửi nội dung tệp lên backend |
+
 ## Chạy thử tại máy phát triển
 
 Xem [hướng dẫn local](../../README.md#chạy-local). Hạ tầng nằm trong docs/docker-compose.yaml với project accouting-office, BE và FE chạy trên máy. Tại thư mục acc-office chạy lệnh sau.

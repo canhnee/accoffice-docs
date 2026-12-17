@@ -17,7 +17,8 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-Giao diện đang là khung, INV-001 mới có endpoint mẫu. Chưa có kết nối nhà cung cấp hoặc dữ liệu album/báo giá.
+- **INV-004 (Album mẫu hóa đơn và báo giá):** Đã triển khai đầy đủ Backend (`V10__invoice_album.sql`, `/api/einvoice/album`, lưu trữ ảnh/PDF báo giá qua `MinioStorageAdapter`, ghi nhật ký `ActivityEvent`) và Frontend (`EInvoicePage.tsx`: lọc theo 5 nhà cung cấp `VNPT`, `Viettel`, `BKAV`, `MISA`, `Softdreams`, lọc nhóm mẫu động, tìm kiếm, xem ảnh thumbnail/lightbox qua `blob:` URL, tải PDF báo giá và modal thêm/sửa/xóa cho `ADMIN`).
+- **INV-001 đến INV-003:** `INV-001` mới có endpoint mẫu `GET /api/einvoice/tk01` trả `READY_TO_IMPLEMENT`. Chưa có kết nối MS-Invoice hay API chính thức; giao diện hiển thị rõ trạng thái chờ cấu hình/kết nối từ nhà cung cấp (không gọi giả lập).
 
 Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
 
@@ -47,8 +48,15 @@ Khi INV-003 có kết nối nhà cung cấp và đã trả tệp, người dùng
 - INV-001 cần mã thông điệp thực tế để đối chiếu.
 - INV-002 cần cấu hình mẫu được hỗ trợ và kiểm tra kết quả tạo trên tài khoản nhà cung cấp.
 - INV-003 cần xác định bộ lọc, khoảng ngày, trạng thái hóa đơn, phân trang và xử lý tải thiếu/lỗi theo API.
-- INV-004 cần bộ ảnh/PDF báo giá và khả năng cập nhật Admin.
+- INV-004 đã có API quản trị và giao diện xem/tải; cần Admin nạp bộ ảnh/PDF báo giá thực tế theo 5 nhà cung cấp trước khi nghiệm thu dữ liệu.
 
 ## Phần API đang có
 
-GET /api/einvoice/tk01 nhận code, hiện trả READY_TO_IMPLEMENT. Các API còn lại chưa triển khai và sẽ được mô tả sau khi xác minh dịch vụ.
+- `GET /api/einvoice/tk01` nhận `code`, hiện trả `READY_TO_IMPLEMENT` (giữ nguyên chờ tích hợp MS-Invoice cho `INV-001`; các API của `INV-002` và `INV-003` sẽ bổ sung sau khi xác minh dịch vụ).
+- **INV-004 (`/api/einvoice/album`):**
+  - `GET /api/einvoice/album`: Lấy danh sách mẫu hóa đơn và báo giá; hỗ trợ tham số tùy chọn `provider`, `groupName`, `q`.
+  - `GET /api/einvoice/album/{id}/image`: Stream ảnh xem trước (`Content-Disposition: inline`, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`).
+  - `GET /api/einvoice/album/{id}/quote-pdf`: Tải tệp PDF báo giá (`Content-Disposition: attachment` kèm tên tệp).
+  - `POST /api/einvoice/album` (`ADMIN`, `multipart/form-data`): Tạo mới mục album gồm `metadata` JSON và tùy chọn `image` / `quotePdf`; lưu object qua `MinioStorageAdapter` và ghi `ActivityEvent`.
+  - `PUT /api/einvoice/album/{id}` (`ADMIN`, `multipart/form-data`): Cập nhật `metadata` và thay thế `image` / `quotePdf` nếu có.
+  - `DELETE /api/einvoice/album/{id}` (`ADMIN`): Xóa bản ghi album, dọn object liên quan trên MinIO và ghi `ActivityEvent`.

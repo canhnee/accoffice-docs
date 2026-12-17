@@ -20,7 +20,8 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-Giao diện và engine đang là khung. Chưa tích hợp dịch vụ ký hoặc công cụ PDF hoàn chỉnh. Nhà cung cấp ký và giải pháp chuyển Word cần được xác định khi triển khai.
+- **SIGN-003 đến SIGN-007 (Công cụ PDF):** Đã triển khai xử lý tại trình duyệt và lưu lịch sử thao tác metadata-only (`/api/signing/history`). Trong đó `SIGN-003` (Ghép PDF) đã hỗ trợ kéo-thả sắp xếp thứ tự tệp bằng HTML5 drag-and-drop song song với các nút Lên/Xuống; `SIGN-007` hỗ trợ `.docx` qua In / Lưu PDF A4.
+- **SIGN-001 và SIGN-002 (Ký số):** Chưa tích hợp dịch vụ ký số hay USB Token; nhà cung cấp ký và giải pháp chuyển `.doc`/`.odt` trực tiếp cần được xác định khi triển khai.
 
 Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
 
