@@ -33,8 +33,13 @@ flowchart TD
     Download --> API
     API --> Response[Hiện kết quả hoặc lỗi thực tế]
     Response --> Files[Tải tệp nếu tác vụ có kết quả tệp]
+    Files -.->|INV-003| Save[Chọn lưu PDF, XML hoặc ZIP cá nhân dự kiến]
     Choice --> Catalog[Xem mẫu và báo giá trong thư viện]
 ```
+
+## Lưu hóa đơn đã tải · Dự kiến sau MVP
+
+Khi INV-003 có kết nối nhà cung cấp và đã trả tệp, người dùng chọn PDF, XML hoặc ZIP cần lưu vào [Tệp của tôi](SRS-LIB-Personal.md) qua LIB-011. Hiện số lượng và tổng dung lượng trước khi xác nhận. Nếu một phần thất bại, liệt kê từng mục đã lưu và mục lỗi, cho thử lại mục lỗi mà không tạo bản trùng. Không lưu thông tin đăng nhập nhà cung cấp trong tệp hoặc nhật ký. Bản cá nhân không thay thế việc nộp hồ sơ vào kho chính thức.
 
 ## Các điểm cần làm rõ khi triển khai
 

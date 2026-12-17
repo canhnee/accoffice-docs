@@ -19,6 +19,22 @@ Mỗi module có bảng Mã, Đặc tả và Điều kiện nghiệm thu. Đặc
 
 Ngoài MVP có CRM, gia hạn, công nợ, MISA, lịch sử phiếu theo khách hàng, phê duyệt đa cấp, báo cáo quản trị, 2FA và phân quyền bốn vai trò. OCR và trợ lý AI để sau. [Đề xuất chatbot và RAG](SRS-AI.md) mô tả AI-002 và AI-003 ngoài phạm vi 38 chức năng. Cần xác nhận nhà cung cấp ký số, API MS-Invoice và danh mục tài liệu mật trước các đợt liên quan.
 
+## Phần mở rộng sau MVP
+
+[Tệp của tôi](SRS-LIB-Personal.md) đặc tả LIB-006 đến LIB-013, gồm kho cá nhân, hạn mức, dọn tệp, lưu kết quả, công bố và bàn giao. Xem [ca nghiệm thu riêng](../testing/Acceptance-Personal.md). Các đường nối dưới đây là hướng tích hợp dự kiến.
+
+~~~mermaid
+flowchart LR
+    U[Người đăng nhập] --> C[Kho chung]
+    U --> P[Tệp của tôi]
+    A[Admin] --> I[Kho nội bộ]
+    A --> Q[Hạn mức và bàn giao]
+    D[DOC, SIGN, INV] -->|Chọn lưu| P
+    P -->|Gửi duyệt| R{Admin đồng ý?}
+    R -->|Có| C
+    P -.->|Nguồn được chọn khi bật AI cá nhân| AI[AI-003]
+~~~
+
 ## Tác nhân và quyền
 
 ```mermaid

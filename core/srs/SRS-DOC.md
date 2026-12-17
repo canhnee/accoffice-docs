@@ -31,9 +31,18 @@ flowchart LR
     Trial --> Library[Công bố trong thư viện]
     Library --> Fill[Kế toán chọn và điền]
     Fill --> Preview[Xem trước]
+    Fill -.-> Draft[Lưu nháp cá nhân dự kiến]
+    Draft -.-> Fill
+    Preview -.-> Save[Lưu bản DOCX cá nhân dự kiến]
     Preview --> Export[Xuất DOCX hoặc in PDF A4]
     Preview --> Sign[Chuyển ký khi đã tích hợp]
 ```
+
+## Lưu nháp và kết quả · Dự kiến sau MVP
+
+Trong DOC-004 và DOC-005, **Lưu nháp** lưu các trường, lựa chọn, dòng dịch vụ, giá đã nhập, pháp nhân và phiên bản mẫu trong [Tệp của tôi](SRS-LIB-Personal.md) theo LIB-011. Khi mở lại, không tự thay giá bằng bảng giá mới. Nếu mẫu bị rút hoặc người dùng mất quyền, báo cần chọn mẫu hợp lệ và kiểm tra lại trước khi xuất. Không thay đổi mẫu gốc.
+
+Trong DOC-006, **Lưu vào tệp của tôi** lưu bản DOCX đã kết xuất, tách biệt với bản nháp có thể chỉnh sửa. Hộp thoại in của trình duyệt không trả lại tệp PDF cho ứng dụng. Chỉ cho lưu PDF vào kho khi ứng dụng thực sự có tệp kết quả. Nếu hết dung lượng, giữ form và cho tải DOCX về máy.
 
 ## Dữ liệu và phần cần làm rõ
 

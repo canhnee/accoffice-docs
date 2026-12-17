@@ -59,6 +59,24 @@ flowchart TD
 - Ghi thay đổi cấu hình và hồ sơ trước/sau, không ghi bí mật. Cấu hình dev dùng admin/admin123 và khôi phục tài khoản khi DEV_LOGIN_ENABLED=true. Khi tắt cờ dev, chỉ tạo quản trị đầu tiên từ biến môi trường nếu bảng users trống và áp dụng kiểm tra mật khẩu thông thường.
 
 
+## Quản trị lưu trữ · Dự kiến sau MVP
+
+Theo [Tệp của tôi](SRS-LIB-Personal.md), Admin xem dung lượng và điều chỉnh hạn mức (LIB-008), xét đề xuất công bố (LIB-012) và bàn giao (LIB-013). Màn hình tài khoản không hiển thị tên hay nội dung tệp riêng. Nhật ký ghi cả việc đổi hạn mức, hỗ trợ, phê duyệt và bàn giao.
+
+~~~mermaid
+flowchart TD
+    A[Khóa tài khoản] --> B[Thu hồi phiên và dừng tải dở]
+    B --> C{Có tệp cần bàn giao?}
+    C -->|Không| D[Giữ theo chính sách]
+    C -->|Có| E[Chọn người nhận và xem trước]
+    E --> F{Đủ chỗ và đã xác nhận?}
+    F -->|Không| G[Giữ quyền sở hữu cũ]
+    F -->|Có| H[Chuyển từng tệp đã xác minh]
+    H --> I[Ghi kết quả và mục cần thử lại]
+~~~
+
+Khóa tài khoản có hiệu lực ngay cả khi chưa có người nhận hoặc bàn giao lỗi. Quyền hỗ trợ phải có phạm vi và thời hạn riêng.
+
 ## Giao tiếp API
 
 - ADM-001 dùng GET, POST /admin/users. POST nhận username, email tùy chọn, fullName, role, password. PUT /admin/users/{id} nhận fullName, email, role, active.
