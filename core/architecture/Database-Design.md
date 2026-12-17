@@ -113,7 +113,7 @@ erDiagram
     USERS ||--o{ UPLOAD_SESSIONS : "phiên tải lên"
     UPLOAD_SESSIONS o|--o| FILES : "active_file_id / completed_file_id"
     FILES ||--o{ STORAGE_EVENTS : "lịch sử lưu trữ"
-    FILE_VERSIONS ||--o{ PUBLICATION_REQUESTS : "(source_version_id, source_file_id) MATCH FULL"
+    FILE_VERSIONS o|--o{ PUBLICATION_REQUESTS : "(source_version_id, source_file_id) MATCH FULL"
     FILES o|--o{ PUBLICATION_REQUESTS : "target_file_id"
     USERS ||--o{ TRANSFER_REQUESTS : "from/to user"
     TRANSFER_REQUESTS ||--o{ TRANSFER_ITEMS : "chi tiết từng tệp"
@@ -297,5 +297,5 @@ erDiagram
   - Sau khi `MinioStorageService.deleteObject` thành công trên từng key (tất cả version của tệp), ghi sự kiện `PURGED` vào `storage_events`, trừ `used_bytes`, rồi chạy `DELETE FROM files WHERE id = ?`.
   - Chính sách `ON DELETE` cho toàn bộ FK tham chiếu `files(id)` / `file_versions(id)`:
     - `templates.file_id`, `signing_links.file_id`, `signing_history.file_id`, `storage_events.file_id`, `upload_sessions.completed_file_id`, `publication_requests.target_file_id`, `transfer_items.file_id`: **`ON DELETE SET NULL`**.
-    - `publication_requests.(source_version_id, source_file_id)`: **một composite FK duy nhất `REFERENCES file_versions(id, file_id) MATCH FULL ON DELETE SET NULL`** (không tạo FK đơn riêng trên `source_file_id`), bảo đảm sau khi yêu cầu đã đóng và tệp bị purge thì **cả hai** `source_file_id` và `source_version_id` cùng về `NULL` và giữ nguyên snapshot audit (`source_file_name`, `source_version_no`, `source_size`), trong khi `CHECK` constraint vẫn chặn xóa khi `PENDING`/`IN_PROGRESS`.
+    - `publication_requests.(source_version_id, source_file_id)`: **một composite FK duy nhất `REFERENCES file_versions(id, file_id) MATCH FULL ON DELETE SET NULL`** (không tạo FK đơn riêng trên `source_file_id`), bảo đảm sau khi yêu cầu đã đóng và tệp bị purge thì **cả hai** `source_file_id` và `source_version_id` cùng về `NULL` và giữ nguyên snapshot audit (`source_file_name`, `source_version_no`, `source_size`), trong khi `CHECK` constraint vẫn chặn xóa khi `publication_requests.status = 'PENDING'` (còn `PENDING`/`IN_PROGRESS` là điều kiện chặn của `transfer_items`).
     - `file_versions.file_id`: **`ON DELETE CASCADE`** (chỉ chạy khi xóa hẳn hàng `files` sau khi MinIO đã xóa sạch các object version và không còn yêu cầu mở).
