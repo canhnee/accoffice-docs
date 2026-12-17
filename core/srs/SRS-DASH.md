@@ -35,6 +35,10 @@ flowchart TD
     Select --> Role
 ```
 
+## Điều hướng Tệp của tôi · Dự kiến sau MVP
+
+Cả hai vai trò mở [Tệp của tôi](SRS-LIB-Personal.md) từ Kho tài liệu hoặc tìm nhanh. Tìm nhanh chỉ gợi ý tên công cụ. Khi chuyển tab giữ thư mục, bộ lọc và vị trí đang xem trong phiên. Đổi tài khoản hoặc hết phiên phải xóa trạng thái riêng, gồm bản xem trước và đường dẫn tạm. Khi mở lại liên kết, kiểm tra quyền hiện tại.
+
 ## Bố cục và dữ liệu
 
 Giao diện hiện có thanh điều hướng ngang, tab công việc và các nhóm công cụ trong Tổng quan. Điện thoại dùng menu thu gọn. Ghim và tối đa năm công cụ gần nhất được lưu trên trình duyệt theo ID tài khoản, chỉ lưu các đường dẫn công cụ đã biết. Chưa đồng bộ giữa thiết bị. Hồ sơ phiên lấy từ GET /api/auth/me.

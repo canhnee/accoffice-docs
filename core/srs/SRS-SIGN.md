@@ -31,6 +31,8 @@ flowchart TD
     F[Chọn tài liệu] --> Choice{Tác vụ?}
     Choice -->|Công cụ PDF| Local[Xử lý tại trình duyệt]
     Local --> Result[Xem kết quả và tải về]
+    Result -.->|Có tệp đầu ra| Save[Chọn lưu cá nhân dự kiến]
+    Signed -.-> Save
     Choice -->|Ký trực tiếp| Provider[Dịch vụ ký hoặc USB Token]
     Choice -->|Link ký| Link[Người nhận mở liên kết]
     Link --> Provider
@@ -38,6 +40,12 @@ flowchart TD
     State -->|Thành công| Signed[Nhận PDF đã ký]
     State -->|Lỗi hoặc hủy| Error[Báo lỗi và giữ bản chưa ký]
 ```
+
+## Lưu kết quả · Dự kiến sau MVP
+
+Với SIGN-003 đến SIGN-006, người dùng có thể chọn lưu PDF, ảnh hoặc ZIP đã tạo vào [Tệp của tôi](SRS-LIB-Personal.md) qua LIB-011. Tải xuống thông thường vẫn xử lý trên máy. Chỉ gửi đầu ra được chọn. SIGN-007 dùng hộp thoại in nên không tự lấy được PDF đã lưu trên máy.
+
+Với SIGN-001 và SIGN-002, khi có kết quả ký thành công, người khởi tạo đã đăng nhập và có quyền nhận tệp được chọn lưu nguyên bản PDF đã ký. Không chuyển đổi lại, nén hoặc cấp quyền kho cho khách nhận liên kết. Lỗi ký hay hủy không được tạo bản mang nhãn đã ký.
 
 ## Các điểm cần làm rõ khi triển khai
 

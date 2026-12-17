@@ -4,6 +4,8 @@
 
 Nhân viên tìm bộ cài, tài liệu, biểu mẫu ngân hàng và hướng dẫn dùng chung. Admin đưa nội dung vào kho và quản lý quyền. MinIO lưu tệp, database lưu thông tin để tìm và phân loại.
 
+**Mở rộng sau MVP** · [Tệp của tôi](SRS-LIB-Personal.md) bổ sung LIB-006 đến LIB-013. Tách kho cá nhân mỗi tài khoản khỏi kho dùng chung và kho nội bộ của Admin. [Cây thư mục, sơ đồ quyền và vòng đời tệp](SRS-LIB-Personal.md) · [Ca kiểm thử](../testing/Acceptance-Personal.md).
+
 ## Đặc tả nghiệp vụ
 
 Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, luồng thao tác và kết quả. Cột Điều kiện nghiệm thu ghi các tình huống cần kiểm tra khi bàn giao.

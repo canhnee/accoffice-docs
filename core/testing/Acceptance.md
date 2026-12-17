@@ -2,7 +2,7 @@
 
 [Quay lại SRS](../srs/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
 
-Các tình huống [chatbot và RAG](Acceptance-AI.md) là đề xuất riêng ngoài đợt nghiệm thu MVP.
+Các tình huống [Tệp của tôi](Acceptance-Personal.md) và [chatbot và RAG](Acceptance-AI.md) là đề xuất riêng ngoài đợt nghiệm thu MVP.
 
 | Mã | Thao tác | Kết quả mong đợi |
 |---|---|---|

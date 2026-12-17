@@ -10,6 +10,8 @@ Ví dụ “USB ký số cắm rồi máy không thấy” có thể khớp bài
 
 Theo [Lewis và cộng sự, RAG](https://arxiv.org/abs/2005.11401), có thể phối hợp mô hình sinh với bộ nhớ ngoài được truy xuất khi trả lời. Trong AccOffice, bộ nhớ ngoài là những đoạn bài đã chọn. **Tìm được đoạn liên quan chưa đảm bảo kết luận đúng.** Cần đánh giá riêng chất lượng tìm nguồn, mức độ câu trả lời bám nguồn và việc chặn dữ liệu không được phép.
 
+**Ranh giới với kho cá nhân.** Xem [quyền chọn nguồn AI](../srs/SRS-AI.md) và [vòng đời tệp](../srs/SRS-LIB-Personal.md). Khi thử giai đoạn sau, gắn mỗi đoạn riêng với chủ kho, ID tệp và phiên bản. Lọc theo cả chủ kho và tập nguồn đã chọn của cuộc trò chuyện trước khi xếp hạng. Thu hồi hiệu lực ngay trong giao dịch đổi quyền. Thử riêng các trường hợp [rút nguồn và bàn giao](../testing/Acceptance-Personal.md) trước khi cho phép lập chỉ mục tài liệu thật.
+
 ## 1. Các phương án
 
 | Phương án | Lợi ích trong AccOffice | Hạn chế và quyết định |

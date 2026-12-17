@@ -44,6 +44,28 @@ Giữ mã từ [danh mục khảo sát gốc](../../archive/research/AccOffice_F
 
 **Quyền đọc và quyền đưa vào chatbot là hai điều kiện riêng.** Bài mới mặc định chưa đưa vào chatbot. Khi Admin sửa nội dung, phiên bản cũ mất hiệu lực ngay, phiên bản mới chờ chọn lại. Xóa nguồn khỏi chatbot vẫn giữ bài gốc trong thư viện. Xóa bài gốc làm mọi phiên bản mất hiệu lực. Tệp nội bộ LIB-004 bị loại cả khi người hỏi là Admin trong đợt thử này.
 
+## Nguồn Tệp của tôi · Giai đoạn sau thử nghiệm
+
+Thử nghiệm đầu vẫn chỉ dùng LIB-005 và TAX-005. Giai đoạn sau liên kết [LIB-006 đến LIB-013](SRS-LIB-Personal.md) nếu đã duyệt chính sách xử lý dữ liệu. Mặc định tắt. Trợ lý không tự đọc toàn bộ kho của người hỏi.
+
+~~~mermaid
+flowchart TD
+    A[Chọn nguồn hội thoại] --> B{Phạm vi}
+    B -->|Chung| C[Bài đã duyệt hoặc danh mục BHXH]
+    B -->|Cá nhân| D[Chọn tệp hoặc xem trước danh sách trong thư mục]
+    D --> E{Đúng chủ, đúng phiên bản và được phép xử lý?}
+    E -->|Không| F[Loại nguồn và báo cần chọn lại]
+    E -->|Có| G[Tìm trong các tệp đã xác nhận]
+    C --> H[Kiểm tra quyền và dẫn nguồn]
+    G --> H
+    H --> I[Trả lời trong hội thoại riêng]
+~~~
+
+- Người dùng xác nhận danh sách tệp và phiên bản cho từng cuộc trò chuyện. Tệp mới thêm vào thư mục không tự tham gia. Chỉ nhận tài liệu hoàn tất thuộc loại được duyệt. Loại tệp tạm, thùng rác, bản nháp, kho nội bộ và nguồn chỉ có quyền hỗ trợ.
+- Trước khi lập chỉ mục, trước khi gửi mô hình và khi mở lại trích dẫn, kiểm tra cả quyền sở hữu, phạm vi đã chọn và chính sách gửi ra ngoài. Không dùng dữ liệu riêng làm nguồn trả lời cho người khác, kể cả Admin.
+- Khi bỏ chọn, sửa, xóa, bàn giao hoặc khóa tài khoản, ngừng dùng nguồn cũ ngay. Ẩn câu trả lời phụ thuộc nguồn đó, hủy tóm tắt liên quan và dọn chỉ mục riêng khi không còn được phép sử dụng. Khôi phục tệp không tự cấp lại quyền AI. Người nhận bàn giao phải tự chọn nguồn.
+- Khi muốn hỏi trên bản sao đã công bố, cần quy trình duyệt nguồn chung riêng. Việc công bố tệp không tự biến tệp thành bài hướng dẫn LIB-005.
+
 ## Màn hình và hành vi
 
 - **Trợ lý** mở từ thanh công cụ, giữ nguyên tab đang làm. Cột trái có cuộc trò chuyện mới, lịch sử riêng và xóa có xác nhận. Trên điện thoại, lịch sử mở thành ngăn riêng. Chuyển tài khoản phải xóa trạng thái giao diện cũ.
