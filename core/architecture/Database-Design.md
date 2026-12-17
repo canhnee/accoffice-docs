@@ -111,7 +111,7 @@ erDiagram
     FOLDERS o|--o{ FILES : "folder_id"
     FILES ||--o{ FILE_VERSIONS : "các phiên bản"
     USERS ||--o{ UPLOAD_SESSIONS : "phiên tải lên"
-    UPLOAD_SESSIONS o|--o| FILES : "target_file_id"
+    UPLOAD_SESSIONS o|--o| FILES : "active_file_id / completed_file_id"
     FILES ||--o{ STORAGE_EVENTS : "lịch sử lưu trữ"
     FILES ||--o{ PUBLICATION_REQUESTS : "source_file_id"
     USERS ||--o{ TRANSFER_REQUESTS : "from/to user"
@@ -171,7 +171,8 @@ erDiagram
     UPLOAD_SESSIONS {
         uuid id PK
         bigint user_id FK
-        bigint target_file_id FK
+        bigint active_file_id FK "chỉ có khi RESERVED"
+        bigint completed_file_id FK "biên nhận bất biến"
         varchar staging_key
         bigint expected_size
         varchar idempotency_key
@@ -190,6 +191,9 @@ erDiagram
         bigint id PK
         bigint source_file_id FK
         bigint source_version_id FK
+        varchar source_file_name "snapshot audit"
+        int source_version_no "snapshot audit"
+        bigint source_size "snapshot audit"
         bigint target_file_id FK
         varchar target_section
         varchar target_prefix
@@ -209,6 +213,9 @@ erDiagram
         bigint id PK
         bigint transfer_id FK
         bigint file_id FK
+        varchar file_name "snapshot audit"
+        bigint file_size "snapshot audit"
+        varchar relative_path "snapshot audit"
         varchar status
         text error_message
     }
@@ -249,10 +256,17 @@ erDiagram
 - **Toàn vẹn cùng chủ sở hữu (Same-Owner Integrity) giữa `folders`, `files`, `upload_sessions`:**
   - Trên `folders`: tạo composite unique `UNIQUE (id, owner_id)` và composite FK `(parent_id, owner_id) REFERENCES folders(id, owner_id)` (bảo đảm thư mục con không thể trỏ sang thư mục cha của người khác). Chống vòng lặp cây bằng kiểm tra `path` + CTE đệ quy trong service khi `PATCH /api/me/folders/{id}`.
   - Trên `files`: tạo composite unique `UNIQUE (id, owner_id)` và composite FK `(folder_id, owner_id) REFERENCES folders(id, owner_id)` (khi `folder_id IS NOT NULL`, tệp cá nhân chỉ có thể nằm trong thư mục của chính `owner_id`).
-  - Trên `upload_sessions`: `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, `CHECK (expected_size >= 0)`, `CHECK (expires_at > created_at)`, `CHECK (status IN ('RESERVED', 'COMPLETED', 'CANCELLED', 'EXPIRED'))`, và ràng buộc `(target_file_id, user_id) REFERENCES files(id, owner_id)` khi `target_file_id IS NOT NULL`.
-- **Phiên bản, Công bố & Hạn mức:**
-  - `file_versions`: `UNIQUE (file_id, version_no)`, `CHECK (version_no >= 1)`, `CHECK (size >= 0)`, FK `file_id REFERENCES files(id) ON DELETE CASCADE`.
-  - `publication_requests`: chuẩn hóa 100% theo `source_version_id BIGINT NOT NULL REFERENCES file_versions(id)` (và `source_file_id BIGINT NOT NULL REFERENCES files(id)`, `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`).
+  - Trên `upload_sessions` **(tách kiểm tra tải dở khỏi biên nhận lịch sử để không chặn bàn giao — `P1-01`)**:
+    - `active_file_id BIGINT` với `CHECK ((status = 'RESERVED' AND active_file_id IS NOT NULL) OR (status <> 'RESERVED' AND active_file_id IS NULL))` và composite FK `(active_file_id, user_id) REFERENCES files(id, owner_id)` — bảo đảm khi đang `RESERVED` phiên tải chỉ được gắn vào tệp thuộc chính `user_id`; khi `complete`/`cancel`/`expire` phải đặt `active_file_id = NULL`.
+    - `completed_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL` — giữ biên nhận bất biến về `user_id` người tải gốc mà không gắn ràng buộc với `files.owner_id`, nên sau khi hoàn tất upload vẫn bàn giao đổi `owner_id` sang tài khoản khác bình thường.
+    - `CHECK (expected_size >= 0)`, `CHECK (expires_at > created_at)`, `CHECK (status IN ('RESERVED', 'COMPLETED', 'CANCELLED', 'EXPIRED'))`.
+- **Phiên bản, Công bố, Bàn giao & Hạn mức (`P1-02`, `P1-03`):**
+  - `file_versions`: `UNIQUE (file_id, version_no)`, **`UNIQUE (id, file_id)`**, `CHECK (version_no >= 1)`, `CHECK (size >= 0)`, FK `file_id REFERENCES files(id) ON DELETE CASCADE`.
+  - `publication_requests`:
+    - `source_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, `source_version_id BIGINT`, `target_file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, kèm các cột snapshot bất biến (`source_file_name`, `source_version_no`, `source_size`).
+    - Composite FK **`(source_version_id, source_file_id) REFERENCES file_versions(id, file_id) ON DELETE SET NULL`** (bảo đảm ở cấp DB `source_version_id` bắt buộc thuộc đúng `source_file_id`, ngăn gắn nhầm ID phiên bản của tệp khác).
+    - `CHECK (status <> 'PENDING' OR (source_file_id IS NOT NULL AND source_version_id IS NOT NULL))` (chặn xóa `files`/`file_versions` khi yêu cầu đang `PENDING`, nhưng cho phép purge sau khi đã `APPROVED`/`REJECTED`/`CANCELLED` mà vẫn giữ snapshot audit).
+  - `transfer_items`: `file_id BIGINT REFERENCES files(id) ON DELETE SET NULL`, kèm snapshot (`file_name`, `file_size`, `relative_path`), và `CHECK (status NOT IN ('PENDING', 'IN_PROGRESS') OR file_id IS NOT NULL)` (chặn purge khi bàn giao đang mở, nhưng cho phép purge sau khi đã `TRANSFERRED`/`FAILED`).
   - `storage_quotas`: `CHECK (quota_bytes >= 0 AND used_bytes >= 0 AND reserved_bytes >= 0)`.
 - **Unique partial indexes chống trùng tên & idempotency (cú pháp chuẩn PostgreSQL):**
   - Ở kho cá nhân (`scope = 'PERSONAL'`), tệp hoạt động (`status IN ('READY', 'TEMPORARY')`):
@@ -272,13 +286,14 @@ erDiagram
 - **Thứ tự khóa xác định chống Deadlock khi Bàn giao 2 tài khoản (`LIB-013`):**
   - Khi chuyển tệp từ `from_user_id` sang `to_user_id`, bắt buộc khóa 2 dòng trên `storage_quotas` theo thứ tự **`ORDER BY user_id ASC` với `FOR UPDATE`** (`SELECT * FROM storage_quotas WHERE user_id IN (?, ?) ORDER BY user_id ASC FOR UPDATE`), luôn khóa `user_id` nhỏ hơn trước để loại trừ hoàn toàn deadlock khi 2 giao dịch bàn giao chạy chéo nhau.
   - Khóa yêu cầu bàn giao (`transfer_requests`) và từng mục (`transfer_items`) trước khi cập nhật `owner_id` và quota để bảo đảm retry mục lỗi là idempotent (không trừ/cộng quota 2 lần).
-- **Concurrency trên Công bố & Dọn dẹp (`LIB-012`, `LIB-010`):**
-  - Duyệt công bố (`LIB-012`) khóa hàng `publication_requests` (`FOR UPDATE`) và hàng `files` nguồn (`FOR UPDATE`) để xác minh `status = 'READY'` và `current_version_id == source_version_id` (tương ứng `version_no`) trước khi copy sang kho chung.
+  - Nếu người giao (`user_id = 101`) gửi lại request/Idempotency-Key cũ sau khi tệp đã bàn giao sang `205`: `upload_sessions` trả lại trạng thái `COMPLETED` cũ (không tạo bản sao, không trừ quota lần 2) và mọi truy vấn đọc/tải theo `files.owner_id == 101` đều trả `404`.
+- **Concurrency trên Công bố & Dọn dẹp (`LIB-012`, `LIB-010` — `P1-03`):**
+  - Duyệt công bố (`LIB-012`) khóa hàng `publication_requests` (`FOR UPDATE`) và hàng `files` nguồn (`FOR UPDATE OF f`), đồng thời nối **`file_versions fv ON fv.file_id = f.id AND fv.version_no = f.current_version`** để xác minh **`f.status = 'READY'` và `fv.id = pr.source_version_id`** (không dùng cột `current_version_id` không tồn tại) trước khi copy sang kho chung. Nếu bản nguồn đã đổi phiên bản (`current_version` tăng) hoặc rời trạng thái `READY` → trả `409 Conflict`.
   - Dọn tệp tạm chủ động (`LIB-010`) dùng `confirmation_token` chứa hash danh sách `(file_id, current_version)` — nếu danh sách hoặc version thay đổi trả `409 Conflict`.
-- **Chính sách xóa dữ liệu & khóa ngoại tham chiếu `files(id)`:**
+- **Chính sách xóa dữ liệu & khóa ngoại tham chiếu `files(id)` (`P1-02`):**
   - Không xóa cứng tức thì khi người dùng bấm xóa: chuyển `status = 'TRASH'` (30 ngày) hoặc `status = 'PURGING'` (hết hạn tạm / xóa vĩnh viễn).
-  - Chỉ giải phóng `used_bytes` sau khi `MinioStorageService.deleteObject` thành công; ghi sự kiện `PURGED` vào `storage_events`, rồi mới xóa hàng `files` (hoặc giữ audit dài hạn nhờ `storage_events.file_id` dùng `ON DELETE SET NULL`).
-  - Chính sách `ON DELETE` cho các bảng nghiệp vụ tham chiếu `files(id)`:
-    - `templates.file_id`, `signing_links.file_id`, `signing_history.file_id`, `storage_events.file_id`, `publication_requests.target_file_id`, `upload_sessions.target_file_id`: **`ON DELETE SET NULL`** (giữ nguyên lịch sử thao tác/chứng từ khi tệp đã hết hạn hoặc bị dọn).
-    - `file_versions.file_id`: **`ON DELETE CASCADE`** (chỉ chạy khi hàng `files` đã bị purge hoàn toàn sau khi MinIO đã xóa sạch các object version).
-    - `transfer_items.file_id`, `publication_requests.source_file_id`: **`ON DELETE RESTRICT`** trong khi yêu cầu còn hiệu lực; xóa yêu cầu liên quan hoặc đóng trạng thái trước khi purge.
+  - **Thứ tự bắt buộc trước khi đẩy `library_cleanup`:** Trong transaction khóa `files FOR UPDATE`, kiểm tra không còn `publication_requests` ở trạng thái `PENDING` và không còn `transfer_items` ở trạng thái `PENDING`/`IN_PROGRESS` trỏ tới tệp (nếu còn → từ chối `409 Conflict`, **tuyệt đối không xóa MinIO trước**). Sau khi đạt, mới đánh dấu `status = 'PURGING'` và đẩy key vào `library_cleanup`.
+  - Sau khi `MinioStorageService.deleteObject` thành công trên từng key (tất cả version của tệp), ghi sự kiện `PURGED` vào `storage_events`, trừ `used_bytes`, rồi chạy `DELETE FROM files WHERE id = ?`.
+  - Chính sách `ON DELETE` cho toàn bộ FK tham chiếu `files(id)` / `file_versions(id)`:
+    - `templates.file_id`, `signing_links.file_id`, `signing_history.file_id`, `storage_events.file_id`, `upload_sessions.completed_file_id`, `publication_requests.(source_file_id, source_version_id, target_file_id)`, `transfer_items.file_id`: **`ON DELETE SET NULL`** — giữ nguyên lịch sử thao tác và snapshot audit (`source_file_name`, `source_version_no`, `file_name`, `file_size`) sau khi các yêu cầu đã đóng (`APPROVED`/`REJECTED`/`CANCELLED`/`TRANSFERRED`/`FAILED`), trong khi `CHECK` constraint vẫn bảo vệ cứng các yêu cầu đang `PENDING`/`IN_PROGRESS`.
+    - `file_versions.file_id`: **`ON DELETE CASCADE`** (chỉ chạy khi xóa hẳn hàng `files` sau khi MinIO đã xóa sạch các object version và không còn yêu cầu mở).

@@ -18,11 +18,14 @@ Tài liệu định nghĩa ma trận kiểm thử bắt buộc chạy trước m
 ### 2.1. Bảo mật, Phân quyền & An toàn Rollback
 1. **Kho nội bộ (`LIB-004`):** `USER` gọi `GET /api/files/search?internal=true`, `GET /api/files/folders?internal=true` phải trả rỗng; gọi `GET /api/files/{id}/content` hoặc `/download-url` của tệp nội bộ phải trả `403`.
 2. **Kho cá nhân (`LIB-006`, GĐ 2):** User B gọi `GET/PATCH/POST/DELETE` bằng `fileId` / `folderId` của User A → bắt buộc trả **`404`** (kể cả khi User B là `ADMIN` không có phiên hỗ trợ hợp lệ).
-3. **Ma trận kiểm thử Rollback khi đã có tệp `PERSONAL` (GĐ 1 — bắt buộc trước khi mở `LIB-006`):**
-   - Thiết lập DB có sẵn tệp `PERSONAL` của User An (`owner_id = An`). Dùng User Bình (`USER`) và `ADMIN` kiểm tra trên bản backend mục tiêu rollback (`Compatibility Release`):
+3. **Ma trận kiểm thử Rollback & Nâng cấp lại (GĐ 1 — bắt buộc trước khi mở `LIB-006`):**
+   - **Vòng rollback có ghi (Mốc A — chưa có `PERSONAL`):** Nâng `V7` → lùi về logic backend trước `V7` → ghi mới 1 tệp nội bộ (`is_internal=TRUE, ready=TRUE`), 1 tệp tải dở (`is_internal=FALSE, ready=FALSE`), sửa `is_internal`/`ready` trên bản ghi cũ → nâng lại `V7` và chạy truy vấn đối soát → `0` dòng lệch, không lộ tệp nội bộ thành `SHARED`, không biến tệp dở thành `READY`.
+   - **Chống rò rỉ dữ liệu `PERSONAL` (Mốc B):** Thiết lập DB có sẵn tệp `PERSONAL` của User An (`owner_id = An`). Dùng User Bình (`USER`) và `ADMIN` kiểm tra trên bản backend mục tiêu rollback (`Compatibility Release`):
      - `GET /api/files`, `GET /api/files/search` (`internal=true/false`), `GET /api/files/folders`: không lộ tên tệp/thư mục của An.
      - `GET /api/files/{id}/content`, `/download-url`, `PATCH /api/files/{id}`, `DELETE /api/files/{id}`: bị từ chối (`403`/`404`).
      - Worker dọn `ready = FALSE` (2 giờ) chạy không đụng vào tệp/phiên `PERSONAL`.
+4. **Chuyển tiếp `signing_history` (GĐ 2 — sau khi `V8` tạo đủ bảng):**
+   - Kiểm thử đủ 6 ca: bảng trống, chỉ có metadata (`minio_key IS NULL`), có tệp hợp lệ, trùng tên cùng chủ, thiếu object trên MinIO, chạy lại job lần 2 (idempotent). Đối soát tổng byte, `version_no = 1` và `storage_quotas.used_bytes` từng chủ.
 4. **Thu hồi phiên khi đổi vai trò (`ADM-001`):** Admin hạ quyền 1 `ADMIN` xuống `USER` → mọi `accessToken`/`refreshToken` đang sống của tài khoản đó bị thu hồi ngay (`401`).
 5. **XSS & An toàn tài liệu:** Markdown chứa `<script>`, `javascript:` bị vô hiệu hóa; `.docx` chứa `vbaProject.bin`, `embeddings/`, `../` bị từ chối `400`; `.doc` cũ đổi đuôi `.docx` bị chặn sớm với thông báo tiếng Việt.
 6. **Refresh Token & JWT Secret (GĐ 0):** Dùng lại `refreshToken` cũ sau khi rotate → trả `401` và thu hồi phiên; profile production không khởi động được nếu thiếu `JWT_SECRET`.
@@ -34,15 +37,19 @@ Tài liệu định nghĩa ma trận kiểm thử bắt buộc chạy trước m
    - Đua giữa hết hạn `upload_sessions` (24h) và gọi `complete` → chỉ 1 bên thắng, không vừa trả `reserved_bytes` vừa tạo tệp `READY`.
    - Giả lập `MinioStorageService.verifyAndCopy` thành công nhưng DB rollback → reconciliation phát hiện/dọn object mồ côi an toàn.
 3. **Cleanup Batch Fault Tolerance:** Giả lập 1 key trong `library_cleanup` lỗi khi gọi MinIO → các key hợp lệ khác trong cùng chu kỳ vẫn được xóa và đánh dấu xong trên DB, không rollback cả batch; chạy lại job lần 2 hoàn toàn idempotent.
-4. **Bàn giao đồng thời & Lỗi từng phần (`LIB-013`):**
+4. **Bàn giao sau upload, Đồng thời & Lỗi từng phần (`LIB-013`, `P1-01`):**
+   - Tải lên hoàn tất (`upload_sessions.status = 'COMPLETED'`, `active_file_id = NULL`, `completed_file_id = fileId`) → bàn giao đổi `owner_id` từ An (`101`) sang Bình (`205`) thành công; người giao (`101`) gửi lại request/Idempotency-Key cũ trả `COMPLETED` cũ (không nhân bản, không trừ quota lần 2) và truy vấn tệp trả `404` cho `101`.
    - Hai giao dịch bàn giao chạy song song theo chiều ngược nhau (`An → Bình` và `Bình → An`) → khóa `storage_quotas ORDER BY user_id ASC FOR UPDATE`, không xảy ra deadlock.
    - Bàn giao 5 tệp có 1 tệp lỗi → 4 tệp thành công đổi `owner_id` + quota đúng, 1 tệp lỗi giữ nguyên quyền cũ, bấm thử lại chỉ xử lý mục lỗi và không trừ/cộng quota 2 lần.
-5. **Công bố & Dọn dẹp xung đột (`LIB-010`, `LIB-012`):** Sửa/xóa bản nguồn sau khi đã bấm `preview` hoặc gửi công bố → thao tác `confirm`/`decision` trả `409 Conflict`.
+5. **Công bố đúng phiên bản & Dọn dẹp sau đóng yêu cầu (`LIB-010`, `LIB-012`, `P1-02`, `P1-03`):**
+   - Hai tệp `A` và `B` cùng `version_no = 1` nhưng khác `file_versions.id` → cố gắn `source_version_id` của `B` vào yêu cầu công bố của `A` phải bị chặn ở DB (`foreign_key_violation`).
+   - Sửa/nâng cấp phiên bản tệp (`current_version` tăng) hoặc xóa bản nguồn sau khi đã bấm `preview` hoặc gửi công bố → thao tác `confirm`/`decision` trả `409 Conflict`.
+   - Dọn tệp (`DELETE FROM files`) khi `publication_requests` đang `PENDING` hoặc `transfer_items` đang `PENDING`/`IN_PROGRESS` phải bị chặn; sau khi đã đóng (`APPROVED`/`REJECTED`/`CANCELLED`/`TRANSFERRED`/`FAILED`), dọn tệp thành công, `file_versions` cascade sạch, lịch sử đã đóng giữ nguyên snapshot audit (`ON DELETE SET NULL`), và chạy lại job sau sự cố vẫn an toàn.
 
 ### 2.3. Kiểm thử AI Revocation & Backup/Restore (GĐ 1 & GĐ 4)
 1. **Thời điểm thu hồi nguồn AI (`AI-003`):**
    - Admin rút/sửa bài `LIB-005`, chủ kho đưa tệp vào `TRASH`/xóa, hoặc bàn giao `LIB-013` đổi `owner_id` → nguồn bị vô hiệu hóa ngay trong transaction; khi mở lại hội thoại cũ (`GET /api/ai/messages/{id}/sources/{ref}`), citation của nguồn đã thu hồi bị chặn/ẩn trích đoạn.
-2. **Backup & Restore:** Thực hiện `pg_dump -Fc` trước migration, nâng cấp, chạy `pg_restore` trên DB `_test` và chạy Reconciliation Job DB ↔ MinIO để xác nhận 100% số dòng, dung lượng và object khớp nhau.
+2. **Backup & Restore thực tế PostgreSQL + MinIO:** Chạy `pg_dump -Fc` kèm sao lưu toàn bộ nội dung MinIO (`mc mirror --preserve` hoặc snapshot volume `accouting-office_minio_data` khi dừng ghi) ở cùng một mốc thời gian; diễn tập `pg_restore` + khôi phục MinIO ra môi trường `_test`, tải thử tệp từ các vùng (`library/`, `templates/`, `users/`) đối chiếu byte/SHA-256 và chạy Reconciliation Job DB ↔ MinIO khớp 100%.
 
 ---
 

@@ -38,11 +38,11 @@ Kế hoạch chia thành **Giai đoạn 0 → Giai đoạn 4** cùng **các nhá
 - **File / Module dự kiến thay đổi:**
   - BE: Tạo `com.accoffice.storage` (`StorageService`, `StorageCleanupJob` lọc theo `scope`, `StorageAccessPolicy`, `MinioStorageAdapter`); refactor `FileService`, `TemplateController`, `SigningHistoryController` gọi qua `StorageService` và dùng `file_id`; ép mọi endpoint `/api/files*` lọc `scope IN ('SHARED', 'INTERNAL') AND owner_id IS NULL`.
 - **Phụ thuộc:** Hoàn thành Giai đoạn 0.
-- **Rủi ro:** Sai lệch quyền hoặc mất liên kết object khi backfill `templates` và `signing_history` sang `files`.
-- **Migration cần thiết:** `V7__storage_core_foundation.sql` (mở rộng `files` với `scope`, `owner_id`, `status`, `current_version`, `source_module`, `expires_at`, `deleted_at`, `purge_after`, `CHECK` constraints; thêm `file_id` FK cho `templates`, `signing_links`, `signing_history`; backfill dữ liệu cũ).
-- **Test cần viết:** Test đối chiếu số bản ghi/byte trước & sau `V7`; **ma trận test rollback 2 `USER` + 1 `ADMIN`** chứng minh `/api/files*` không bao giờ lộ tệp `PERSONAL`; test không tạo object mồ côi khi `complete`/`delete` lỗi.
+- **Rủi ro:** Sai lệch quyền hoặc mất liên kết object khi backfill `templates` sang `files`, hoặc backend cũ ghi làm lệch cột `scope`/`status` khi rollback.
+- **Migration cần thiết:** `V7__storage_core_foundation.sql` (mở rộng `files` với `scope`, `owner_id`, `status`, `current_version`, `source_module`, `expires_at`, `deleted_at`, `purge_after`, `CHECK` constraints, `UNIQUE (id, owner_id)`; thêm `file_id` FK nullable cho `templates`, `signing_links`, `signing_history`; backfill **chỉ kho công ty**; cài trigger `sync_files_legacy_columns`). **Chưa** chuyển tệp `signing_history` sang `PERSONAL` tại `V7`.
+- **Test cần viết:** Test đối chiếu số bản ghi/byte `templates` trước & sau `V7`; test vòng `nâng V7 → lùi bản cũ → ghi nội bộ/tải dở/sửa bản ghi cũ → nâng lại V7` (`0` dòng lệch); **ma trận test rollback 2 `USER` + 1 `ADMIN`**; test không tạo object mồ côi khi `complete`/`delete` lỗi.
 - **Điều kiện hoàn thành & nghiệm thu:** `MinioClient` chỉ gọi trong `storage`; toàn bộ test hồi quy `LIB-001..005`, `DOC-001..006` và ma trận cô lập `scope` pass 100%.
-- **Rollback:** Trước khi ghi bất kỳ tệp `PERSONAL` nào, có thể rollback về bản `main` trước `V7`. Sau GĐ 1, đây là phiên bản tối thiểu được phép rollback về.
+- **Rollback:** Trước khi phát sinh bất kỳ bản ghi `PERSONAL` nào, nếu lùi về bản trước `V7` phải chặn ghi (hoặc duy trì trigger `sync_files_legacy_columns` + đối soát `0` dòng lệch trước khi bật lại `V7`). Sau GĐ 1, đây là phiên bản tối thiểu được phép rollback về.
 
 ---
 
@@ -69,10 +69,10 @@ Có thể thực hiện song song theo mức độ sẵn sàng dữ liệu và �
   - FE: Feature `features/personal-storage/` (UI Tệp của tôi, thanh quota, thùng rác, dialog dọn dẹp 2 bước phân biệt `estimatedFreedBytes` vs `actualFreedBytes`).
 - **Phụ thuộc:** Hoàn thành Giai đoạn 1 (`Compatibility Release`); PO chốt hạn mức mặc định, định dạng và thời hạn lưu.
 - **Rủi ro:** Race condition khi upload song song vượt quota; khôi phục cây thư mục khi cha đã mất.
-- **Migration cần thiết:** `V8__personal_folders_and_quotas.sql` (`folders`, `storage_quotas`, `upload_sessions`, `storage_events`, **`file_versions`** tạo ngay ở `V8` + backfill version 1 cho cả `READY`, `TEMPORARY`, `TRASH`, composite FK cùng `owner_id`, `CREATE UNIQUE INDEX ...`).
-- **Test cần viết:** Concurrency 2 luồng giữ chỗ quota (`409`); cô lập `owner_id` trả `404`; vòng đời `TEMPORARY`/`TRASH`/`PURGING`; `complete` đua với hết hạn 24h; `preview -> confirm` chống lệch token.
+- **Migration cần thiết:** `V8__personal_folders_and_quotas.sql` (`folders`, `storage_quotas`, `upload_sessions` tách `active_file_id`/`completed_file_id`, `storage_events`, `file_versions` với `UNIQUE(id, file_id)` + backfill version 1 cho `READY`/`TEMPORARY`/`TRASH`, composite FK cùng `owner_id`, `CREATE UNIQUE INDEX ...`; **chỉ sau đó mới chuyển tiếp `signing_history` có `minio_key` sang `PERSONAL` + cập nhật quota**).
+- **Test cần viết:** 6 ca kiểm tra chuyển `signing_history` (trống, chỉ metadata, có tệp, trùng tên, thiếu object, chạy lại idempotent + đối soát byte/version/quota); concurrency 2 luồng giữ chỗ quota (`409`); cô lập `owner_id` trả `404`; vòng đời `TEMPORARY`/`TRASH`/`PURGING`; `complete` đua với hết hạn 24h; `preview -> confirm` chống lệch token.
 - **Điều kiện hoàn thành & nghiệm thu:** Đạt ca `01`–`12` trong `Acceptance-Personal.md`.
-- **Rollback:** Tắt menu Tệp của tôi trên FE và khóa `/api/me/**`; **chỉ rollback về tối thiểu Compatibility Release (GĐ 1)** để không lộ dữ liệu `PERSONAL`.
+- **Rollback:** Tắt menu Tệp của tôi trên FE và khóa `/api/me/**`; **mốc cấm rollback về bản trước `V7` tính từ bản ghi `PERSONAL` đầu tiên (kể cả bản chuyển tự động từ `signing_history`)** — chỉ được rollback về tối thiểu Compatibility Release (GĐ 1).
 
 ---
 
