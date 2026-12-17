@@ -56,4 +56,7 @@ Compose giữ dữ liệu trong hai named volume accouting-office_postgres_data 
 
 Bắt đầu từ [phạm vi MVP](core/requirements/MVP-Scope.md). Ghi chú riêng và báo cáo ngày trong archive được Git bỏ qua.
 
+- **Trạng thái tạm hoãn tích hợp đối tác:** Trong 38 chức năng MVP, 5 mã `SIGN-001`, `SIGN-002` (ký số USB Token / Remote CA) và `INV-001`, `INV-002`, `INV-003` (kết nối API MS-Invoice) tạm giữ ở trạng thái chờ đến khi chốt nhà cung cấp, tài liệu API/sandbox hoặc phương án thay thế (như đọc hàng loạt `.xml` hóa đơn chuẩn NĐ 123/TT 78).
+- **Backlog ngoài MVP (để sau):** Scan ảnh/PDF giấy tờ (CCCD, ĐKKD) bằng OCR/Vision AI để điền phiếu Word; Chatbot AI RAG (`AI-002`, `AI-003`) triển khai sau khi hoàn tất các module nghiệp vụ.
+
 Mỗi phần việc có nhánh và Merge Request vào main trên GitLab, remote origin. Sau khi merge, lấy main về bằng fast-forward và push cùng commit sang remote github. Kiểm tra hai remote trước khi đồng bộ.
