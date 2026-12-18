@@ -1,8 +1,10 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
-## Trạng thái PROMPT 04 — 18/12/2026
+## Trạng thái PROMPT 04.2 — 18/12/2026
 
-Các kịch bản bên dưới vẫn là kế hoạch nghiệm thu AI. Frontend production build và 13 test hiện có đạt; các test đó không xác nhận AI. `mvn test package` đạt; AI unit test đạt 2/2 Gateway và 3/3 OCR, gồm PDF hai trang dựng thành ảnh và Mock Gateway. PostgreSQL integration test ownership/quota vẫn cần chạy qua ứng dụng. Mock Gateway smoke xác nhận URL, Bearer, fallback model và token usage. V1–V13 và phép tìm cosine pgvector được kiểm tra trên PostgreSQL 16 cô lập kèm pgvector 0.8.7; không dùng hay thay đổi volume local. Chưa chạy kiểm thử phân quyền/quota/RAG qua ứng dụng với hai tài khoản, Playwright E2E hoặc Gateway thật. Chưa gửi tài liệu thật ra ngoài.
+Các kịch bản bên dưới vẫn là kế hoạch nghiệm thu AI. Trong Prompt 04.2, `npm test` đạt 20/20, production build đạt, backend compile đạt; `AiCoreIntegrationTest` đạt 7/7 trên PostgreSQL 16 + pgvector container tạm riêng. Flyway đã validate và migrate sạch V1–V15; kiểm tra V14→V15 đạt, không dùng repair. V13 hiện bất biến đúng checksum của baseline đã áp dụng. Đã kiểm tra provenance khi revoke/chunk delete qua API service, tombstone FK và fallback dữ liệu trước V15. Chưa chạy Playwright Chat/OCR/RAG, chưa chạy Mock Gateway assertion payload đầy đủ qua ứng dụng, chưa chạy 5 vòng reindex E2E, và chưa kiểm thử Gateway timeout/disconnect bằng browser. Không gửi tài liệu thật ra ngoài.
+
+V13 yêu cầu pgvector có sẵn trước khi Flyway chạy V13. PostgreSQL không có pgvector không được coi là đường nâng cấp V13; phải triển khai profile/schema keyword-only riêng ở V12 và không chạy V13/V15 trên DB đó. DB đã áp dụng V13 từ baseline và V14 chỉ cần validate checksum rồi migrate V15. Rollback an toàn là restore backup đồng bộ DB/image trước migration; không `repair`, không sửa `flyway_schema_history`, không reset volume.
 
 [Đặc tả AI](../srs/SRS-AI.md) · [Thiết kế và nghiên cứu](../research/RAG-AccOffice.md)
 

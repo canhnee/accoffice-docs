@@ -6,9 +6,9 @@
 
 ## Tình trạng triển khai kỹ thuật — nhánh PROMPT 04
 
-Đang triển khai ngoài MVP 38 chức năng. Backend có AI Gateway dùng chung, OCR qua Gateway, quota theo ngày Việt Nam, migration V11–V12, chat lưu PostgreSQL và streaming, tóm tắt lịch sử cũ khi ngữ cảnh dài, retrieval cho LIB-005 được Admin chọn cùng tra cứu BHXH. Frontend `/ai` hỗ trợ lịch sử, tra cứu nội bộ và quản trị; DOC gọi OCR chung cho ĐKKD/giấy tờ tùy thân và người dùng duyệt/sửa trước khi áp dụng.
+Đang triển khai ngoài MVP 38 chức năng. Backend có AI Gateway dùng chung, OCR qua Gateway, quota theo ngày Việt Nam, migration V11–V15, chat lưu PostgreSQL và streaming, tóm tắt lịch sử cũ khi ngữ cảnh dài, retrieval cho LIB-005 được Admin chọn cùng tra cứu BHXH. Frontend `/ai` hỗ trợ lịch sử, tra cứu nội bộ và quản trị; DOC gọi OCR chung cho ĐKKD/giấy tờ tùy thân và người dùng duyệt/sửa trước khi áp dụng.
 
-Giới hạn còn lại: chưa chạy E2E trình duyệt hoặc test phân quyền/quota/RAG trên ứng dụng với hai tài khoản. Khả năng vision/embedding/streaming tùy Gateway và cần health check/request thực tế. PostgreSQL 16 dùng pgvector qua migration V13; vector lưu theo model, không ép một dimension cố định. Embedding JSONB vẫn được giữ để tương thích và phục hồi; full-text là fallback khi embedding chưa được cấu hình hoặc Gateway không khả dụng. Chỉ vector tối đa 2.000 chiều được lưu trong kiểu `vector`; dimension không đồng nhất trong một lượt index sẽ chuyển sang keyword-only. Chưa có chính sách/job dọn hội thoại cũ. Tài liệu cá nhân, thùng rác và MinIO chưa được đưa vào RAG.
+Giới hạn còn lại: chưa chạy E2E trình duyệt hoặc test phân quyền/quota/RAG trên ứng dụng với hai tài khoản. Khả năng vision/embedding/streaming tùy Gateway và cần health check/request thực tế. PostgreSQL 16 dùng pgvector qua migration V13; server không có pgvector phải dừng ở V12 và dùng profile keyword-only riêng, không chạy V13 rồi chờ V15 sửa. V15 lưu bằng chứng độc lập `knowledge_dependent` và `knowledge_invalidated`, giữ citation qua tombstone khi source/chunk bị xóa, và chặn context/summary/retry sau thu hồi. Vector lưu theo model, không ép một dimension cố định. Embedding JSONB vẫn được giữ để tương thích và phục hồi; full-text là fallback khi embedding không khả dụng. Chưa có chính sách/job dọn hội thoại cũ. Tài liệu cá nhân, thùng rác và MinIO chưa được đưa vào RAG.
 
 ## Chatbot giúp gì cho kế toán?
 
@@ -70,7 +70,7 @@ flowchart TD
 
 - Người dùng xác nhận danh sách tệp và phiên bản cho từng cuộc trò chuyện. Tệp mới thêm vào thư mục không tự tham gia. Chỉ nhận tài liệu hoàn tất thuộc loại được duyệt. Loại tệp tạm, thùng rác, bản nháp, kho nội bộ và nguồn chỉ có quyền hỗ trợ.
 - Trước khi lập chỉ mục, trước khi gửi mô hình và khi mở lại trích dẫn, kiểm tra cả quyền sở hữu, phạm vi đã chọn và chính sách gửi ra ngoài. Không dùng dữ liệu riêng làm nguồn trả lời cho người khác, kể cả Admin.
-- Khi bỏ chọn, sửa, xóa, bàn giao hoặc khóa tài khoản, ngừng dùng nguồn cũ ngay. Ẩn câu trả lời phụ thuộc nguồn đó, hủy tóm tắt liên quan và dọn chỉ mục riêng khi không còn được phép sử dụng. Khôi phục tệp không tự cấp lại quyền AI. Người nhận bàn giao phải tự chọn nguồn.
+- Khi bỏ chọn, sửa, xóa, bàn giao hoặc khóa tài khoản, ngừng dùng nguồn cũ ngay. Ẩn câu trả lời phụ thuộc nguồn đó, hủy tóm tắt liên quan và dọn chỉ mục riêng khi không còn được phép sử dụng. Khôi phục tệp không tự cấp lại quyền AI. Người nhận bàn giao phải tự chọn nguồn. Backend phải giữ dấu vết phụ thuộc ngay cả khi citation/chunk bị mất liên kết.
 - Khi muốn hỏi trên bản sao đã công bố, cần quy trình duyệt nguồn chung riêng. Việc công bố tệp không tự biến tệp thành bài hướng dẫn LIB-005.
 
 ## Màn hình và hành vi
@@ -104,7 +104,7 @@ flowchart TD
 | Hai hướng dẫn khác nhau | Nêu hai điểm khác biệt và dẫn cả hai bài. Không tự quyết định bài nào có hiệu lực chỉ vì mới hơn. |
 | Không có căn cứ hoặc ngoài phạm vi | Báo “Chưa tìm thấy thông tin phù hợp trong nguồn bạn có thể xem”. Không tiết lộ có tài liệu bí mật hay không. |
 | Lỗi dịch vụ | Phân biệt lỗi tạm thời với không có dữ liệu. Khi còn truy cập được nguồn, cho mở bài gốc hoặc màn hình BHXH. |
-| Nguồn thay đổi khi đang chat | Ngừng trả phần liên quan, đánh dấu câu trả lời cũ cần tra lại. Khi mở lại lịch sử, ẩn cả câu trả lời phụ thuộc nguồn đã mất hiệu lực. Không dùng bản tóm tắt cũ để trả lời tiếp. |
+| Nguồn thay đổi khi đang chat | Ngừng trả phần liên quan, phát sự kiện mất hiệu lực, không lưu kết quả thành chat thường và đánh dấu câu trả lời cũ cần tra lại. Khi mở lại lịch sử, ẩn cả câu trả lời phụ thuộc nguồn đã mất hiệu lực. Không dùng bản tóm tắt cũ để trả lời tiếp. |
 
 ## Vòng đời hội thoại và hạn mức
 

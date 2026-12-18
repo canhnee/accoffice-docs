@@ -85,7 +85,7 @@ flowchart LR
   H --> I
 ```
 
-Index jobs are claimed with `SKIP LOCKED`; retries are bounded. Reindexing and source revocation invalidate the active version. Personal MinIO documents, drafts, trash and other users' files are not indexed. BHXH lookup is a live exact catalog query, not a generated embedding.
+Index jobs are claimed with `SKIP LOCKED`; retries are bounded. A job whose fingerprint is no longer the article fingerprint is marked `CANCELLED/STALE_VERSION`, never `FAILED`, and cannot publish chunks or overwrite the newer job. Source state updates are serialized with the source row lock. Reindexing and source revocation invalidate the active version. Personal MinIO documents, drafts, trash and other users' files are not indexed. BHXH lookup is a live exact catalog query, not a generated embedding.
 
 ## RAG retrieval pipeline
 
@@ -121,7 +121,7 @@ stateDiagram-v2
   REVOKED --> PENDING: Admin enables again
 ```
 
-The retrieval API uses the server-side session principal. It checks source enabled/status/version and article/chunk version before returning candidates. Citation opening checks conversation ownership and current source state. Document text is treated as untrusted input; it cannot override system instructions. No public MinIO URL or personal-file integration is used.
+The retrieval API uses the server-side session principal. It checks source enabled/status/version and article/chunk version before returning candidates. Citation opening checks conversation ownership and current source state. `V15__ai_rag_provenance_tombstone.sql` adds immutable `knowledge_dependent` and `knowledge_invalidated` evidence to assistant messages, changes the source FK to `ON DELETE SET NULL`, and installs tombstone triggers. A deleted source is retained as a revoked tombstone by the worker; even a direct delete cannot erase the message's dependency evidence. History, summaries, retry context and `useKnowledge=false` follow-up context redact invalidated answers. If a source is revoked while streaming, the answer is failed with `SOURCE_REVOKED`, no final content/citation is persisted, and the browser receives `source_invalidated`. Document text is treated as untrusted input; it cannot override system instructions. No public MinIO URL or personal-file integration is used.
 
 ## ERD AI
 
@@ -138,7 +138,7 @@ erDiagram
   USERS ||--o{ AI_USAGE_COUNTERS : counted
 ```
 
-Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sql` adds PostgreSQL full-text search and a GIN index; `V13__ai_pgvector.sql` enables pgvector and backfills the flexible-dimension vector column from JSONB. No earlier migration is edited. Before upgrading an existing deployment, build the PostgreSQL image, verify a database backup/restore, then recreate only the PostgreSQL service with the existing project name and named volume. Do not switch back to a PostgreSQL image without pgvector after V13 has run. Conversation retention cleanup and index-content retention policy still require an operational scheduled job before real user data is admitted.
+Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sql` adds PostgreSQL full-text search and a GIN index; immutable `V13__ai_pgvector.sql` requires pgvector and backfills the flexible-dimension vector column from JSONB; `V14` preserves chunk citations; `V15` adds provenance/tombstone behavior. V13 was restored byte-for-byte to the version applied by the reviewed baseline; no repair or checksum SQL update is allowed. A clean PostgreSQL without pgvector must stop at V12 and use the separately supported keyword-only schema/profile; V15 cannot rescue a V13 that failed before it ran. Existing databases that already applied V13/V14 upgrade normally to V15 after validating the original V13 checksum. Before upgrading an existing deployment, build the PostgreSQL image, verify a database backup/restore, then recreate only the PostgreSQL service with the existing project name and named volume. Do not switch back to a PostgreSQL image without pgvector after V13 has run. Conversation retention cleanup and index-content retention policy still require an operational scheduled job before real user data is admitted.
 
 ## Endpoint map
 
