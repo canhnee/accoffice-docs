@@ -56,6 +56,14 @@ Dùng cơ sở dữ liệu thử riêng, hai tài khoản Kế toán U1, U2 và 
 | AI-002 / 19 | Xóa thủ công và thử dọn hai cuộc không hoạt động 179 ngày, 181 ngày | Mất quyền đọc ngay khi xóa. Tác vụ dọn giữ mốc 179 và xóa mốc 181 cùng tóm tắt, tin và trích dẫn |
 | AI-003 / 20 | Chạy lặp một tác vụ lập chỉ mục, tạo lỗi giữa chừng rồi thử lại | Không nhân đôi đoạn, không công bố bản thiếu, bài khác vẫn truy xuất được. Admin thấy lỗi an toàn và có thể chạy lại |
 
+### Regression Prompt 04.3
+
+- HTTP SSE phải chứa đủ `HELIX_E2E_MOCK_OK`; test không chấp nhận `data:data:` hoặc bản ghi dừng chỉ có `HELIX_`.
+- Mock Gateway loopback lưu payload thực tế ở endpoint test-only `/__test__/requests`; sau revoke/delete, marker nguồn trực tiếp và marker kế thừa không được xuất hiện trong request kế tiếp.
+- Chuỗi phụ thuộc A → Answer A → Answer B → Answer C phải đánh dấu B/C vô hiệu khi A bị revoke/delete, kể cả lượt sau đặt `useKnowledge=false`.
+- Thu hồi giữa stream phải phát `source_invalidated`, không lưu COMPLETED và frontend phải xóa draft/tải lại lịch sử.
+- Flyway phải validate V13 bất biến và chạy V16 trên database cô lập; không repair database thật.
+
 ## Đo chất lượng trước khi mở rộng
 
 Chuẩn bị tập phát triển riêng để chọn độ dài đoạn, số kết quả và ngưỡng từ chối. Sau đó khóa phiên bản nguồn và **100 câu kiểm tra chưa dùng để tinh chỉnh**. Kế toán ghi trước ý bắt buộc, đoạn hoặc dòng đúng, câu nào phải hỏi lại và câu nào không nên trả lời. Không dùng câu do chính mô hình sinh làm đáp án chuẩn nếu chưa có người duyệt.

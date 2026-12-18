@@ -1,5 +1,13 @@
 # Chiến lược chuyển đổi & Migration (Migration Strategy)
 
+## AI V13–V16 upgrade runbook
+
+`V13__ai_pgvector.sql` là migration bất biến và yêu cầu extension `vector` có sẵn. Trước khi nâng cấp, chạy `flyway validate` và đối chiếu checksum với bản phát hành (V13 chuẩn từ baseline `2f5f886`). Database đã chạy V13 chuẩn và V14/V15 sẽ migrate tiến lên V16 bình thường; V16 thêm đồ thị provenance liên thông.
+
+Nếu checksum là `-1662369139` (biến thể V13 đã sửa trong 04.1) thay vì checksum chuẩn `-365220519`, dừng triển khai, sao lưu và kiểm tra schema/backup. Không tự động repair, không sửa SQL lịch sử và không tắt validation. Chỉ người vận hành được ủy quyền mới có thể dùng `flyway repair` sau khi xác nhận biến thể đã thực sự áp dụng đúng schema và ghi lại checksum/backup; sau đó chạy migrate tiến và kiểm tra dữ liệu hội thoại, citation, quota, bài viết và tài khoản. Rollback an toàn là khôi phục cả ứng dụng và database từ backup trước migration, không hạ image PostgreSQL trên volume đã chạy V13.
+
+PostgreSQL không có pgvector được hỗ trợ riêng ở profile keyword-only trước V13; không được chạy V13 trên profile đó. Nếu hệ thống cần V13, phải triển khai image PostgreSQL có pgvector rồi mới migrate. Kiểm thử cô lập bắt buộc gồm DB sạch, V13 chuẩn, V13 biến thể + V14, DB đã có V15/V16 và PostgreSQL không có pgvector; tuyệt đối không dùng volume production.
+
 ## V11–V13 AI Core
 
 `V11__ai_core.sql` tạo bảng AI; `V12__ai_knowledge_full_text.sql` thêm tìm kiếm full-text; `V13__ai_pgvector.sql` bật extension `vector`, thêm cột vector dimension-flexible và backfill từ JSONB. Không sửa migration đã chạy. Compose build PostgreSQL 16 Alpine kèm pgvector 0.8.7; giữ nguyên tên project và named volumes. Trước khi nâng DB đang dùng, bắt buộc tạo và xác nhận backup có thể phục hồi; sau khi V13 chạy, không thể quay về image PostgreSQL không có pgvector. Ứng dụng giữ JSONB song song, lọc vector theo model và dimension, dùng full-text khi embedding không khả dụng; không tạo ANN index trước khi có benchmark. Migration V1–V13 được xác nhận bằng test DB sạch cô lập.

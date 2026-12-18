@@ -159,3 +159,9 @@ Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sq
 ## Local configuration
 
 Set `AI_BASE_URL`, `AI_API_KEY`, model IDs and feature flags in the backend's ignored `.env`. If the shared gateway does not expose `/v1/embeddings`, set `AI_EMBEDDING_ENDPOINT` to its full HTTP(S) endpoint; it uses the same Bearer key. Keep secrets blank in `.env.example`. Without a key, non-AI AccOffice modules still start; AI calls return a safe not-configured error. The configured gateway must be separately checked for model listing, vision, embedding and streaming. Usage token totals are displayed only when the gateway returns token counts; no cost is estimated.
+
+## Provenance liên thông và hợp đồng SSE (V16)
+
+`V16__ai_transitive_provenance.sql` bổ sung đồ thị phụ thuộc giữa các tin nhắn và bảng phụ thuộc của summary. Khi một tin nhắn đã dùng nguồn bị vô hiệu hóa, trigger đánh dấu đệ quy mọi câu trả lời kế thừa là `knowledge_invalidated`; tắt RAG ở lượt sau không bypass được quyền. Context, retry, regenerate và summary chỉ lấy message còn hiệu lực; dữ liệu lịch sử cũ thiếu provenance không được suy đoán là an toàn.
+
+SSE dùng event builder với các loại `delta`, `done`, `error`, `duplicate`, `stopped` và `source_invalidated`. Backend kiểm tra hiệu lực trước mỗi delta và trước commit kết quả. `source_invalidated` kết thúc luồng, không lưu câu trả lời thành công; frontend xóa draft, tải lại lịch sử và cho phép hỏi lượt mới. Client disconnect là kết thúc hợp lệ, không ghi JSON lỗi vào response SSE đã commit.

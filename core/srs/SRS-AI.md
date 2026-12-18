@@ -130,6 +130,10 @@ flowchart TD
 | `GET /api/admin/ai/sources`, `PUT /api/admin/ai/sources/articles/{id}` | Xem tình trạng, chọn hoặc rút đúng phiên bản bài |
 | `POST /api/admin/ai/sources/articles/{id}/reindex` | Thử lại tác vụ cập nhật phiên bản đã chọn |
 
+Khi câu trả lời sử dụng lịch sử hoặc summary có nguồn, câu trả lời mới kế thừa provenance của các message thực tế đã đưa vào Gateway. Revoke/delete một nguồn làm vô hiệu hóa đệ quy nội dung kế thừa; bật lại nguồn không phục hồi các câu trả lời cũ. Đây là kiểm tra phía backend và áp dụng cả khi người dùng tắt RAG.
+
+Hợp đồng streaming gồm `delta`, `done`, `error`, `duplicate`, `stopped` và `source_invalidated`. Sau `source_invalidated`, client xóa nội dung tạm và đồng bộ lịch sử; backend không lưu câu trả lời đó dưới trạng thái thành công.
+
 Trước khi mở luồng, trả 400 nếu dữ liệu sai, 401 nếu hết phiên, 403 nếu thiếu quyền quản trị, 404 nếu không tìm thấy hoặc không sở hữu cuộc trò chuyện, 429 nếu hết lượt. Khi luồng đã mở, phát sự kiện lỗi cuối cùng kèm mã yêu cầu để truy vết. Không tự gửi lại câu hỏi khi kết nối bị ngắt.
 
 ## Những quyết định cần chốt trước khi thử với dữ liệu thật

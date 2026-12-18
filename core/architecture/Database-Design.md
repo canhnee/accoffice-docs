@@ -287,6 +287,8 @@ erDiagram
 - `idx_articles_updated ON articles (updated_at DESC, id DESC)` (phục vụ `/api/articles/search`)
 
 ### 5.3. Transaction Boundary, Concurrency & Chính sách xóa
+
+Đối với AI, `ai_message_sources.knowledge_source_id` không được làm mất provenance khi nguồn bị dọn. V15 giữ tombstone nguồn/chunk; V16 thêm `ai_message_dependencies` và `ai_conversation_summary_dependencies`, cùng trigger lan truyền `knowledge_invalidated` theo đồ thị message. Các FK phụ thuộc message dùng `ON DELETE CASCADE` vì message là bản ghi hội thoại bị xóa theo chính sách lưu trữ; cờ bất biến trên message và trạng thái nguồn là bằng chứng độc lập trong thời gian dữ liệu còn được phục vụ.
 - **Concurrency trên Quota (1 tài khoản):** Mọi thao tác giữ chỗ (`POST /api/me/uploads`), hoàn tất (`complete`), hủy (`cancel`), xóa (`purging`) đều khóa hàng `SELECT ... FROM storage_quotas WHERE user_id = ? FOR UPDATE`.
 - **Thứ tự khóa xác định chống Deadlock khi Bàn giao 2 tài khoản (`LIB-013`):**
   - Khi chuyển tệp từ `from_user_id` sang `to_user_id`, bắt buộc khóa 2 dòng trên `storage_quotas` theo thứ tự **`ORDER BY user_id ASC` với `FOR UPDATE`** (`SELECT * FROM storage_quotas WHERE user_id IN (?, ?) ORDER BY user_id ASC FOR UPDATE`), luôn khóa `user_id` nhỏ hơn trước để loại trừ hoàn toàn deadlock khi 2 giao dịch bàn giao chạy chéo nhau.
