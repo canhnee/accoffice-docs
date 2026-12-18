@@ -18,7 +18,7 @@
 
 Backend đọc các biến `AI_*` trong `.env`; xem danh sách trống/mặc định trong `.env.example`. Không commit `.env` hoặc khóa thật. Có thể chạy AccOffice khi chưa đặt `AI_API_KEY`; các route AI sẽ báo chưa cấu hình và các module khác vẫn hoạt động. Chỉ thử AI sau khi đã chọn Gateway được tổ chức cho phép, xác minh xử lý dữ liệu và kiểm tra model OCR/chat/embedding/streaming riêng.
 
-Compose tiếp tục dùng PostgreSQL 16 hiện tại, không thêm service backend/frontend, không đổi image hoặc volume. `V11` chưa cần extension vector; xem kế hoạch pgvector và rollback trong [AI-Core-Architecture](core/architecture/AI-Core-Architecture.md).
+Compose dùng PostgreSQL 16 Alpine được build thêm pgvector 0.8.7; chỉ thay image khi người vận hành chủ động build và recreate service. Tên project `accouting-office`, named volumes hiện có và service MinIO được giữ nguyên. Migration `V13` bật extension và backfill vector từ JSONB; xem yêu cầu backup, nâng cấp và rollback trong [Migration-Strategy](core/architecture/Migration-Strategy.md).
 
 Docker Compose tại [docker-compose.yaml](docker-compose.yaml) có tên accouting-office, chạy PostgreSQL và MinIO. Backend Java và frontend React chạy trên máy. Cần Docker Desktop, JDK 17, Maven và Node.js cùng npm.
 

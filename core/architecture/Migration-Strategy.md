@@ -1,8 +1,10 @@
 # Chiến lược chuyển đổi & Migration (Migration Strategy)
 
-## V11–V12 AI Core
+## V11–V13 AI Core
 
-`V11__ai_core.sql` chỉ tạo bảng AI mới; `V12__ai_knowledge_full_text.sql` thêm tìm kiếm full-text PostgreSQL. Không sửa migration đã chạy và không đổi image PostgreSQL/Compose. Đã chạy V1–V12 trên schema kiểm thử sạch cô lập (schema đã được xóa sau khi xác nhận) và nâng database PostgreSQL local từ V11 lên V12; trước đó đã nâng từ V10 lên V11. Không reset database hay volume. Không có pgvector extension; vector dimension phụ thuộc model nên hiện lưu model-tagged JSONB embedding, dùng GIN full-text làm đường tìm kiếm trong PostgreSQL. Trước khi chuyển sang pgvector cần xác định Gateway/model thật, benchmark, xác nhận image PostgreSQL 16 tương thích, diễn tập backup/restore và viết rollback riêng.
+`V11__ai_core.sql` tạo bảng AI; `V12__ai_knowledge_full_text.sql` thêm tìm kiếm full-text; `V13__ai_pgvector.sql` bật extension `vector`, thêm cột vector dimension-flexible và backfill từ JSONB. Không sửa migration đã chạy. Compose build PostgreSQL 16 Alpine kèm pgvector 0.8.7; giữ nguyên tên project và named volumes. Trước khi nâng DB đang dùng, bắt buộc tạo và xác nhận backup có thể phục hồi; sau khi V13 chạy, không thể quay về image PostgreSQL không có pgvector. Ứng dụng giữ JSONB song song, lọc vector theo model và dimension, dùng full-text khi embedding không khả dụng; không tạo ANN index trước khi có benchmark. Migration V1–V13 được xác nhận bằng test DB sạch cô lập.
+
+**Nâng cấp/rollback:** build image bằng `docker compose -f docs/docker-compose.yaml build postgres`; kiểm tra backup riêng và xác nhận image mới khởi động với cùng PostgreSQL major version. Chỉ sau khi đã duyệt triển khai mới recreate riêng service postgres trên named volume hiện có; không chạy `down -v`, không đổi project name. Nếu cần rollback ứng dụng sau V13, giữ image có pgvector và schema V13. Chỉ khôi phục image/schema cũ cùng lúc từ backup trước migration trong cửa sổ bảo trì đã lên kế hoạch. Không dùng hạ cấp image trên volume đã khởi tạo bởi image mới.
 
 Tài liệu quy định lộ trình thay đổi cơ sở dữ liệu Flyway và dữ liệu MinIO bảo đảm **không sửa các migration đã áp dụng (`V1–V6`)**, **không mất dữ liệu hiện có**, **không rò rỉ dữ liệu cá nhân khi rollback**, và **có phương án sao lưu/khôi phục thực tế**.
 

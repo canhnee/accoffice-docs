@@ -8,7 +8,7 @@
 
 Đang triển khai ngoài MVP 38 chức năng. Backend có AI Gateway dùng chung, OCR qua Gateway, quota theo ngày Việt Nam, migration V11–V12, chat lưu PostgreSQL và streaming, tóm tắt lịch sử cũ khi ngữ cảnh dài, retrieval cho LIB-005 được Admin chọn cùng tra cứu BHXH. Frontend `/ai` hỗ trợ lịch sử, tra cứu nội bộ và quản trị; DOC gọi OCR chung cho ĐKKD/giấy tờ tùy thân và người dùng duyệt/sửa trước khi áp dụng.
 
-Giới hạn còn lại: chưa cấu hình API key thật để thử dịch vụ bên ngoài; chưa chạy E2E trình duyệt hoặc test phân quyền/quota/RAG trên ứng dụng với hai tài khoản. Khả năng vision/embedding/streaming tùy Gateway và cần health check/request thực tế. Embedding hiện lưu JSONB và so sánh ở ứng dụng; PostgreSQL full-text là đường tìm kiếm keyword, chưa bật pgvector vì chưa xác định dimension và image PostgreSQL triển khai. Chưa có chính sách/job dọn hội thoại cũ. Tài liệu cá nhân, thùng rác và MinIO chưa được đưa vào RAG.
+Giới hạn còn lại: chưa chạy E2E trình duyệt hoặc test phân quyền/quota/RAG trên ứng dụng với hai tài khoản. Khả năng vision/embedding/streaming tùy Gateway và cần health check/request thực tế. PostgreSQL 16 dùng pgvector qua migration V13; vector lưu theo model, không ép một dimension cố định. Embedding JSONB vẫn được giữ để tương thích và phục hồi; full-text là fallback khi embedding chưa được cấu hình hoặc Gateway không khả dụng. Chỉ vector tối đa 2.000 chiều được lưu trong kiểu `vector`; dimension không đồng nhất trong một lượt index sẽ chuyển sang keyword-only. Chưa có chính sách/job dọn hội thoại cũ. Tài liệu cá nhân, thùng rác và MinIO chưa được đưa vào RAG.
 
 ## Chatbot giúp gì cho kế toán?
 

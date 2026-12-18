@@ -94,7 +94,7 @@ flowchart LR
   Q[Question] --> AUTH[Resolve session owner]
   AUTH --> SRC[Select enabled READY sources]
   SRC --> KW[PostgreSQL full-text candidates · top 500]
-  KW --> VEC[Optional cosine rerank for same-model JSONB vectors]
+  KW --> VEC[Optional PostgreSQL cosine search for same-model vectors]
   KW --> MERGE[Rank and bound candidates]
   VEC --> MERGE
   MERGE --> CHECK[Recheck enabled source and current version]
@@ -104,7 +104,7 @@ flowchart LR
   CITE --> OPEN[Recheck source before opening citation]
 ```
 
-PostgreSQL full-text search (`tsvector` with a GIN index) selects up to 500 lexical candidates. Embedding arrays are stored as JSONB while the deployment has no pgvector extension or model-dimension contract. The pilot compares only vectors tagged with the currently configured embedding model in the application and only within those lexical candidates; paraphrases with no keyword match may be missed. This is not a large-corpus vector database; pgvector requires a separately reviewed PostgreSQL image/extension migration and measured model dimension before production scale-up. No existing volume or Compose PostgreSQL image is changed in this work.
+PostgreSQL full-text search (`tsvector` with a GIN index) is combined with exact pgvector cosine-distance retrieval using reciprocal rank fusion. Migration V13 enables pgvector and backfills `embedding_vector` from the retained JSONB values. The vector column is dimension-flexible; each query filters by configured model and matching dimensions. A model returning over 2,000 dimensions, inconsistent dimensions within an indexing job, or an unavailable embedding endpoint falls back to keyword-only indexing/search. No approximate HNSW/IVFFlat index is added before relevance and latency benchmarks. The Compose image is built from PostgreSQL 16 Alpine with pgvector 0.8.7; existing volumes are preserved, and the current running database must only be upgraded after a verified backup.
 
 ## Quyền và vòng đời tài liệu
 
@@ -138,7 +138,7 @@ erDiagram
   USERS ||--o{ AI_USAGE_COUNTERS : counted
 ```
 
-Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sql` adds PostgreSQL full-text search and a GIN index. Neither alters a migration that has already run. V1–V12 passed in an isolated clean schema; the local PostgreSQL schema upgraded from V11 to V12 after the earlier V10→V11 migration. Conversation retention cleanup and index-content retention policy still require an operational scheduled job and backup/restore decision before real user data is admitted.
+Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sql` adds PostgreSQL full-text search and a GIN index; `V13__ai_pgvector.sql` enables pgvector and backfills the flexible-dimension vector column from JSONB. No earlier migration is edited. Before upgrading an existing deployment, build the PostgreSQL image, verify a database backup/restore, then recreate only the PostgreSQL service with the existing project name and named volume. Do not switch back to a PostgreSQL image without pgvector after V13 has run. Conversation retention cleanup and index-content retention policy still require an operational scheduled job before real user data is admitted.
 
 ## Endpoint map
 

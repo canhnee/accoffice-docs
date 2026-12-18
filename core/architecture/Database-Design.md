@@ -1,8 +1,8 @@
 # Thiết kế cơ sở dữ liệu (Database Design)
 
-## Bổ sung AI Core — Flyway V11 và V12
+## Bổ sung AI Core — Flyway V11 đến V13
 
-`V11__ai_core.sql` tạo `ai_conversations`, `ai_messages`, `ai_message_sources`, `ai_knowledge_sources`, `ai_document_chunks`, `ai_index_jobs`, `ai_usage_logs`, `ai_usage_counters`, `ai_user_quotas` và `ai_message_feedback`. `V12__ai_knowledge_full_text.sql` thêm cột `tsvector` sinh từ nội dung đã chuẩn hóa và GIN index. Bảng chat gắn quyền sở hữu với `users`; nguồn và citation có khóa, unique constraint, trạng thái và index riêng. Đã chạy V1–V12 trên schema sạch cô lập rồi xóa schema kiểm thử; đã nâng schema PostgreSQL local từ V11 lên V12. Chưa chạy integration test nghiệp vụ. Xem [AI-Core-Architecture](AI-Core-Architecture.md) để biết ERD, vòng đời index và giới hạn embedding JSONB.
+`V11__ai_core.sql` tạo các bảng hội thoại, tin nhắn, nguồn kiến thức, chunks, jobs, usage, quota và feedback. `V12__ai_knowledge_full_text.sql` thêm cột `tsvector` và GIN index. `V13__ai_pgvector.sql` bật extension `vector`, thêm `embedding_vector` kiểu không cố định dimension và backfill từ JSONB; JSONB vẫn được giữ làm bản tương thích. Chỉ các chunk cùng model và dimension với query mới tham gia cosine distance search; hybrid RRF kết hợp vector và full-text. Không tạo approximate index trước khi có benchmark. V1–V13 cần được kiểm tra trên PostgreSQL 16 có pgvector; không sửa migration cũ. Xem [AI-Core-Architecture](AI-Core-Architecture.md) để biết luồng index và fallback.
 
 Tài liệu rà soát toàn bộ Flyway migrations hiện có (`V1–V6`), thiết kế ERD As-Is và To-Be, đồng thời đặc tả ràng buộc, chỉ mục, xử lý đồng thời và chiến lược mở rộng không gây overengineering.
 
