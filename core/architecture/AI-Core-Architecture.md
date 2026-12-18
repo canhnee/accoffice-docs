@@ -42,7 +42,7 @@ sequenceDiagram
   User->>FE: Review and apply to empty form fields
 ```
 
-DOC keeps the legacy `/api/templates/ocr-dkkd` route as a compatibility adapter. The shared OCR endpoint is `/api/ai/ocr`; it accepts `documentType`, `consent`, `requestId` and multipart files. Only business registration data is currently mapped in DOC. Identity-card extraction is available through the shared endpoint but has no business form integration yet.
+DOC keeps the legacy `/api/templates/ocr-dkkd` route as a compatibility adapter. The shared OCR endpoint is `/api/ai/ocr`; it accepts `documentType`, `consent`, `requestId` and multipart files. DOC lets the user select business registration or identity-card OCR, edit the extracted fields and apply values only to eligible empty fields.
 
 ## Chat sequence
 
@@ -67,7 +67,7 @@ sequenceDiagram
   API-->>FE: done or safe error event
 ```
 
-Conversations are account-owned. Every read, rename and delete checks the authenticated principal. The model has no write tools and cannot execute accounting actions. The current chat implementation trims older turns to a character budget; automatic conversation summarization is not implemented yet.
+Conversations are account-owned. Every read, rename and delete checks the authenticated principal. The model has no write tools and cannot execute accounting actions. When the retained history exceeds its character budget, the service compacts older turns through the configured chat model and stores a summary with the last covered sequence; recent turns remain verbatim. Summary tokens are included in the request usage total. If optional compaction fails, the request continues with bounded recent history.
 
 ## RAG ingestion pipeline
 
@@ -158,4 +158,4 @@ Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sq
 
 ## Local configuration
 
-Set `AI_BASE_URL`, `AI_API_KEY`, model IDs and feature flags in the backend's ignored `.env`. Keep the key blank in `.env.example`. Without a key, non-AI AccOffice modules still start; AI calls return a safe not-configured error. The configured gateway must be separately checked for model listing, vision, embedding and streaming. Usage token totals are displayed only when the gateway returns token counts; no cost is estimated.
+Set `AI_BASE_URL`, `AI_API_KEY`, model IDs and feature flags in the backend's ignored `.env`. If the shared gateway does not expose `/v1/embeddings`, set `AI_EMBEDDING_ENDPOINT` to its full HTTP(S) endpoint; it uses the same Bearer key. Keep secrets blank in `.env.example`. Without a key, non-AI AccOffice modules still start; AI calls return a safe not-configured error. The configured gateway must be separately checked for model listing, vision, embedding and streaming. Usage token totals are displayed only when the gateway returns token counts; no cost is estimated.

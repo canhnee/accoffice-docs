@@ -2,9 +2,9 @@
 
 ## Tích hợp OCR trong PROMPT 04
 
-Luồng DOC giữ API tương thích `/api/templates/ocr-dkkd` nhưng ủy quyền trích xuất cho AI Core dùng chung. Người dùng phải xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
+DOC gọi API OCR chung `/api/ai/ocr` cho giấy đăng ký doanh nghiệp hoặc giấy tờ tùy thân. Route tương thích `/api/templates/ocr-dkkd` vẫn được giữ cho client cũ. Người dùng phải chọn loại giấy tờ và xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống phù hợp. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
 
-Giới hạn code hiện tại: DOC đang ánh xạ giấy đăng ký doanh nghiệp; OCR giấy tờ tùy thân chưa nối biểu mẫu. Chưa có API key thật để xác minh nhà cung cấp, chưa chạy kiểm thử PDF nhiều trang hoặc E2E trong đợt này.
+OCR giấy tờ tùy thân ánh xạ tên, số định danh, ngày/nơi cấp, ngày sinh, địa chỉ thường trú, điện thoại và email khi mẫu DOC có trường tương ứng. Tên doanh nghiệp, mã số thuế và chức vụ để trống nếu không thuộc loại giấy tờ hoặc không đọc được. Chưa có API key thật để xác minh nhà cung cấp; chưa chạy E2E trong đợt này.
 
 [Phạm vi MVP](SRS-Overview.md) · [Danh mục chức năng](../requirements/Feature-Catalog.csv)
 
