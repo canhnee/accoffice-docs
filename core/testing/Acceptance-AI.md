@@ -2,7 +2,7 @@
 
 ## Trạng thái PROMPT 04 — 18/12/2026
 
-Các kịch bản bên dưới vẫn là kế hoạch nghiệm thu AI. Frontend production build và 13 test hiện có đạt; các test đó không xác nhận AI. `mvn test package` đạt, gồm unit test AI; Mock Gateway smoke test xác nhận URL, Bearer, fallback model và token usage. V1–V12 chạy đạt trên schema sạch cô lập; PostgreSQL local đã nâng từ V10 lên V11 rồi V12. Chưa chạy integration test nghiệp vụ, kiểm thử phân quyền/quota trên hai tài khoản, pgvector, Playwright E2E hoặc dịch vụ AI thật. Chưa gửi tài liệu thật ra ngoài.
+Các kịch bản bên dưới vẫn là kế hoạch nghiệm thu AI. Frontend production build và 13 test hiện có đạt; các test đó không xác nhận AI. `mvn test package` đạt; AI unit test đạt 2/2 Gateway và 3/3 OCR, gồm PDF hai trang dựng thành ảnh và Mock Gateway. PostgreSQL integration test ownership/quota đã được thêm nhưng bỏ qua khi `TEST_DB_URL` chưa cấu hình. Mock Gateway smoke xác nhận URL, Bearer, fallback model và token usage. V1–V12 chạy đạt trên schema sạch cô lập; PostgreSQL local đã nâng từ V10 lên V11 rồi V12. Chưa chạy integration test nghiệp vụ, kiểm thử phân quyền/quota trên hai tài khoản, pgvector, Playwright E2E hoặc dịch vụ AI thật. Chưa gửi tài liệu thật ra ngoài.
 
 [Đặc tả AI](../srs/SRS-AI.md) · [Thiết kế và nghiên cứu](../research/RAG-AccOffice.md)
 
