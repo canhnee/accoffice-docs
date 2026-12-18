@@ -1,5 +1,9 @@
 # Chiến lược chuyển đổi & Migration (Migration Strategy)
 
+## V11–V12 AI Core
+
+`V11__ai_core.sql` chỉ tạo bảng AI mới; `V12__ai_knowledge_full_text.sql` thêm tìm kiếm full-text PostgreSQL. Không sửa migration đã chạy và không đổi image PostgreSQL/Compose. Đã chạy V1–V12 trên schema kiểm thử sạch cô lập (schema đã được xóa sau khi xác nhận) và nâng database PostgreSQL local từ V11 lên V12; trước đó đã nâng từ V10 lên V11. Không reset database hay volume. Không có pgvector extension; vector dimension phụ thuộc model nên hiện lưu model-tagged JSONB embedding, dùng GIN full-text làm đường tìm kiếm trong PostgreSQL. Trước khi chuyển sang pgvector cần xác định Gateway/model thật, benchmark, xác nhận image PostgreSQL 16 tương thích, diễn tập backup/restore và viết rollback riêng.
+
 Tài liệu quy định lộ trình thay đổi cơ sở dữ liệu Flyway và dữ liệu MinIO bảo đảm **không sửa các migration đã áp dụng (`V1–V6`)**, **không mất dữ liệu hiện có**, **không rò rỉ dữ liệu cá nhân khi rollback**, và **có phương án sao lưu/khôi phục thực tế**.
 
 ## 1. Xác nhận hiện trạng `V1–V6` trên cơ sở dữ liệu local

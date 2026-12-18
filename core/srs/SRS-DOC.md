@@ -1,5 +1,11 @@
 # DOC · Tạo phiếu và hợp đồng từ Word
 
+## Tích hợp OCR trong PROMPT 04
+
+Luồng DOC giữ API tương thích `/api/templates/ocr-dkkd` nhưng ủy quyền trích xuất cho AI Core dùng chung. Người dùng phải xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
+
+Giới hạn code hiện tại: DOC đang ánh xạ giấy đăng ký doanh nghiệp; OCR giấy tờ tùy thân chưa nối biểu mẫu. Chưa có API key thật để xác minh nhà cung cấp, chưa chạy kiểm thử PDF nhiều trang hoặc E2E trong đợt này.
+
 [Phạm vi MVP](SRS-Overview.md) · [Danh mục chức năng](../requirements/Feature-Catalog.csv)
 
 Admin chuẩn bị mẫu cùng các trường điền, Kế toán chọn mẫu, điền thông tin rồi kiểm tra và xuất Word/PDF. Công cụ giảm việc nhập lặp lại trong các phiếu và hợp đồng.

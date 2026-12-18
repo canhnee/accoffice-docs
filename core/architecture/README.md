@@ -1,5 +1,9 @@
 # Kiến trúc hệ thống AccOffice
 
+## AI Core PROMPT 04
+
+Xem [AI-Core-Architecture.md](AI-Core-Architecture.md) cho bảy sơ đồ và mô tả triển khai Gateway, OCR, Chat, RAG, quyền, V11–V12 và các phần chưa được kiểm chứng.
+
 Thư mục này chứa tài liệu Architecture Review và thiết kế kiến trúc mục tiêu cho AccOffice, đối chiếu giữa hiện trạng triển khai thực tế và bộ đặc tả hiện hành (`MVP 38 chức năng`, mở rộng `LIB-006..013`, định hướng `AI-002..003`).
 
 ## 1. Bối cảnh rà soát (Baseline ngày 17/12/2026)

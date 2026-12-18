@@ -4,6 +4,10 @@
 
 [Kho hiện tại](SRS-LIB.md) · [Tổng quan](SRS-Overview.md) · [Kịch bản nghiệm thu](../testing/Acceptance-Personal.md) · [Chatbot](SRS-AI.md)
 
+## Ranh giới với AI/RAG
+
+Trong phạm vi AI Core hiện tại, RAG chỉ nhận bài hướng dẫn LIB-005 mà Admin chủ động bật sử dụng. Tệp cá nhân, bản nháp, tệp tạm, thùng rác và tài liệu của người khác đều không tự động lập chỉ mục. Luồng xin đồng ý theo từng tệp và tích hợp quyền LIB-006 vào RAG chưa được triển khai; không gửi tài liệu cá nhân sang Gateway.
+
 ## 1. Khi nào lưu ở đâu?
 
 Kế toán An điền dở hợp đồng và chọn **Lưu nháp**. Hôm sau An mở lại đúng các trường đã điền, xuất Word và chọn **Lưu vào tệp của tôi**. Bình không thấy bản nháp hoặc bản Word của An. Nếu cả nhóm cần một mẫu trắng, An chọn đúng bản đã bỏ thông tin khách hàng và đề xuất đưa vào kho chung. Admin kiểm tra trước khi công bố bản sao. Xóa bản cá nhân sau đó không làm mất bản chung.

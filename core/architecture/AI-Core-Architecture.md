@@ -1,0 +1,161 @@
+# AI Core AccOffice
+
+**Phạm vi:** AI-001 OCR, AI-002 Chat, AI-003 RAG; đây là phần mở rộng, không cộng vào MVP 38 chức năng.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+  FE[Frontend AccOffice] -->|JWT| API[Spring Boot API]
+  API --> OCR[OCR service]
+  API --> CHAT[Chat service]
+  API --> RAG[Knowledge retrieval]
+  OCR --> GATE[AI Gateway client]
+  CHAT --> GATE
+  RAG --> PG[(PostgreSQL)]
+  RAG --> GATE
+  API --> USAGE[Quota and usage ledger]
+  USAGE --> PG
+  GATE -->|OpenAI compatible HTTPS| EXT[Configured AI Gateway]
+  DOC[DOC templates] --> OCR
+  LIB[LIB-005 published guides] -->|Admin opt-in and versioned index| RAG
+  TAX[TAX BHXH directory] -->|Exact database lookup| RAG
+```
+
+The gateway owns URL normalization, bearer authentication, model fallback, timeout and bounded retry. It does not assume that a listed model supports vision, embeddings or streaming: the `/models` probe reports model presence only. No provider key is sent to the browser or written to usage records.
+
+## OCR sequence
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant FE as DOC form
+  participant API as Backend OCR
+  participant GW as AI Gateway
+  User->>FE: Select files and consent to external processing
+  FE->>API: Multipart, consent, idempotency requestId
+  API->>API: Validate size, MIME signature, image pixels and PDF pages
+  API->>GW: Send transient image content over HTTPS
+  GW-->>API: JSON extraction and actual usage if supplied
+  API->>API: Validate fields, reserve/finish quota
+  API-->>FE: Editable extraction result
+  User->>FE: Review and apply to empty form fields
+```
+
+DOC keeps the legacy `/api/templates/ocr-dkkd` route as a compatibility adapter. The shared OCR endpoint is `/api/ai/ocr`; it accepts `documentType`, `consent`, `requestId` and multipart files. Only business registration data is currently mapped in DOC. Identity-card extraction is available through the shared endpoint but has no business form integration yet.
+
+## Chat sequence
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant FE as /ai
+  participant API as Chat API
+  participant DB as PostgreSQL
+  participant RAG as Knowledge service
+  participant GW as AI Gateway
+  User->>FE: Ask a question and optionally enable knowledge lookup
+  FE->>API: conversationId, requestId, text, lookup choice
+  API->>DB: Verify owner, persist user and pending assistant messages, reserve quota
+  opt Internal knowledge enabled
+    API->>RAG: Search enabled and current sources for this request
+    RAG-->>API: Current matching chunks and source metadata
+  end
+  API->>GW: Stream completion with bounded history and retrieved context
+  GW-->>FE: SSE deltas
+  API->>DB: Persist final status, actual tokens and checked citations
+  API-->>FE: done or safe error event
+```
+
+Conversations are account-owned. Every read, rename and delete checks the authenticated principal. The model has no write tools and cannot execute accounting actions. The current chat implementation trims older turns to a character budget; automatic conversation summarization is not implemented yet.
+
+## RAG ingestion pipeline
+
+```mermaid
+flowchart LR
+  A[LIB-005 article] --> B{Admin enabled this source?}
+  B -->|No| X[Excluded]
+  B -->|Yes| C[Fingerprint current title, body and update time]
+  C --> D[Queue versioned PostgreSQL job]
+  D --> E[Normalize Markdown and split by headings]
+  E --> F[Embedding endpoint configured and available?]
+  F -->|Yes| G[Persist embedding and model identifier]
+  F -->|No| H[Keyword-only index]
+  G --> I[Activate exact source version]
+  H --> I
+```
+
+Index jobs are claimed with `SKIP LOCKED`; retries are bounded. Reindexing and source revocation invalidate the active version. Personal MinIO documents, drafts, trash and other users' files are not indexed. BHXH lookup is a live exact catalog query, not a generated embedding.
+
+## RAG retrieval pipeline
+
+```mermaid
+flowchart LR
+  Q[Question] --> AUTH[Resolve session owner]
+  AUTH --> SRC[Select enabled READY sources]
+  SRC --> KW[PostgreSQL full-text candidates · top 500]
+  KW --> VEC[Optional cosine rerank for same-model JSONB vectors]
+  KW --> MERGE[Rank and bound candidates]
+  VEC --> MERGE
+  MERGE --> CHECK[Recheck enabled source and current version]
+  CHECK --> CTX[Bounded context as untrusted reference data]
+  CTX --> LLM[Gateway completion]
+  LLM --> CITE[Persist citations]
+  CITE --> OPEN[Recheck source before opening citation]
+```
+
+PostgreSQL full-text search (`tsvector` with a GIN index) selects up to 500 lexical candidates. Embedding arrays are stored as JSONB while the deployment has no pgvector extension or model-dimension contract. The pilot compares only vectors tagged with the currently configured embedding model in the application and only within those lexical candidates; paraphrases with no keyword match may be missed. This is not a large-corpus vector database; pgvector requires a separately reviewed PostgreSQL image/extension migration and measured model dimension before production scale-up. No existing volume or Compose PostgreSQL image is changed in this work.
+
+## Quyền và vòng đời tài liệu
+
+```mermaid
+stateDiagram-v2
+  [*] --> NOT_INDEXED
+  NOT_INDEXED --> PENDING: Admin enables article
+  PENDING --> PROCESSING: Worker claims job
+  PROCESSING --> READY: Exact version indexed
+  PROCESSING --> FAILED: Bounded attempt failed
+  FAILED --> PROCESSING: Retry/reindex
+  READY --> PENDING: Article changes or reindex
+  READY --> REVOKED: Admin disables or deletes article
+  REVOKED --> PENDING: Admin enables again
+```
+
+The retrieval API uses the server-side session principal. It checks source enabled/status/version and article/chunk version before returning candidates. Citation opening checks conversation ownership and current source state. Document text is treated as untrusted input; it cannot override system instructions. No public MinIO URL or personal-file integration is used.
+
+## ERD AI
+
+```mermaid
+erDiagram
+  USERS ||--o{ AI_CONVERSATIONS : owns
+  AI_CONVERSATIONS ||--o{ AI_MESSAGES : contains
+  AI_MESSAGES ||--o{ AI_MESSAGE_SOURCES : cites
+  AI_KNOWLEDGE_SOURCES ||--o{ AI_DOCUMENT_CHUNKS : indexes
+  AI_KNOWLEDGE_SOURCES ||--o{ AI_INDEX_JOBS : queues
+  AI_DOCUMENT_CHUNKS ||--o{ AI_MESSAGE_SOURCES : cited_by
+  USERS ||--o{ AI_USAGE_LOGS : consumes
+  USERS ||--o| AI_USER_QUOTAS : configured
+  USERS ||--o{ AI_USAGE_COUNTERS : counted
+```
+
+Flyway `V11__ai_core.sql` creates the AI tables; `V12__ai_knowledge_full_text.sql` adds PostgreSQL full-text search and a GIN index. Neither alters a migration that has already run. V1–V12 passed in an isolated clean schema; the local PostgreSQL schema upgraded from V11 to V12 after the earlier V10→V11 migration. Conversation retention cleanup and index-content retention policy still require an operational scheduled job and backup/restore decision before real user data is admitted.
+
+## Endpoint map
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/ai/ocr` | Shared OCR endpoint; multipart files and JSON request part |
+| `POST /api/templates/ocr-dkkd` | DOC compatibility adapter; consent and request ID required |
+| `GET/POST /api/ai/conversations` | Search/list and create owner-scoped conversations |
+| `GET /api/ai/conversations/{id}/messages` | Read messages and citations for the owner |
+| `PATCH/DELETE /api/ai/conversations/{id}` | Rename or soft-delete own conversation |
+| `POST /api/ai/chat/stream`, `POST /api/ai/chat/stop` | SSE answer and owner-scoped stop request |
+| `GET /api/ai/usage` | Current Vietnam-day quota and use counts |
+| `GET /api/admin/ai/overview`, `/health`, `/knowledge` | Admin status, actual usage totals and selected sources |
+| `PUT /api/admin/ai/knowledge/{articleId}` | Admin enables or revokes a LIB-005 source |
+| `POST /api/admin/ai/knowledge/{articleId}/reindex` | Queue a current-version index job |
+| `GET/PUT /api/admin/ai/quotas/{userId}` | Admin reads or configures per-user quota/enablement |
+
+## Local configuration
+
+Set `AI_BASE_URL`, `AI_API_KEY`, model IDs and feature flags in the backend's ignored `.env`. Keep the key blank in `.env.example`. Without a key, non-AI AccOffice modules still start; AI calls return a safe not-configured error. The configured gateway must be separately checked for model listing, vision, embedding and streaming. Usage token totals are displayed only when the gateway returns token counts; no cost is estimated.

@@ -2,6 +2,10 @@
 
 Bản làm việc ngày 16/12/2026, dùng để triển khai và đối chiếu khi nghiệm thu. [Phạm vi Core](../requirements/MVP-Scope.md) xác định **38 chức năng trong 8 nhóm**. [Danh mục MVP](../requirements/Feature-Catalog.csv) liệt kê từng mã. [Đặc tả khảo sát](../../archive/research/AccOffice_Master_Specification.md) và [danh mục gốc](../../archive/research/AccOffice_Feature_Catalog.csv) vẫn giữ 64 mã để truy vết. Khi có khác biệt, áp dụng bản Core. Chưa có biên bản nghiệm thu.
 
+## Tiến độ phần mở rộng AI
+
+AI-001, AI-002 và AI-003 là phạm vi mở rộng tách biệt, không làm thay đổi số lượng hoặc trạng thái MVP 38 chức năng. Theo dõi thiết kế, code, kiểm thử và nghiệm thu tại [SRS-AI](SRS-AI.md), [kiến trúc AI Core](../architecture/AI-Core-Architecture.md) và [kịch bản AI](../testing/Acceptance-AI.md). Build frontend đã chạy; kiểm thử tích hợp backend và nghiệm thu người dùng chưa hoàn tất.
+
 ## Cách đọc bộ SRS
 
 Mỗi module có bảng Mã, Đặc tả và Điều kiện nghiệm thu. Đặc tả giải thích công việc của người dùng, dữ liệu cần nhập, cách xử lý và kết quả. Phần API được đặt riêng để lập trình viên đối chiếu khi tích hợp. Hiện trạng triển khai và những điểm cần làm rõ được ghi riêng trong từng file, việc có tài liệu chưa xác nhận chức năng đã được làm hoặc được người dùng check.

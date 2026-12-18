@@ -1,8 +1,14 @@
 # AI · Trợ lý hỏi đáp nội bộ AccOffice
 
-**Bản đề xuất ngày 17/12/2026 · Chưa triển khai · Ngoài MVP 38 chức năng**
+**Đặc tả AI ngoài MVP 38 chức năng · Cập nhật tiến độ code ngày 18/12/2026 · Chưa nghiệm thu**
 
-[Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md)
+[Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
+
+## Tình trạng triển khai kỹ thuật — nhánh PROMPT 04
+
+Đang triển khai ngoài MVP 38 chức năng. Backend đã có AI Gateway dùng chung, OCR qua Gateway và adapter giữ route DOC, quota theo ngày Việt Nam, migration V11–V12, chat lưu PostgreSQL và streaming, retrieval cho LIB-005 đã được Admin chọn cùng truy vấn BHXH trực tiếp. Frontend đã có `/ai`, lịch sử chat, bật tra cứu nội bộ, quản trị AI cơ bản và bước duyệt/sửa kết quả OCR trước khi áp dụng. Đây là mô tả tiến độ code trên nhánh làm việc, chưa phải xác nhận nghiệm thu.
+
+Các giới hạn đang biết: chưa có API key thật để thử Gateway; V1–V12 đã chạy trên schema sạch cô lập và các migration đã nâng cấp schema PostgreSQL local lên V12, nhưng chưa chạy integration test nghiệp vụ hoặc E2E; khả năng vision/embedding/streaming chưa được xác minh với nhà cung cấp; embedding hiện lưu JSONB và so sánh ở ứng dụng, còn keyword fallback dùng PostgreSQL full-text vì môi trường Compose chưa cài pgvector; chưa có tóm tắt hội thoại dài hạn, tự dọn dữ liệu chat 180 ngày, lập chỉ mục tài liệu cá nhân, hay mapping OCR giấy tờ tùy thân vào biểu mẫu DOC. Tài liệu cá nhân, thùng rác và MinIO chưa được đưa vào RAG.
 
 ## Chatbot giúp gì cho kế toán?
 
@@ -29,10 +35,11 @@ Giữ mã từ [danh mục khảo sát gốc](../../archive/research/AccOffice_F
 
 | Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
+| AI-001 | **Trích xuất thông tin từ giấy tờ theo xác nhận người dùng.** Kế toán chọn ảnh hoặc PDF ĐKKD/giấy tờ tùy thân, xem nội dung và đồng ý gửi tài liệu tới dịch vụ AI đã cấu hình. Hệ thống kiểm tra tệp, trích xuất các trường có thể đọc, để trống trường không chắc chắn và trả kết quả cho người dùng xem/sửa trước khi áp dụng vào biểu mẫu. Tài liệu chỉ xử lý tạm, không tự lưu vào kho. | Sai định dạng, dung lượng, số trang hoặc nội dung tệp bị chặn an toàn. Kết quả JSON được kiểm tra; dữ liệu người dùng đã nhập không bị ghi đè. Người dùng có thể sửa, áp dụng, hủy hoặc thử lại. API AI dùng chung hỗ trợ ĐKKD và ID; tích hợp form DOC hiện chỉ hoàn tất ĐKKD. |
 | AI-002 | **Trò chuyện riêng với trợ lý.** Kế toán hoặc Admin đã đăng nhập mở Trợ lý, tạo cuộc trò chuyện, gửi câu hỏi tiếng Việt tối đa 4.000 ký tự, nhận phản hồi từng phần và có thể dừng. Khi hỏi tiếp, hệ thống dùng ngữ cảnh cuộc trò chuyện hiện tại. Người dùng xem lại, xóa cuộc trò chuyện và xem hạn mức trong ngày. | Gửi câu rỗng hoặc vượt giới hạn bị chặn. Mở lại đúng cuộc trò chuyện của mình. Câu hỏi tiếp nối hiểu đúng chủ đề, cuộc mới không mang theo chủ đề cũ. Dừng hoặc mất kết nối hiện rõ trạng thái dang dở. Gửi lại cùng yêu cầu không trừ lượt hai lần. |
 | AI-003 | **Trả lời có căn cứ theo quyền.** Người hỏi mô tả vấn đề, chọn nguồn hoặc để tự động. Trợ lý tìm bài hướng dẫn LIB-005 theo nội dung, tra danh mục TAX-005 khi cần mã BHXH, trả lời kèm nguồn có thể mở. Admin chọn bài được dùng và xem tình trạng cập nhật. | Mỗi kết luận có căn cứ đúng phiên bản và người hỏi mở được. Mã trùng địa bàn phải hỏi lại, mã có số 0 đầu phải giữ nguyên. Thiếu dữ liệu thì nói rõ. Nguồn bị rút, xóa hoặc mất quyền không xuất hiện trong câu trả lời, gợi ý, đoạn trích hoặc lịch sử. |
 
-Đợt này chưa xét AI-001 (OCR), CRM, hồ sơ khách hàng, toàn bộ tệp MinIO, duyệt web, tra cứu luật hiện hành, tư vấn quyết toán hay tự thao tác thay người dùng. Chatbot chỉ đọc. Ví dụ khi được yêu cầu thay danh mục BHXH, trợ lý có thể chỉ đường đến công cụ nếu có hướng dẫn phù hợp. Trợ lý không thực hiện nhập dữ liệu.
+Phạm vi AI-001 hiện hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng chung; form DOC chỉ ánh xạ ĐKKD. Chưa đưa AI OCR hóa đơn vào INV. Đợt này không bao gồm CRM, hồ sơ khách hàng, toàn bộ tệp MinIO, duyệt web, tra cứu luật hiện hành, tư vấn quyết toán hay tự thao tác thay người dùng. Chatbot chỉ đọc. Ví dụ khi được yêu cầu thay danh mục BHXH, trợ lý có thể chỉ đường đến công cụ nếu có hướng dẫn phù hợp. Trợ lý không thực hiện nhập dữ liệu.
 
 ## Quyền và nguồn
 
@@ -109,9 +116,9 @@ flowchart TD
 
 ## Hiện trạng và API
 
-**Đã có** các API đọc bài `GET /api/articles/search`, `GET /api/articles/{id}`, danh sách tỉnh `GET /api/tax/bhxh/provinces` và địa bàn `GET /api/tax/bhxh?province=…`. Xem [LIB](SRS-LIB.md) và [TAX](SRS-TAX.md). Chưa có dịch vụ hội thoại, lập chỉ mục RAG hay tích hợp mô hình cho luồng này.
+**Đã có trước AI Core** các API đọc bài `GET /api/articles/search`, `GET /api/articles/{id}`, danh sách tỉnh `GET /api/tax/bhxh/provinces` và địa bàn `GET /api/tax/bhxh?province=…`. Nhánh PROMPT 04 hiện bổ sung dịch vụ hội thoại, OCR, usage/quota và RAG như ghi ở [AI-Core-Architecture](../architecture/AI-Core-Architecture.md). Các endpoint thực tế chưa đồng nhất hoàn toàn với bảng đề xuất cũ bên dưới; khi tích hợp dùng endpoint map trong tài liệu kiến trúc.
 
-**Dự kiến** các API sau. Backend lấy tài khoản và vai trò từ phiên xác thực. Client không truyền quyền, nội dung nguồn hay câu lệnh hệ thống.
+**Bảng API dưới đây là đề xuất ban đầu, chưa phải danh sách route hiện hành.** Backend lấy tài khoản và vai trò từ phiên xác thực. Client không truyền quyền, nội dung nguồn hay câu lệnh hệ thống.
 
 | Phương thức và đường dẫn | Mục đích |
 |---|---|

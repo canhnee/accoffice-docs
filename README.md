@@ -14,6 +14,12 @@
 
 ## Chạy local
 
+### Cấu hình AI Core (tùy chọn)
+
+Backend đọc các biến `AI_*` trong `.env`; xem danh sách trống/mặc định trong `.env.example`. Không commit `.env` hoặc khóa thật. Có thể chạy AccOffice khi chưa đặt `AI_API_KEY`; các route AI sẽ báo chưa cấu hình và các module khác vẫn hoạt động. Chỉ thử AI sau khi đã chọn Gateway được tổ chức cho phép, xác minh xử lý dữ liệu và kiểm tra model OCR/chat/embedding/streaming riêng.
+
+Compose tiếp tục dùng PostgreSQL 16 hiện tại, không thêm service backend/frontend, không đổi image hoặc volume. `V11` chưa cần extension vector; xem kế hoạch pgvector và rollback trong [AI-Core-Architecture](core/architecture/AI-Core-Architecture.md).
+
 Docker Compose tại [docker-compose.yaml](docker-compose.yaml) có tên accouting-office, chạy PostgreSQL và MinIO. Backend Java và frontend React chạy trên máy. Cần Docker Desktop, JDK 17, Maven và Node.js cùng npm.
 
 Từ thư mục acc-office, chạy lệnh sau để build và mở cả ứng dụng.

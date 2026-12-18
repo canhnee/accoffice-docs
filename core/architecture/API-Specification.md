@@ -96,7 +96,9 @@ Tài liệu tổng hợp **toàn bộ API hiện tại** (tách bạch giữa co
 | `GET /api/admin/storage/publications`, `POST /api/admin/storage/publications/{id}/decision` | Xem hàng chờ & duyệt/từ chối đúng phiên bản đã gửi (`LIB-012`) | `ADMIN` | `{ approve: boolean, reason? }` | `200`, `403`, `404`, `409` (bản nguồn đổi version/xóa/tài khoản khóa) |
 | `POST /api/admin/storage/transfers/preview`, `POST /api/admin/storage/transfers/confirm` | Xem trước & xác nhận bàn giao gắn chặt danh sách `(fileId, version)` (`LIB-013`) | `ADMIN` | `preview`: `{ fromUserId, toUserId, fileIds[], reason }`; `confirm`: `{ previewToken, retryFailedOnly?: boolean }` | `preview`: `200` `{ previewToken, expiresAt, items: [{ fileId, version, size, relativePath }], totalBytes, receiverRemainingBytes }`; `confirm`: `200` `{ succeeded[], failed[] }`; `400`, `403`, `409` (hết hạn token, đổi version/quyền/quota) |
 
-### 2.3. Tương lai: Trợ lý AI RAG (`AI-002`, `AI-003`)
+### 2.3. AI Core đã bổ sung trên nhánh PROMPT 04 (`AI-001..003`)
+
+Bảng API đề xuất cũ bên dưới chỉ làm tài liệu tham chiếu; endpoint đang triển khai, payload, quyền và giới hạn được ghi trong [AI-Core-Architecture.md](AI-Core-Architecture.md#endpoint-map). Chưa chạy kiểm thử tích hợp backend.
 
 | Method & Endpoint | Mục đích | Quyền | Request / Response | Status |
 |---|---|---|---|---|

@@ -1,5 +1,9 @@
 # Thiết kế cơ sở dữ liệu (Database Design)
 
+## Bổ sung AI Core — Flyway V11 và V12
+
+`V11__ai_core.sql` tạo `ai_conversations`, `ai_messages`, `ai_message_sources`, `ai_knowledge_sources`, `ai_document_chunks`, `ai_index_jobs`, `ai_usage_logs`, `ai_usage_counters`, `ai_user_quotas` và `ai_message_feedback`. `V12__ai_knowledge_full_text.sql` thêm cột `tsvector` sinh từ nội dung đã chuẩn hóa và GIN index. Bảng chat gắn quyền sở hữu với `users`; nguồn và citation có khóa, unique constraint, trạng thái và index riêng. Đã chạy V1–V12 trên schema sạch cô lập rồi xóa schema kiểm thử; đã nâng schema PostgreSQL local từ V11 lên V12. Chưa chạy integration test nghiệp vụ. Xem [AI-Core-Architecture](AI-Core-Architecture.md) để biết ERD, vòng đời index và giới hạn embedding JSONB.
+
 Tài liệu rà soát toàn bộ Flyway migrations hiện có (`V1–V6`), thiết kế ERD As-Is và To-Be, đồng thời đặc tả ràng buộc, chỉ mục, xử lý đồng thời và chiến lược mở rộng không gây overengineering.
 
 ## 1. Rà soát Flyway Migrations hiện có
