@@ -57,6 +57,6 @@ Khi INV-003 có kết nối nhà cung cấp và đã trả tệp, người dùng
   - `GET /api/einvoice/album`: Lấy danh sách mẫu hóa đơn và báo giá; hỗ trợ tham số tùy chọn `provider`, `groupName`, `q`.
   - `GET /api/einvoice/album/{id}/image`: Stream ảnh xem trước (`Content-Disposition: inline`, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`).
   - `GET /api/einvoice/album/{id}/quote-pdf`: Tải tệp PDF báo giá (`Content-Disposition: attachment` kèm tên tệp).
-  - `POST /api/einvoice/album` (`ADMIN`, `multipart/form-data`): Tạo mới mục album gồm `metadata` JSON và tùy chọn `image` / `quotePdf`; lưu object qua `MinioStorageAdapter` và ghi `ActivityEvent`.
-  - `PUT /api/einvoice/album/{id}` (`ADMIN`, `multipart/form-data`): Cập nhật `metadata` và thay thế `image` / `quotePdf` nếu có.
-  - `DELETE /api/einvoice/album/{id}` (`ADMIN`): Xóa bản ghi album, dọn object liên quan trên MinIO và ghi `ActivityEvent`.
+  - `POST /api/einvoice/album` (`ADMIN`, `multipart/form-data`): Tạo mới mục album gồm `metadata` JSON và tùy chọn `image` / `quotePdf`; kiểm tra magic bytes & cấu trúc thực tế của ảnh/PDF (`FileContentValidator`) trước khi ghi MinIO, lưu object qua `MinioStorageAdapter`, dọn object mới qua `library_cleanup` nếu DB rollback và ghi `ActivityEvent`.
+  - `PUT /api/einvoice/album/{id}` (`ADMIN`, `multipart/form-data`): Cập nhật `metadata` và thay thế `image` / `quotePdf` nếu có; kiểm tra nội dung tệp mới trước khi ghi, ghi nhận object cũ vào `library_cleanup` trong cùng transaction và chỉ xóa trên MinIO ở `afterCommit` (có retry tự động nếu MinIO tạm lỗi).
+  - `DELETE /api/einvoice/album/{id}` (`ADMIN`): Xóa bản ghi album, đưa object liên quan vào `library_cleanup` trong cùng transaction, chỉ xóa MinIO ở `afterCommit` và ghi `ActivityEvent`.

@@ -1,8 +1,15 @@
 """Exercise AUTH, DASH and ADM against a disposable local instance."""
 import os
 import secrets
+import sys
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+
+TESTS_DIR = Path(__file__).resolve().parents[3] / "source" / "accoffice-frontend" / "tests"
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+from auth_helper import ensure_lamp_on, login_with_credentials
 
 
 ORIGIN = os.getenv("ACC_TEST_ORIGIN", "http://localhost:5173")
@@ -18,11 +25,7 @@ def exercise(page, username, password):
         return page.get_by_label(text, exact=True)
 
     def login(name, secret):
-        field("Tên đăng nhập hoặc email").fill(name)
-        field("Mật khẩu").fill(secret)
-        button("Đăng nhập").click()
-        page.wait_for_url(ORIGIN + "/")
-        expect(page.get_by_role("heading", name="Tổng quan công cụ")).to_be_visible()
+        login_with_credentials(page, ORIGIN, name, secret)
 
     page.goto(ORIGIN + "/admin")
     login(username, password)
