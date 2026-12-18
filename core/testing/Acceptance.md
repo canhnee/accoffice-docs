@@ -54,6 +54,7 @@ Dùng bộ dữ liệu thử riêng. Mở `/library` trong hai phiên Admin và 
 | Mã | Thao tác | Kết quả mong đợi |
 |---|---|---|
 | INV-004 | Admin mở `/einvoice`, thêm mẫu mới kèm ảnh minh họa và PDF báo giá, sửa thông tin rồi xóa một mục thử nghiệm | Lưu và cập nhật đúng thông tin, hiển thị ngày cập nhật; sau khi xóa không còn trong danh sách và MinIO không còn rác |
+| INV-004 | Tải PDF và WebP nguyên vẹn, thử lại với PDF chỉ giữ 40 byte đầu và 48 byte cuối, WebP chỉ giữ 16 byte đầu. Thử cả PDF ở chức năng lưu kết quả ký | Bản nguyên vẹn lưu được. API trả 400 cho bản bị cắt trước khi ghi MinIO hoặc tạo bản ghi album |
 | INV-004 | Kế toán mở `/einvoice`, lọc theo nhà cung cấp (`VNPT`, `Viettel`, `BKAV`, `MISA`, `Softdreams`), tìm theo từ khóa, mở ảnh lớn (lightbox) và tải PDF báo giá. Thử gọi API ghi | Không thấy nút thêm/sửa/xóa; ảnh mở rõ qua `blob:` URL, PDF tải về đúng tên tệp; API `POST`/`PUT`/`DELETE` trả `403` với tài khoản `USER` |
 | SIGN-003 | Mở `/signing`, chọn từ hai tệp PDF trở lên, kéo-thả đổi thứ tự danh sách (ví dụ `alpha.pdf`, `beta.pdf` thành `beta.pdf`, `alpha.pdf`) rồi ghép PDF | Thứ tự trong danh sách cập nhật ngay khi thả; tệp PDF ghép có các trang đúng thứ tự mới và không gửi nội dung tệp lên backend |
 
