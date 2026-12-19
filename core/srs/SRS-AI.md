@@ -57,7 +57,7 @@ Giữ mã từ [danh mục khảo sát gốc](../../archive/research/AccOffice_F
 | Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
 | AI-001 | **Trích xuất thông tin từ giấy tờ theo xác nhận người dùng.** Kế toán chọn ảnh hoặc PDF ĐKKD/giấy tờ tùy thân, xem nội dung và đồng ý gửi tài liệu tới dịch vụ AI đã cấu hình. Hệ thống kiểm tra tệp, trích xuất các trường có thể đọc, để trống trường không chắc chắn và trả kết quả cho người dùng xem/sửa trước khi áp dụng vào biểu mẫu. Tài liệu chỉ xử lý tạm, không tự lưu vào kho. | Sai định dạng, dung lượng, số trang hoặc nội dung tệp bị chặn an toàn. Kết quả JSON được kiểm tra; dữ liệu người dùng đã nhập không bị ghi đè. Người dùng có thể sửa, áp dụng, hủy hoặc thử lại. DOC có thể chọn loại giấy tờ và ánh xạ trường nhận dạng tương ứng. |
-| AI-002 | **Trò chuyện riêng với trợ lý.** Kế toán hoặc Admin đã đăng nhập mở Trợ lý, tạo cuộc trò chuyện, gửi câu hỏi tiếng Việt tối đa 4.000 ký tự, nhận phản hồi từng phần và có thể dừng. Khi hỏi tiếp, hệ thống dùng ngữ cảnh cuộc trò chuyện hiện tại. Người dùng xem lại, xóa cuộc trò chuyện và xem hạn mức trong ngày. | Gửi câu rỗng hoặc vượt giới hạn bị chặn. Mở lại đúng cuộc trò chuyện của mình. Câu hỏi tiếp nối hiểu đúng chủ đề, cuộc mới không mang theo chủ đề cũ. Dừng hoặc mất kết nối hiện rõ trạng thái dang dở. Gửi lại cùng yêu cầu không trừ lượt hai lần. |
+| AI-002 | **Trò chuyện riêng với trợ lý.** Kế toán hoặc Admin đã đăng nhập mở Trợ lý, tạo cuộc trò chuyện, gửi câu hỏi tiếng Việt tối đa 4.000 ký tự, nhận phản hồi từng phần và có thể dừng. Khi hỏi tiếp, hệ thống dùng ngữ cảnh cuộc trò chuyện hiện tại. Người dùng xem lại, xóa cuộc trò chuyện và xem số lượt còn lại trong ngày. Mỗi lần gửi câu hỏi mới dùng một lượt, kể cả khi hỏi tiếp. Xem [quy tắc tính lượt](#han-muc-ai). | Gửi câu rỗng hoặc vượt giới hạn bị chặn. Mở lại đúng cuộc trò chuyện của mình. Câu hỏi tiếp nối hiểu đúng chủ đề, cuộc mới không mang theo chủ đề cũ. Dừng hoặc mất kết nối hiện rõ trạng thái dang dở. Gửi lại cùng yêu cầu không trừ lượt hai lần. |
 | AI-003 | **Trả lời có căn cứ theo quyền.** Người hỏi mô tả vấn đề, chọn nguồn hoặc để tự động. Trợ lý tìm bài hướng dẫn LIB-005 theo nội dung, tra danh mục TAX-005 khi cần mã BHXH, trả lời kèm nguồn có thể mở. Admin chọn bài được dùng và xem tình trạng cập nhật. | Mỗi kết luận có căn cứ đúng phiên bản và người hỏi mở được. Mã trùng địa bàn phải hỏi lại, mã có số 0 đầu phải giữ nguyên. Thiếu dữ liệu thì nói rõ. Nguồn bị rút, xóa hoặc mất quyền không xuất hiện trong câu trả lời, gợi ý, đoạn trích hoặc lịch sử. |
 
 Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng chung; người dùng chọn, xem, sửa rồi mới áp dụng vào trường DOC phù hợp còn trống. Chưa đưa OCR hóa đơn vào INV. Đợt này không bao gồm CRM, hồ sơ khách hàng, toàn bộ tệp MinIO, duyệt web, tra cứu luật hiện hành, tư vấn quyết toán hay tự thao tác thay người dùng. Chatbot chỉ đọc.
@@ -131,11 +131,61 @@ flowchart TD
 
 Áp dụng đề xuất từ danh mục gốc cho giới hạn câu hỏi, lịch sử riêng và thời gian lưu. Các thông số dưới đây cần được duyệt trước khi vận hành.
 
-1. Mỗi người có hạn mức ngày cấu hình được, tính lại lúc 00:00 giờ Việt Nam. Giữ một lượt khi nhận câu hỏi hợp lệ. Hoàn lượt nếu lỗi hạ tầng hoặc dừng trước khi có nội dung trả lời. Hỏi lại làm rõ hoặc báo thiếu nguồn là một phản hồi hoàn tất. Không trừ lượt vì tải lại trang.
+1. Mỗi tài khoản có hạn mức riêng theo ngày Việt Nam, dùng chung giữa trang AI, cửa sổ nổi và tất cả thiết bị. Xem [quy tắc tính lượt và token](#han-muc-ai).
 2. Khi cuộc trò chuyện dài, tóm tắt chủ đề và lựa chọn của người dùng, giữ các lượt gần nhất trong giới hạn mô hình. Mỗi câu hỏi vẫn tra nguồn lại. Lịch sử, bản tóm tắt và câu trả lời trước không phải bằng chứng nghiệp vụ.
 3. Xóa thủ công làm hội thoại không còn truy cập được ngay. Dọn hội thoại không hoạt động quá 180 ngày, gồm cả tóm tắt và trích dẫn đi kèm. Không dùng nội dung chat để huấn luyện. Chốt riêng thời gian lưu của bản sao lưu và nhà cung cấp trước khi dùng dữ liệu thật.
 
+<a id="han-muc-ai"></a>
+
+## Hạn mức lượt hỏi và token theo ngày
+
+**Phạm vi đích của AI-001, AI-002 và AI-003, ngoài 38 chức năng MVP.** Admin đặt [mức mặc định và ngoại lệ](SRS-ADM.md#quan-tri-han-muc-ai). Mức chung là số lượt **mỗi tài khoản** được dùng. Khi một người hết lượt, những người khác vẫn dùng phần của họ. Admin cũng chịu hạn mức khi sử dụng trợ lý.
+
+### Một lượt được tính thế nào?
+
+| Thao tác hoặc kết quả | Lượt hỏi chat | Lượt OCR |
+|---|---:|---:|
+| Gửi một tin nhắn mới, kể cả tin có nhiều ý, hỏi tiếp hoặc bổ sung thông tin | 1 | 0 |
+| Một tin được xử lý qua nhiều bước như chọn công cụ, gọi API, tìm tài liệu, soạn câu trả lời | 1 cho cả tin | 0 |
+| Trợ lý chỉ tính VAT tại chỗ, hỏi lại để làm rõ hoặc thông báo thiếu nguồn | 1 | 0 |
+| Mở lịch sử, đọc trích dẫn, đổi chế độ, tạo hoặc xóa cuộc trò chuyện, tải lại trang | 0 | 0 |
+| Nhấn gửi trùng hoặc kết nối lại với cùng mã yêu cầu | Không trừ thêm | Không trừ thêm |
+| Chủ động yêu cầu trả lời lại bằng mã yêu cầu mới | 1 | 0 |
+| Gửi một yêu cầu OCR thành công | 0 | 1 |
+| Dữ liệu không hợp lệ, thiếu quyền hoặc bị từ chối trước khi xử lý | 0 | 0 |
+
+Các hàng mô tả từng tình huống độc lập. Ví dụ, người dùng hỏi cơ quan BHXH, trợ lý hỏi lại tỉnh và người dùng gửi “Hà Nội”. Tổng cộng **hai lượt hỏi**, dù hệ thống tra cứu nhiều lần. Giới hạn 4.000 ký tự áp dụng cho từng tin, độc lập với số lượt mỗi ngày.
+
+### Giữ lượt và chốt kết quả
+
+1. Máy chủ xác định tài khoản và ngày nhận yêu cầu theo Asia/Ho_Chi_Minh. Kiểm tra mã yêu cầu trùng trước khi giữ lượt. Còn lại = tối đa giữa 0 và (hạn mức − đã dùng − đang giữ). Kiểm tra và giữ một lượt trong cùng giao dịch để hai tab không cùng dùng lượt cuối.
+2. Chốt một lượt khi phản hồi hoàn tất hoặc người dùng dừng sau khi đã nhận nội dung. Dừng trước nội dung đầu tiên, lỗi hạ tầng hoặc nguồn bị thu hồi khiến phản hồi bị hủy thì hoàn lượt. Dòng trạng thái đang xử lý chưa phải nội dung. OCR lỗi hoàn lượt OCR.
+3. Mất kết nối không tự tạo yêu cầu mới. Máy chủ đối soát yêu cầu dang dở khi hết thời gian chờ, chốt hoặc hoàn đúng một lần. Yêu cầu qua nửa đêm vẫn ghi vào ngày đã giữ lượt. Lúc 00:00 bắt đầu ngày mới, không cộng dồn lượt dư.
+4. Hai giao diện hiển thị rõ “Còn X/Y lượt hỏi hôm nay”, số đang xử lý và thời điểm làm mới. Cập nhật khi gửi, khi kết thúc và khi quay lại tab. Khi hết lượt, giữ bản nháp, cho đọc lịch sử, giải thích lý do và giờ mở lại. Nếu Admin tắt quyền hoặc đặt 0, hướng dẫn liên hệ Admin thay vì hẹn ngày mai.
+
+### Ngân sách token chat · Dự kiến
+
+- Hạn mức lượt và ngân sách token được kiểm tra độc lập. Một tin chỉ dùng một lượt nhưng cộng token đầu vào và đầu ra của **tất cả** lần gọi mô hình chat cho tin đó, gồm chọn công cụ, tóm tắt, thử lại và tạo câu trả lời. Không cộng hai lần khi nhà cung cấp trả cả tổng và chi tiết. OCR và lập chỉ mục nền nằm ngoài ngân sách token chat.
+- Trước từng lần gọi, giữ phần dự kiến cho đầu vào và đầu ra tối đa, kể cả khi nhiều hội thoại chạy đồng thời. Nếu không đủ, dừng trước lần gọi đó và hoàn lượt nếu chưa trả nội dung. Một thao tác hoàn toàn tại chỗ vẫn dùng được khi còn lượt hỏi và không cần gọi mô hình.
+- Khi hoàn tất, đối soát số token thực dùng và giải phóng phần dư. Hoàn lượt hỏi không xóa chi phí token đã phát sinh. Nếu thiếu số liệu, giữ mức dự phòng và đánh dấu chờ đối soát. Nếu nhà cung cấp báo vượt dự phòng, ghi nhận chênh lệch, cảnh báo Admin và chặn lần gọi tiếp theo khi hết ngân sách. Hạn mức token không bảo đảm trần hóa đơn.
+- Khi bật giới hạn, hiển thị token còn lại riêng với lượt hỏi. Nếu còn lượt nhưng thiếu token cho yêu cầu, nêu đúng nguyên nhân. Mức token mặc định cần được duyệt trước khi bật.
+
+### Tình huống nghiệm thu
+
+| Mã | Đặc tả | Kết quả cần đạt |
+|---|---|---|
+| T1 | Cấu hình thử 2 lượt. Hỏi một câu ở cửa sổ nổi rồi hỏi tiếp trên trang AI, sau đó gửi câu thứ ba. | Còn lần lượt 1 rồi 0. Câu thứ ba bị chặn trước khi gọi công cụ. Tài khoản khác còn 2 lượt. |
+| T2 | Còn 1 lượt, hai tab đồng thời gửi hai mã khác nhau. Gửi lại mã đã được nhận. | Chỉ một yêu cầu được xử lý. Không giữ lượt lần hai hoặc phát sinh hai câu trả lời. |
+| T3 | Thử dừng trước và sau nội dung đầu tiên, thử lỗi gateway, thử thu hồi nguồn khi đang trả lời. | Lần lượt tính 0, 1, 0, 0 lượt. Không còn lượt giữ treo. Token đã phát sinh được đối soát riêng. |
+| T4 | Giữ lượt lúc 23:59, nhận kết quả lúc 00:01 giờ Việt Nam. | Ghi nhận vào ngày trước, ngày mới còn đủ hạn mức. |
+| T5 | Một câu RAG cần hai lần gọi mô hình, ngân sách chỉ đủ cho lần đầu, chưa có nội dung. | Không gọi lần hai, hoàn lượt hỏi, ghi token lần đầu và báo thiếu ngân sách. |
+| T6 | Hết lượt chat nhưng còn lượt OCR hoặc ngược lại. | Chỉ chặn chức năng đã hết lượt. Đổi chế độ tra cứu không cấp thêm lượt. |
+
 ## Hiện trạng và API
+
+**Hạn mức hiện có.** Backend đọc mức ngày từ môi trường, có bộ đếm lượt và API xem mức sử dụng của chính mình `GET /api/ai/usage`. Admin đã có màn hình đặt mức riêng cho chat và OCR. [SRS-ADM](SRS-ADM.md#quan-tri-han-muc-ai) ghi rõ lỗi kế thừa và phần cấu hình còn thiếu.
+
+**Dự kiến bổ sung.** Trả thời điểm làm mới, mức token, số đã dùng và đang giữ. Phân biệt hết lượt chat, hết lượt OCR và thiếu token khi trả 429 hoặc sự kiện lỗi cuối luồng. Trả 403 khi tài khoản bị tắt AI. Chưa nghiệm thu toàn bộ quy tắc T1–T6.
 
 **Đã có trước AI Core** các API đọc bài `GET /api/articles/search`, `GET /api/articles/{id}`, danh sách tỉnh `GET /api/tax/bhxh/provinces` và địa bàn `GET /api/tax/bhxh?province=…`. Nhánh PROMPT 04 hiện bổ sung dịch vụ hội thoại, OCR, usage/quota và RAG như ghi ở [AI-Core-Architecture](../architecture/AI-Core-Architecture.md). Các endpoint thực tế chưa đồng nhất hoàn toàn với bảng đề xuất cũ bên dưới; khi tích hợp dùng endpoint map trong tài liệu kiến trúc.
 

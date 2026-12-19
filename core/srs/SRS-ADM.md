@@ -77,6 +77,71 @@ flowchart TD
 
 Khóa tài khoản có hiệu lực ngay cả khi chưa có người nhận hoặc bàn giao lỗi. Quyền hỗ trợ phải có phạm vi và thời hạn riêng.
 
+<a id="quan-tri-han-muc-ai"></a>
+
+## Quản trị hạn mức AI
+
+**Phạm vi mở rộng ngoài MVP.** Admin mở mục AI trong trang quản trị để phân bổ số lượt hỏi chat, lượt OCR và ngân sách token chat mỗi ngày. Kế toán chỉ xem mức sử dụng của mình. Áp dụng [quy tắc tính lượt và token](SRS-AI.md#han-muc-ai) cho cả Admin và Kế toán.
+
+### Hiện trạng và phần cần hoàn thiện
+
+| Hạng mục | Đã có | Cần triển khai |
+|---|---|---|
+| Mặc định cho mỗi tài khoản | Backend đọc `AI_DAILY_CHAT_LIMIT` và `AI_DAILY_OCR_LIMIT`. Giá trị dự phòng trong mã là 100 lượt hỏi và 25 lượt OCR mỗi ngày. | Admin chỉnh trên giao diện, lưu vào cơ sở dữ liệu và xem nguồn cấu hình đang áp dụng. |
+| Riêng từng tài khoản | Chọn tài khoản, đặt Chat/ngày, OCR/ngày và bật hoặc tắt AI. | Sửa lỗi kế thừa, hiển thị mức thực tế và thêm thao tác khôi phục mặc định. |
+| Theo dõi | Có thống kê sử dụng theo tài khoản và ngày. | Giới hạn token chat, cảnh báo chênh lệch, hiển thị lượt đang giữ và nhật ký thay đổi chính sách. |
+
+**Lỗi cần sửa trước nghiệm thu.** Khi đã có bản ghi riêng, `AiUsageService` đọc trường trống bằng `getLong()` nên có thể nhận 0. Ví dụ, chỉ sửa OCR có thể làm mất lượt chat. API quản trị, bộ đếm và bước kiểm tra trước khi gửi phải cùng phân biệt giá trị trống với số 0.
+
+### Thao tác của Admin và tiêu chí nghiệm thu
+
+| Mã | Đặc tả | Điều kiện nghiệm thu |
+|---|---|---|
+| AI-002 · Mức chung | Admin mở **Hạn mức mặc định**, xem và sửa số lượt hỏi/ngày, lượt OCR/ngày và ngân sách token chat/ngày cho mỗi người. Trước khi lưu, xem giá trị cũ, mới và số tài khoản chịu ảnh hưởng theo từng trường. | Lưu một lần, có hiệu lực từ yêu cầu kế tiếp trên mọi máy chủ, không cần khởi động lại. Mức riêng giữ nguyên. Hủy thao tác không thay đổi dữ liệu. |
+| AI-001, AI-002 · Mức riêng | Admin tìm tài khoản theo tên hoặc tên đăng nhập, xem mức đang áp dụng, nguồn từng mức, đã dùng, đang giữ và còn lại. Chọn **Dùng mặc định** hoặc nhập giá trị riêng cho từng trường rồi lưu. | Chỉ tài khoản được chọn thay đổi. Đổi người trong lúc đang tải không hiển thị hoặc ghi nhầm dữ liệu. Đặt riêng OCR không làm thay đổi chat và ngược lại. |
+| AI-002 · Khôi phục | Admin chọn **Khôi phục mặc định**, xem trước các mức sau khôi phục rồi xác nhận. | Bỏ các mức riêng, giữ nguyên trạng thái bật/tắt AI, số đã dùng và đang giữ. Lần sau thay đổi mức chung, tài khoản tự nhận mức mới. |
+| AI-002 · Ngừng sử dụng | Admin tắt AI cho một người hoặc đặt 0 cho riêng chat hay OCR. | Tắt AI chặn cả hai chức năng. Đặt 0 lượt chỉ chặn chức năng tương ứng. Bật lại trong ngày không cấp lại lượt đã dùng. |
+| ADM-003 · Truy vết | Admin lọc nhật ký theo thời gian, người sửa và tài khoản chịu tác động hoặc phạm vi chung. | Ghi người sửa, thời gian giờ Việt Nam, đối tượng, từng giá trị trước và sau, trạng thái kế thừa và kết quả. Không ghi nội dung câu hỏi, tài liệu hay khóa API. |
+
+### Thứ tự áp dụng
+
+~~~mermaid
+flowchart TD
+    A[Nhận yêu cầu] --> B{Tài khoản được bật AI?}
+    B -->|Không| C[Từ chối sử dụng AI]
+    B -->|Có| D{Trường này có mức riêng?}
+    D -->|Có, kể cả 0| E[Dùng mức riêng]
+    D -->|Không| F{Admin đã lưu mức chung?}
+    F -->|Có| G[Dùng mức chung]
+    F -->|Không| H[Dùng cấu hình khởi tạo]
+    E --> I[Đối chiếu với đã dùng và đang giữ]
+    G --> I
+    H --> I
+~~~
+
+- Xét độc lập từng trường. Giá trị riêng để trống nghĩa là kế thừa, không sao chép con số hiện tại. Mức chung của chat và OCR phải là số nguyên lần lượt từ 0 đến 100.000 và từ 0 đến 10.000. Không chấp nhận số âm, số lẻ hoặc ký tự. Nếu một trường sai, giữ nguyên toàn bộ cấu hình trước đó.
+- Token chat có ba lựa chọn ở tài khoản gồm kế thừa, đặt số nguyên dương hoặc 0 để chặn gọi mô hình chat. Mức chung cho phép **Chưa áp giới hạn token** khi chưa được duyệt. Trạng thái này là cấu hình khởi tạo cho token. Lượt hỏi vẫn bị giới hạn độc lập.
+- Giảm hạn mức xuống dưới số đã dùng hoặc đang giữ thì hiển thị còn 0 và chặn yêu cầu mới. Không hủy yêu cầu đã nhận. Nâng hạn mức chỉ bổ sung phần chênh lệch. Khi hai Admin sửa cùng phiên bản, người lưu sau phải tải lại và xác nhận để tránh ghi đè.
+- Cả giao diện và API quản trị chỉ cho phép Admin. Kiểm thử trực tiếp bằng tài khoản Kế toán phải nhận 403 và không làm thay đổi dữ liệu.
+
+### Ví dụ nghiệm thu với dữ liệu thử
+
+Đặt mức chung 20 lượt hỏi/ngày rồi tăng lên 30 trong cùng ngày. Không có lượt đang giữ. Các số dưới đây chỉ dùng để kiểm thử.
+
+| Tài khoản | Cấu hình riêng | Đã hỏi | Còn trước khi tăng | Còn sau khi tăng |
+|---|---|---:|---:|---:|
+| A | Kế thừa tất cả | 8 | 12 | 22 |
+| B | 50 lượt hỏi/ngày | 8 | 42 | 42 |
+| C | Chỉ đặt riêng OCR | 8 | 12 | 22 |
+| D | 0 lượt hỏi/ngày | 0 | 0 | 0 |
+
+Tiếp tục giảm mức riêng của B xuống 5. B còn 0 lượt. Khôi phục mặc định cho B thì còn 22 lượt. Tải lại trang và đăng nhập ở thiết bị khác phải thấy cùng kết quả.
+
+### API quản trị AI
+
+- **Đã có** `GET` và `PUT /api/admin/ai/quotas/{userId}` cho mức riêng, `GET /api/admin/ai/usage` cho thống kê. Hai trường lượt hiện tại là `chatDailyLimit` và `ocrDailyLimit`. Gửi `null` để kế thừa, gửi 0 để chặn.
+- **Dự kiến** `GET` và `PUT /api/admin/ai/quotas/defaults` cho mức chung. Bổ sung `chatDailyTokenLimit`, nguồn từng mức, giá trị hiệu lực, phiên bản cấu hình và số người chịu tác động khi xem trước. Khôi phục dùng API lưu mức riêng, gửi cả ba trường hạn mức là `null` và giữ nguyên `enabled`. Từ chối phiên bản cũ với 409. Lưu thay đổi và nhật ký thành công trong cùng giao dịch.
+
 ## Giao tiếp API
 
 - ADM-001 dùng GET, POST /admin/users. POST nhận username, email tùy chọn, fullName, role, password. PUT /admin/users/{id} nhận fullName, email, role, active.
