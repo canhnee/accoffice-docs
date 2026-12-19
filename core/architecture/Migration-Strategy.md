@@ -1,12 +1,19 @@
 # Chiến lược chuyển đổi & Migration (Migration Strategy)
 
-## AI V13–V16 upgrade runbook
+## AI V13–V20 upgrade runbook
 
 `V13__ai_pgvector.sql` là migration bất biến và yêu cầu extension `vector` có sẵn. Trước khi nâng cấp, chạy `flyway validate` và đối chiếu checksum với bản phát hành (V13 chuẩn từ baseline `2f5f886`). Database đã chạy V13 chuẩn và V14/V15 sẽ migrate tiến lên V16 bình thường; V16 thêm đồ thị provenance liên thông.
 
 Nếu checksum là `-1662369139` (biến thể V13 đã sửa trong 04.1) thay vì checksum chuẩn `-365220519`, dừng triển khai, sao lưu và kiểm tra schema/backup. Không tự động repair, không sửa SQL lịch sử và không tắt validation. Chỉ người vận hành được ủy quyền mới có thể dùng `flyway repair` sau khi xác nhận biến thể đã thực sự áp dụng đúng schema và ghi lại checksum/backup; sau đó chạy migrate tiến và kiểm tra dữ liệu hội thoại, citation, quota, bài viết và tài khoản. Rollback an toàn là khôi phục cả ứng dụng và database từ backup trước migration, không hạ image PostgreSQL trên volume đã chạy V13.
 
 PostgreSQL không có pgvector được hỗ trợ riêng ở profile keyword-only trước V13; không được chạy V13 trên profile đó. Nếu hệ thống cần V13, phải triển khai image PostgreSQL có pgvector rồi mới migrate. Kiểm thử cô lập bắt buộc gồm DB sạch, V13 chuẩn, V13 biến thể + V14, DB đã có V15/V16 và PostgreSQL không có pgvector; tuyệt đối không dùng volume production.
+
+### Xử lý riêng biến thể V13 trước khi nâng cấp
+
+1. Dừng ghi, sao lưu và phục hồi thử trên PostgreSQL 16 có pgvector. Dùng đúng bộ migration của bản phát hành. Kiểm tra lịch sử Flyway, chỉ tiếp tục quy trình này khi lỗi duy nhất là V13 đã áp dụng với checksum `-1662369139`.
+2. Kiểm tra `pg_extension`, kiểu cột `ai_document_chunks.embedding_vector`, định nghĩa chỉ mục `idx_ai_chunks_vector_model_source` và bản ghi có embedding JSONB nhưng vector trống. Nếu cả cột và chỉ mục đều thiếu, chạy nguyên file chuẩn `V13__ai_pgvector.sql` trong một giao dịch bằng psql với `--single-transaction --set ON_ERROR_STOP=1 --file` trên bản phục hồi. Nếu đã đủ thì không chạy lại. Nếu chỉ thiếu một phần hoặc kiểu dữ liệu sai, dừng để đối chiếu schema và lập phương án riêng.
+3. Xác nhận extension vector, cột kiểu vector, chỉ mục và dữ liệu đã khớp V13. Chỉ sau khi được duyệt mới dùng Flyway repair với cùng schema và locations. Kiểm tra chỉ checksum V13 đổi thành `-365220519`. Migrate, validate đến V20 và đối chiếu dữ liệu. Không tự động repair trong ứng dụng.
+4. V17 xử lý phụ thuộc cũ theo hướng thận trọng. Các câu sau lượt RAG không xác định được nguồn có thể bị ẩn. V18 hỗ trợ nguồn FILE. V19 lan truyền thu hồi khi thay đổi quyền tệp, tài khoản hoặc danh mục BHXH. V20 loại lượt tra cứu cá nhân mới khỏi ngữ cảnh Gateway. Nếu kiểm tra thất bại, khôi phục bản sao lưu và phiên bản ứng dụng tương ứng.
 
 ## V11–V13 AI Core
 

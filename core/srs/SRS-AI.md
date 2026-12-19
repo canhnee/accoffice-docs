@@ -1,14 +1,27 @@
 # AI · Trợ lý hỏi đáp nội bộ AccOffice
 
-**Đặc tả AI ngoài MVP 38 chức năng · Cập nhật tiến độ code ngày 18/12/2026 · Chưa nghiệm thu**
+**Đặc tả AI ngoài MVP 38 chức năng · Cập nhật tiến độ code ngày 19/12/2026 · Chưa nghiệm thu**
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
-## Tình trạng triển khai kỹ thuật — nhánh PROMPT 04
+## Chọn nguồn trả lời · AI-002 và AI-003
 
-Đang triển khai ngoài MVP 38 chức năng. Backend có AI Gateway dùng chung, OCR qua Gateway, quota theo ngày Việt Nam, migration V11–V15, chat lưu PostgreSQL và streaming, tóm tắt lịch sử cũ khi ngữ cảnh dài, retrieval cho LIB-005 được Admin chọn cùng tra cứu BHXH. Frontend `/ai` hỗ trợ lịch sử, tra cứu nội bộ và quản trị; DOC gọi OCR chung cho ĐKKD/giấy tờ tùy thân và người dùng duyệt/sửa trước khi áp dụng.
+Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. Backend nhận dạng tiếng Việt có hoặc không dấu bằng quy tắc. Người dùng có thể đổi chế độ cho câu hỏi tiếp theo.
 
-Giới hạn còn lại: chưa chạy E2E trình duyệt hoặc test phân quyền/quota/RAG trên ứng dụng với hai tài khoản. Khả năng vision/embedding/streaming tùy Gateway và cần health check/request thực tế. PostgreSQL 16 dùng pgvector qua migration V13; server không có pgvector phải dừng ở V12 và dùng profile keyword-only riêng, không chạy V13 rồi chờ V15 sửa. V15 lưu bằng chứng độc lập `knowledge_dependent` và `knowledge_invalidated`, giữ citation qua tombstone khi source/chunk bị xóa, và chặn context/summary/retry sau thu hồi. Vector lưu theo model, không ép một dimension cố định. Embedding JSONB vẫn được giữ để tương thích và phục hồi; full-text là fallback khi embedding không khả dụng. Chưa có chính sách/job dọn hội thoại cũ. Tài liệu cá nhân, thùng rác và MinIO chưa được đưa vào RAG.
+| Chế độ | Đặc tả |
+|---|---|
+| Tự động | Câu hỏi thông thường gửi đến mô hình. Câu có ý định tra mã số thuế dùng dịch vụ TAX. Câu hỏi mã cơ quan BHXH tra danh mục. Khi có dấu hiệu hỏi tài liệu, quy trình, biểu mẫu hoặc sự cố cài đặt chữ ký số, hệ thống tìm bài và tệp đã được Admin bật, giới hạn theo quyền người hỏi. |
+| Tài liệu nội bộ | Chỉ tìm trong kho được phép. Khi thiếu căn cứ, trợ lý đề nghị bổ sung tên tài liệu hoặc từ khóa. Không gọi dịch vụ MST. |
+| Chat thường | Không gọi thêm công cụ tra cứu. Trợ lý vẫn dùng lịch sử hợp lệ của hội thoại. Tạo cuộc trò chuyện mới để bắt đầu với ngữ cảnh trống. |
+
+### Ví dụ để kiểm tra
+
+- “MST là gì?” dùng chat. “Tra MST doanh nghiệp” yêu cầu mã. Có thể gửi riêng mã ở lượt tiếp theo. Khi có mã doanh nghiệp 10 số hoặc mã chi nhánh, backend gọi BusinessLookup và hiển thị dữ liệu từ bộ nhớ đệm hoặc nhà cung cấp.
+- “Tra MST cá nhân” nhận mã 10 số hoặc CCCD 12 số. Cần cấu hình nguồn tra cá nhân riêng. Khi chưa có, trợ lý báo rõ. V20 đánh dấu các lượt tra cá nhân mới để loại khỏi lịch sử và tóm tắt gửi đến Gateway. Không áp dụng hồi tố cho lịch sử cũ hoặc dữ liệu tự nhập trong Chat thường.
+- “Mã cơ quan BHXH phường … tỉnh …” dùng danh mục TAX-005. Khi kết quả chưa duy nhất, trợ lý hỏi thêm địa bàn. Không suy đoán mã.
+- “Quy trình tạm ứng nội bộ” tìm bằng từ khóa và vector nếu có. Chỉ Admin được tra tệp nội bộ giới hạn quyền. Tệp riêng và thùng rác bị loại. Khi thu hồi nguồn giữa lúc trả lời, hệ thống chặn phần tiếp theo, ẩn nội dung dở dang và loại khỏi ngữ cảnh. Nội dung đã đọc trước thu hồi không thể thu lại.
+
+API chat nhận thêm trường tùy chọn `mode` với giá trị `AUTO`, `INTERNAL`, `GENERAL`. Client cũ vẫn có thể gửi `useKnowledge`. Chỉ có các tra cứu đọc được cài đặt sẵn. Chưa hỗ trợ tự chọn API bất kỳ, thay đổi dữ liệu hoặc phối hợp nhiều tra cứu trong một câu. Độ chính xác truy xuất và trả lời cần được nghiệm thu trên kho và Gateway thực tế.
 
 ## Chatbot giúp gì cho kế toán?
 
