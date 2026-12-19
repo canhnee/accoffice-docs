@@ -165,3 +165,38 @@ Set `AI_BASE_URL`, `AI_API_KEY`, model IDs and feature flags in the backend's ig
 `V16__ai_transitive_provenance.sql` bổ sung đồ thị phụ thuộc giữa các tin nhắn và bảng phụ thuộc của summary. Khi một tin nhắn đã dùng nguồn bị vô hiệu hóa, trigger đánh dấu đệ quy mọi câu trả lời kế thừa là `knowledge_invalidated`; tắt RAG ở lượt sau không bypass được quyền. Context, retry, regenerate và summary chỉ lấy message còn hiệu lực; dữ liệu lịch sử cũ thiếu provenance không được suy đoán là an toàn.
 
 SSE dùng event builder với các loại `delta`, `done`, `error`, `duplicate`, `stopped` và `source_invalidated`. Backend kiểm tra hiệu lực trước mỗi delta và trước commit kết quả. `source_invalidated` kết thúc luồng, không lưu câu trả lời thành công; frontend xóa draft, tải lại lịch sử và cho phép hỏi lượt mới. Client disconnect là kết thúc hợp lệ, không ghi JSON lỗi vào response SSE đã commit.
+
+## Chọn công cụ và tìm tài liệu · 19/12/2026
+
+~~~mermaid
+flowchart TD
+    A[Câu hỏi và chế độ] --> B{Chế độ}
+    B -->|Chat thường| C[Chat với lịch sử hợp lệ]
+    B -->|Tài liệu| R[Tìm tài liệu được phép đọc]
+    B -->|Tự động| D{Đã nhận diện được yêu cầu?}
+    D -->|Chưa| E[Gateway chọn một hàm]
+    D -->|Rồi| F[Backend kiểm tra đầu vào]
+    E --> F
+    F --> C
+    F --> R
+    F --> T[Tra MST, BHXH, album hoặc tính VAT]
+    F --> H[Hỏi lại hoặc báo chưa hỗ trợ]
+    R --> G[Từ khóa + pgvector, xếp hạng và kiểm tra quyền]
+    G --> I[Trả lời có nguồn hoặc báo thiếu căn cứ]
+~~~
+
+Sự kiện SSE `route` có trường `kind` để cả hai giao diện hiện trạng thái trước khi nhận `delta`. Khi có tài liệu, backend tiếp tục theo dõi nguồn qua lịch sử, tóm tắt và từng lần gửi dữ liệu. Nhánh tra cứu cố định không giao quyền gọi URL cho mô hình.
+
+### Vector cục bộ cho máy phát triển
+
+Trong `docs/.env` đặt ba dòng sau. Nếu khởi động trực tiếp backend từ IDE, thêm hai dòng AI tương ứng vào `source/accoffice-backend/.env`.
+
+~~~dotenv
+COMPOSE_PROFILES=ai
+AI_EMBEDDING_MODEL=multilingual-e5-small
+AI_EMBEDDING_ENDPOINT=http://127.0.0.1:18147/v1/embeddings
+~~~
+
+Chạy `docker compose --profile ai up -d --no-deps embedding` tại docs. Lần đầu build tải model ONNX lượng tử hóa từ Xenova/multilingual-e5-small tại revision trong Dockerfile. Dịch vụ chạy CPU, lắng nghe trên loopback máy chủ, không nhận API key chat. Đoạn văn dùng tiền tố passage và truy vấn dùng query. Model cắt sau 512 token và tạo vector 384 chiều. Nội dung đưa đến Gateway chat vẫn có thể gồm trích đoạn được phép sử dụng.
+
+Khi khởi động backend với cấu hình trên, sau 15 giây tác vụ định kỳ bắt đầu bổ sung tối đa 5 vector còn thiếu mỗi 30 giây cho nguồn READY đang bật. Không đổi ID đoạn hay xóa citation. Không tự ghi đè vector đã có của model khác. Nếu đổi model, Admin cần cân nhắc nạp lại do thay đổi phiên bản có thể ẩn câu trả lời cũ. Nếu không có dịch vụ vector, tìm từ khóa vẫn hoạt động. Muốn tắt profile, bỏ COMPOSE_PROFILES, xóa hai biến embedding ở cả hai tệp env rồi khởi động lại backend. Không xóa volume cơ sở dữ liệu.

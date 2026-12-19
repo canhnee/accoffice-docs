@@ -25,6 +25,13 @@ services:
       retries: 15
       start_period: 10s
 
+  embedding:
+    profiles: ["ai"]
+    build: ./docker/embedding
+    ports:
+      - "127.0.0.1:18147:8080"
+    restart: unless-stopped
+
   minio:
     image: cgr.dev/chainguard/minio@sha256:3eca1c5c75b305c0e37c68409620bfce0b3535927ff0fd948992b238e9edc7c1
     # Local named volumes are created as root. This image has no shell for a chown init.

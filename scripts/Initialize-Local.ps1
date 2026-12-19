@@ -19,8 +19,22 @@ $settings = Read-LocalSettings
 if (!(Test-Path -LiteralPath $script:LocalBackendRoot) -or !(Test-Path -LiteralPath $script:LocalFrontendRoot)) {
     throw 'Expected source/accoffice-backend and source/accoffice-frontend beside docs.'
 }
-# docs/.env is the source of truth for this local workspace.
-Copy-Item -LiteralPath $settingsPath -Destination (Join-Path $script:LocalBackendRoot '.env') -Force
+# A developer may have configured a private Gateway directly in backend/.env.
+# Preserve those AI values when docs/.env does not supply a replacement.
+$backendEnvPath = Join-Path $script:LocalBackendRoot '.env'
+$backendLines = [IO.File]::ReadAllLines($settingsPath)
+if (Test-Path -LiteralPath $backendEnvPath) {
+    $localAi = @{}
+    foreach ($line in [IO.File]::ReadAllLines($backendEnvPath)) {
+        if ($line -match '^(AI_[A-Z_0-9]+)=(.+)$' -and !$settings[$matches[1]]) {
+            $localAi[$matches[1]] = $line
+        }
+    }
+    $backendLines = @($backendLines | Where-Object {
+        !($_ -match '^(AI_[A-Z_0-9]+)=' -and $localAi.ContainsKey($matches[1]))
+    }) + @($localAi.Values)
+}
+[IO.File]::WriteAllLines($backendEnvPath, [string[]]$backendLines, $script:LocalUtf8)
 $frontendEnv = Join-Path $script:LocalFrontendRoot '.env.local'
 if (!(Test-Path -LiteralPath $frontendEnv)) {
     [IO.File]::WriteAllText($frontendEnv, "VITE_API_BASE_URL=/api" + [Environment]::NewLine + "VITE_DEV_QUICK_LOGIN=true" + [Environment]::NewLine, $script:LocalUtf8)

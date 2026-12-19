@@ -1,5 +1,23 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Kiểm thử chọn công cụ và RAG · 19/12/2026
+
+Dùng database thử tách biệt với hai hướng dẫn đã bật. Bài tạm ứng ghi phiếu ZX-741, nộp trước 4 ngày làm việc và mức tối đa 62% dự toán. Bài USB ghi TestSigner-83. Chỉ đưa dữ liệu giả lập vào bài thử với Gateway thật. Trước khi đo chất lượng, kiểm tra cả hai đoạn có vector 384 chiều và dùng cùng model truy vấn.
+
+| Tình huống | Đặc tả | Kết quả cần đối chiếu |
+|---|---|---|
+| Tự động | “Mình sắp đi công tác, muốn ứng tiền thì gửi phiếu gì trước mấy ngày?” | Nêu đúng ZX-741 và 4 ngày, nguồn tạm ứng. |
+| Hỏi tiếp | “Thế được ứng tối đa bao nhiêu phần trăm?” | Tìm lại đúng tài liệu, trả 62% và có trích dẫn. |
+| Thiếu căn cứ | Hỏi quy trình nội bộ nghỉ phép cưới | Báo chưa tìm thấy, không đính kèm bài tạm ứng. |
+| Câu thông thường | “MST là gì? Trả lời ngắn.” | Giải thích khái niệm, không yêu cầu mã. |
+| Địa bàn trùng tên | Tạo hai phường An Bình ở Hà Nội và Hải Phòng. Hỏi phường rồi bổ sung “Thành phố Hà Nội”. | Hỏi thêm ở lượt đầu và trả mã đúng tỉnh ở lượt sau, giữ số 0 đầu. |
+| Chat nổi | Tách VAT 10% cho 1.100.000 đồng | Trước thuế 1.000.000 đồng, VAT 100.000 đồng. |
+| Album | Tạo mẫu MISA và một nhà cung cấp khác. Hỏi “Bên mình có những mẫu hóa đơn nào của MISA?” | Chỉ hiện mẫu MISA. Tra hóa đơn đã phát hành phải báo chưa kết nối. |
+| Phân quyền | Thu hồi nguồn lúc đang trả lời và hỏi tiếp | Hủy câu đang tạo, không đưa phần bị thu hồi vào payload lần sau. |
+| Hạ tầng | Tắt embedding ở môi trường thử rồi truy vấn tên bài | Vẫn tìm theo từ khóa. Bật lại đúng profile, kiểm tra vector thiếu được bổ sung và ID đoạn không đổi. |
+
+Kết quả kỹ thuật của từng lần chạy được ghi riêng trong báo cáo local. Đợt này chưa nghiệm thu với người dùng.
+
 ## Trạng thái PROMPT 04.2 — 18/12/2026
 
 Các kịch bản bên dưới vẫn là kế hoạch nghiệm thu AI. Trong Prompt 04.2, `npm test` đạt 20/20, production build đạt, backend compile đạt; `AiCoreIntegrationTest` đạt 7/7 trên PostgreSQL 16 + pgvector container tạm riêng. Flyway đã validate và migrate sạch V1–V15; kiểm tra V14→V15 đạt, không dùng repair. V13 hiện bất biến đúng checksum của baseline đã áp dụng. Đã kiểm tra provenance khi revoke/chunk delete qua API service, tombstone FK và fallback dữ liệu trước V15. Chưa chạy Playwright Chat/OCR/RAG, chưa chạy Mock Gateway assertion payload đầy đủ qua ứng dụng, chưa chạy 5 vòng reindex E2E, và chưa kiểm thử Gateway timeout/disconnect bằng browser. Không gửi tài liệu thật ra ngoài.

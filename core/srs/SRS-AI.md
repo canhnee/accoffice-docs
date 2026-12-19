@@ -6,13 +6,21 @@
 
 ## Chọn nguồn trả lời · AI-002 và AI-003
 
-Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. Backend nhận dạng tiếng Việt có hoặc không dấu bằng quy tắc. Người dùng có thể đổi chế độ cho câu hỏi tiếp theo.
+Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. Backend nhận diện các yêu cầu rõ ràng bằng quy tắc. Với câu chưa rõ, mô hình chọn một công cụ qua Function Calling. Backend kiểm tra lựa chọn và thực hiện thao tác đọc. Người dùng có thể đổi chế độ cho câu hỏi tiếp theo.
 
 | Chế độ | Đặc tả |
 |---|---|
-| Tự động | Câu hỏi thông thường gửi đến mô hình. Câu có ý định tra mã số thuế dùng dịch vụ TAX. Câu hỏi mã cơ quan BHXH tra danh mục. Khi có dấu hiệu hỏi tài liệu, quy trình, biểu mẫu hoặc sự cố cài đặt chữ ký số, hệ thống tìm bài và tệp đã được Admin bật, giới hạn theo quyền người hỏi. |
+| Tự động | Câu hỏi thông thường gửi đến mô hình. Có thể tính hoặc tách VAT từ một số tiền và tìm mẫu hóa đơn, báo giá theo nhà cung cấp. Câu có ý định tra mã số thuế dùng dịch vụ TAX. Câu hỏi mã cơ quan BHXH tra danh mục. Khi có dấu hiệu hỏi tài liệu, quy trình, biểu mẫu hoặc sự cố cài đặt chữ ký số, hệ thống tìm bài và tệp đã được Admin bật, giới hạn theo quyền người hỏi. |
 | Tài liệu nội bộ | Chỉ tìm trong kho được phép. Khi thiếu căn cứ, trợ lý đề nghị bổ sung tên tài liệu hoặc từ khóa. Không gọi dịch vụ MST. |
 | Chat thường | Không gọi thêm công cụ tra cứu. Trợ lý vẫn dùng lịch sử hợp lệ của hội thoại. Tạo cuộc trò chuyện mới để bắt đầu với ngữ cảnh trống. |
+
+### Cách chọn công cụ
+
+- Với MST, CCCD, mã BHXH, số tiền và thuế suất, backend lấy giá trị từ câu hỏi. Model không được phép tự cung cấp mã cá nhân, tài khoản, URL hoặc câu lệnh. Dữ liệu từ API được trả trực tiếp. Nguồn tra MST cá nhân phụ thuộc cấu hình của đơn vị.
+- Với câu hỏi chưa rõ, bộ chọn nhận câu hiện tại và chủ đề ngắn của lượt tra tài liệu gần nhất nếu còn hiệu lực. Model có thể chọn tìm tài liệu, danh mục BHXH, VAT, album hóa đơn, báo chưa hỗ trợ tra hóa đơn đã phát hành hoặc chat. Nếu Gateway không hỗ trợ gọi hàm, ứng dụng dùng quy tắc dự phòng. Một lượt có thể phát sinh hai yêu cầu Gateway và được tính một lượt chat.
+- Với tài liệu, tìm từ khóa và tìm vector dùng chung điều kiện phân quyền. Hệ thống kết hợp thứ hạng, kiểm tra lại nguồn và trả trích dẫn. Khi câu hỏi nối tiếp cần chi tiết mới, hệ thống tìm lại tài liệu theo chủ đề. Chưa đủ căn cứ thì hỏi lại. Kết quả phụ thuộc cách diễn đạt và chất lượng kho.
+- Tính VAT dùng một khoản VND và mức 0%, 5%, 8% hoặc 10% do người dùng nhập. Mặc định số tiền chưa thuế, nếu yêu cầu tách hoặc nói đã gồm VAT thì tính ngược. Giao diện nêu giả định và cảnh báo lệch làm tròn khi cần. Không quyết định thuế suất áp dụng cho người dùng.
+- Mẫu hóa đơn và báo giá lấy từ album INV-004, hiển thị tối đa 5 dòng. Chưa nối nhà cung cấp để kiểm tra hóa đơn thật hay TK01. Không có thao tác ghi, ký, nộp hoặc phát hành từ chatbot.
 
 ### Ví dụ để kiểm tra
 
