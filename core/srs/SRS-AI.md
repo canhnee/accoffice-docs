@@ -24,7 +24,9 @@ Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. 
 
 ### Ví dụ để kiểm tra
 
-- “MST là gì?” dùng chat. “Tra MST doanh nghiệp” yêu cầu mã. Có thể gửi riêng mã ở lượt tiếp theo. Khi có mã doanh nghiệp 10 số hoặc mã chi nhánh, backend gọi BusinessLookup và hiển thị dữ liệu từ bộ nhớ đệm hoặc nhà cung cấp.
+- “MST là gì?” dùng chat. Ở chế độ Tự động, “Tra MST doanh nghiệp” yêu cầu mã. Khi có mã 10 chữ số hoặc mã chi nhánh dạng 10 số-xxx, backend tra trực tiếp bằng BusinessLookup. Nếu kết quả đã có trong 24 giờ, trả từ bộ nhớ đệm và ghi rõ nguồn. Nếu chưa có, gọi VietQR. Không dùng mô hình để đoán tên doanh nghiệp hay tình trạng hoạt động.
+- “Tra cứu MST” kèm danh sách xuống dòng hoặc phân cách bằng dấu phẩy, dấu chấm phẩy hay khoảng trắng được tính một lượt hỏi. Tra lần lượt tối đa 10 mã doanh nghiệp khác nhau, giữ thứ tự và bỏ trùng. Quá giới hạn thì yêu cầu chia nhóm. Mã không tìm thấy hoặc lỗi dịch vụ được báo riêng, tiếp tục với mã khác.
+- Sau yêu cầu tra MST, kế toán gửi riêng mã tiếp theo trong cùng hội thoại để tra tiếp, kể cả khi tin trước đã có mã. Dãy số đứng riêng chưa có ngữ cảnh thì hỏi rõ loại mã trước khi tra. Không chuyển CCCD 12 số sang VietQR. Chế độ Chat thường và Tài liệu nội bộ không tự gọi VietQR.
 - “Tra MST cá nhân” nhận mã 10 số hoặc CCCD 12 số. Cần cấu hình nguồn tra cá nhân riêng. Khi chưa có, trợ lý báo rõ. V20 đánh dấu các lượt tra cá nhân mới để loại khỏi lịch sử và tóm tắt gửi đến Gateway. Không áp dụng hồi tố cho lịch sử cũ hoặc dữ liệu tự nhập trong Chat thường.
 - “Mã cơ quan BHXH phường … tỉnh …” dùng danh mục TAX-005. Khi kết quả chưa duy nhất, trợ lý hỏi thêm địa bàn. Không suy đoán mã.
 - “Quy trình tạm ứng nội bộ” tìm bằng từ khóa và vector nếu có. Chỉ Admin được tra tệp nội bộ giới hạn quyền. Tệp riêng và thùng rác bị loại. Khi thu hồi nguồn giữa lúc trả lời, hệ thống chặn phần tiếp theo, ẩn nội dung dở dang và loại khỏi ngữ cảnh. Nội dung đã đọc trước thu hồi không thể thu lại.
