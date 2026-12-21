@@ -4,8 +4,9 @@
 
 | Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |
 |---|---|---|
-| D2.1 | Edge E2E (BE JAR + FE `dist/` + PG16 pgvector cô lập `V1–V23`): tra 5 MST (2 Hà Nội, 2 nơi khác từ cache `mst_history`, 1 mã lỗi `0199999999` gọi thật VietQR lỗi). Hỏi tiếp “Trong số đó công ty nào ở Hà Nội?” trên `/ai` trả đúng `2/4 doanh nghiệp tra thành công` và nêu riêng `Lưu ý mã lỗi (1): 0199999999`. Mở cuộc trò chuyện mới hỏi lại cùng câu thì yêu cầu cung cấp danh sách MST. Xóa hội thoại xóa luôn `ai_conversation_results` (`AiCoreIntegrationTest`). | Đạt kỹ thuật, chờ nghiệm thu |
-| D2.2 | Seed `user_a` (2 PDF hôm nay giờ VN, 1 PDF hôm qua, 1 Word hôm nay, 1 PDF tạm hôm nay) và `user_b` (1 PDF hôm nay). `user_a` hỏi “Hôm nay tôi đã tải lên bao nhiêu file PDF?” trên `/ai` trả đúng `2 tệp PDF` kèm khoảng ngày giờ VN và liên kết `[Tệp của tôi](/library?tool=personal)`. `user_b` hỏi trên chatbot nổi trả đúng `1 tệp PDF`, cách ly hoàn toàn giữa tài khoản. | Đạt kỹ thuật, chờ nghiệm thu |
+| D2.1 | Edge E2E (BE JAR + FE `dist/` + PG16 pgvector cô lập `V1–V23`): tra 5 MST (2 Hà Nội gồm 1 đang hoạt động/1 tạm ngừng, 2 nơi khác từ cache `mst_history`, 1 mã lỗi `0199999999` gọi thật VietQR lỗi). Hỏi tiếp “Trong số các DN ở Hà Nội đang hoạt động?” trên `/ai` trả đúng `1/4 doanh nghiệp tra thành công` và không nhầm `DN` thành Đà Nẵng. Mở cuộc trò chuyện mới hỏi lại cùng câu thì yêu cầu cung cấp danh sách MST. Xóa hội thoại xóa luôn `ai_conversation_results` (`AiCoreIntegrationTest`). | Đạt kỹ thuật, chờ nghiệm thu |
+| D2.2 | Seed `user_a` (2 PDF hôm nay giờ VN, 1 PDF hôm qua, 1 Word hôm nay, 1 PDF tạm hôm nay) và `user_b` (1 PDF hôm nay). Hỏi “Hôm nay tôi đã tải lên bao nhiêu file?” không lỗi SQL `ANDTRUE`, trả đúng `3 tệp`. Hỏi “Ngày 31/02/2026 tôi đã tải lên bao nhiêu file PDF?” báo ngày không hợp lệ. Hỏi lọc `thư mục ABC` báo chưa hỗ trợ. `user_a` hỏi PDF hôm nay trả `2 tệp PDF`; `user_b` trên chatbot nổi trả `1 tệp PDF`. | Đạt kỹ thuật, chờ nghiệm thu |
+| Fix review Đ1–Đ2 | Hỏi “Tra cơ quan BHXH ở đâu?” đi vào `FEATURE_NAVIGATION` (`/tax?tool=bhxh`). Cập nhật `local_only=true` khi `gateway.plan()` đổi route sang `business_filter` hoặc khi `FEATURE_NAVIGATION` từ chối quyền Admin. | Đạt kỹ thuật, chờ nghiệm thu |
 
 ## Kiểm thử Đợt 1 · Danh mục chức năng, phân quyền điều hướng và chống bịa (D1.1, D1.2) · 21/12/2026
 
