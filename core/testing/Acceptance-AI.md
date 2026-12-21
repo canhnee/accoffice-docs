@@ -1,5 +1,12 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Kiểm thử Đợt 2 · Hỏi tiếp lọc doanh nghiệp và thống kê tệp cá nhân (D2.1, D2.2) · 21/12/2026
+
+| Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |
+|---|---|---|
+| D2.1 | Edge E2E (BE JAR + FE `dist/` + PG16 pgvector cô lập `V1–V23`): tra 5 MST (2 Hà Nội, 2 nơi khác từ cache `mst_history`, 1 mã lỗi `0199999999` gọi thật VietQR lỗi). Hỏi tiếp “Trong số đó công ty nào ở Hà Nội?” trên `/ai` trả đúng `2/4 doanh nghiệp tra thành công` và nêu riêng `Lưu ý mã lỗi (1): 0199999999`. Mở cuộc trò chuyện mới hỏi lại cùng câu thì yêu cầu cung cấp danh sách MST. Xóa hội thoại xóa luôn `ai_conversation_results` (`AiCoreIntegrationTest`). | Đạt kỹ thuật, chờ nghiệm thu |
+| D2.2 | Seed `user_a` (2 PDF hôm nay giờ VN, 1 PDF hôm qua, 1 Word hôm nay, 1 PDF tạm hôm nay) và `user_b` (1 PDF hôm nay). `user_a` hỏi “Hôm nay tôi đã tải lên bao nhiêu file PDF?” trên `/ai` trả đúng `2 tệp PDF` kèm khoảng ngày giờ VN và liên kết `[Tệp của tôi](/library?tool=personal)`. `user_b` hỏi trên chatbot nổi trả đúng `1 tệp PDF`, cách ly hoàn toàn giữa tài khoản. | Đạt kỹ thuật, chờ nghiệm thu |
+
 ## Kiểm thử Đợt 1 · Danh mục chức năng, phân quyền điều hướng và chống bịa (D1.1, D1.2) · 21/12/2026
 
 | Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |
