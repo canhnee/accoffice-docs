@@ -24,6 +24,8 @@ Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. 
 
 ### Ví dụ để kiểm tra
 
+- “Tính năng mẫu hóa đơn ở đâu?” trả đường dẫn Hóa đơn → Album mẫu hóa đơn và báo giá (`/einvoice`) kể cả khi album trống. “Tìm mẫu hóa đơn MISA” vẫn tìm trong album (INV-004).
+- “Tôi đã lưu bao nhiêu file rồi?” đếm tệp cá nhân đang lưu của chính tài khoản đăng nhập trong mọi thư mục. Mỗi tệp tính một lần, không cộng phiên bản, tệp dùng chung, tệp đang tải, đã hủy hoặc đang xóa vĩnh viễn. Ghi số tệp tạm và tệp trong thùng rác riêng, kèm liên kết Tệp của tôi (`/library?tool=personal`, LIB-006). Không đọc tên hay nội dung tệp. Câu hỏi và số liệu này không đưa vào lịch sử gửi cho mô hình. Đây là truy vấn thống kê tại chỗ, không lập chỉ mục tài liệu cá nhân.
 - “MST là gì?” dùng chat. Ở chế độ Tự động, “Tra MST doanh nghiệp” yêu cầu mã. Khi có mã 10 chữ số hoặc mã chi nhánh dạng 10 số-xxx, backend tra trực tiếp bằng BusinessLookup. Nếu kết quả đã có trong 24 giờ, trả từ bộ nhớ đệm và ghi rõ nguồn. Nếu chưa có, gọi VietQR. Không dùng mô hình để đoán tên doanh nghiệp hay tình trạng hoạt động.
 - “Tra cứu MST” kèm danh sách xuống dòng hoặc phân cách bằng dấu phẩy, dấu chấm phẩy hay khoảng trắng được tính một lượt hỏi. Tra lần lượt tối đa 10 mã doanh nghiệp khác nhau, giữ thứ tự và bỏ trùng. Quá giới hạn thì yêu cầu chia nhóm. Mã không tìm thấy hoặc lỗi dịch vụ được báo riêng, tiếp tục với mã khác.
 - Sau yêu cầu tra MST, kế toán gửi riêng mã tiếp theo trong cùng hội thoại để tra tiếp, kể cả khi tin trước đã có mã. Dãy số đứng riêng chưa có ngữ cảnh thì hỏi rõ loại mã trước khi tra. Không chuyển CCCD 12 số sang VietQR. Chế độ Chat thường và Tài liệu nội bộ không tự gọi VietQR.
