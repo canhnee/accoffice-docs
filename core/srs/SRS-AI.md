@@ -68,11 +68,11 @@ Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng 
 
 ## Lộ trình nâng cấp chatbot · AI-002 và AI-003
 
-**Hiện trạng ngày 21/12/2026.** Đợt 1 và Đợt 2 đã triển khai và gộp vào `main` (chờ người dùng nghiệm thu). Đợt 3 (D3.1 — bộ điều phối công cụ mở rộng và xuất Excel có xác nhận) đang triển khai trên nhánh `feat/ai-wave3-orchestrator-excel` (chưa merge, chờ review và nghiệm thu). Word/PDF chờ mẫu được duyệt. Đợt 4 chưa triển khai. Các đợt dùng chung mã AI-002 và AI-003 ngoài [38 chức năng MVP](../requirements/Feature-Catalog.csv).
+**Hiện trạng ngày 21/12/2026.** Đợt 1, đợt 2 và phần xuất Excel có xác nhận của đợt 3 (D3.1) đã gộp vào `main`, chờ người dùng nghiệm thu. Word/PDF chờ mẫu được duyệt. Đợt 4 chưa triển khai. Các đợt dùng chung mã AI-002 và AI-003 ngoài [38 chức năng MVP](../requirements/Feature-Catalog.csv).
 
 - **Đợt 1 (đã gộp `main`, chờ nghiệm thu):** Danh mục chức năng `AccOfficeCatalog` theo quyền, điều hướng SPA trên `/ai` và chatbot nổi, báo rõ chức năng chưa triển khai và lỗi VietQR ngoài.
 - **Đợt 2 (đã gộp `main`, chờ nghiệm thu):** Tập kết quả có cấu trúc (`ai_conversation_results`, V23), bộ lọc doanh nghiệp AND/OR/NOT, theo dõi thiếu dữ liệu/mã lỗi, thống kê tệp cá nhân theo ngày giờ Việt Nam và phần mở rộng cụ thể.
-- **Đợt 3 · D3.1 (trên nhánh, chưa merge):** Bộ điều phối công cụ `com.accoffice.ai.orchestrator` (giới hạn 4 bước, timeout 30s, phân loại nguồn dữ liệu và bảo vệ định danh cá nhân/số điện thoại/tệp cá nhân trước khi lập kế hoạch), dịch vụ xuất Excel tạm `com.accoffice.ai.export` (V24 `ai_exports`, Apache POI `.xlsx`, giữ số 0 đầu dạng text, chống Formula Injection, xác nhận/hủy trước khi tạo file, idempotent chống bấm trùng, kiểm tra lại quyền khi tải xuống, dọn định kỳ). Word/PDF và Đợt 4 chưa làm.
+- **Đợt 3 · D3.1.** Khi kế toán ghi số lượng MST trong yêu cầu tra cứu và xuất Excel, trợ lý đối chiếu với số mã khác nhau trước khi lọc. Nếu số lượng không khớp hoặc ngoài khoảng 1–10, trợ lý hỏi lại và giữ nguyên kết quả trước đó. Bộ điều phối công cụ `com.accoffice.ai.orchestrator` (giới hạn 4 bước, timeout 30s, phân loại nguồn dữ liệu và bảo vệ định danh cá nhân/số điện thoại/tệp cá nhân trước khi lập kế hoạch), dịch vụ xuất Excel tạm `com.accoffice.ai.export` (V24 `ai_exports`, Apache POI `.xlsx`, giữ số 0 đầu dạng text, chống Formula Injection, xác nhận/hủy trước khi tạo file, idempotent chống bấm trùng, kiểm tra lại quyền khi tải xuống, dọn định kỳ). Word/PDF và Đợt 4 chưa làm.
 
 | Đợt và mã | Đặc tả | Kết quả cần bàn giao |
 |---|---|---|
