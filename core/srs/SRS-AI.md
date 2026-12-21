@@ -1,6 +1,6 @@
 # AI · Trợ lý hỏi đáp nội bộ AccOffice
 
-**Đặc tả AI ngoài MVP 38 chức năng · Cập nhật tiến độ code ngày 19/12/2026 · Chưa nghiệm thu**
+**Đặc tả AI ngoài MVP 38 chức năng · Cập nhật đặc tả ngày 21/12/2026 · Chưa nghiệm thu**
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
@@ -65,6 +65,44 @@ Giữ mã từ [danh mục khảo sát gốc](../../archive/research/AccOffice_F
 | AI-003 | **Trả lời có căn cứ theo quyền.** Người hỏi mô tả vấn đề, chọn nguồn hoặc để tự động. Trợ lý tìm bài hướng dẫn LIB-005 theo nội dung, tra danh mục TAX-005 khi cần mã BHXH, trả lời kèm nguồn có thể mở. Admin chọn bài được dùng và xem tình trạng cập nhật. | Mỗi kết luận có căn cứ đúng phiên bản và người hỏi mở được. Mã trùng địa bàn phải hỏi lại, mã có số 0 đầu phải giữ nguyên. Thiếu dữ liệu thì nói rõ. Nguồn bị rút, xóa hoặc mất quyền không xuất hiện trong câu trả lời, gợi ý, đoạn trích hoặc lịch sử. |
 
 Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng chung; người dùng chọn, xem, sửa rồi mới áp dụng vào trường DOC phù hợp còn trống. Chưa đưa OCR hóa đơn vào INV. Đợt này không bao gồm CRM, hồ sơ khách hàng, toàn bộ tệp MinIO, duyệt web, tra cứu luật hiện hành, tư vấn quyết toán hay tự thao tác thay người dùng. Chatbot chỉ đọc.
+
+## Lộ trình nâng cấp chatbot · AI-002 và AI-003
+
+**Dự kiến, chưa triển khai theo lộ trình này.** Ưu tiên đợt 1 rồi đợt 2 trên cả trang Trợ lý và cửa sổ nổi. Đợt 3 và 4 là hướng mở rộng, cần chốt phạm vi trước khi triển khai. Các đợt dùng chung mã AI-002 và AI-003 ngoài [38 chức năng MVP](../requirements/Feature-Catalog.csv).
+
+**Mốc đối chiếu ngày 21/12/2026.** Chế độ Tự động đã biết dẫn đến album INV-004, đếm tổng tệp cá nhân LIB-006 theo trạng thái, tra danh sách MST doanh nghiệp TAX-004 và nhận mã tiếp theo. Mỗi yêu cầu chọn tối đa một công cụ đọc. Nhận một mã tiếp theo khác với lọc lại cả tập kết quả. Đếm tổng tệp cũng chưa hỗ trợ lọc theo ngày và định dạng.
+
+| Đợt và mã | Đặc tả | Kết quả cần bàn giao |
+|---|---|---|
+| 1 · AI-002, AI-003 | **Tìm chức năng và kiểm chứng câu trả lời.** Kế toán hoặc Admin hỏi bằng tên, từ viết tắt hoặc mục đích. Trợ lý phân biệt hỏi đường, hỏi cách làm và yêu cầu tra dữ liệu. Nếu nhiều chức năng phù hợp, người dùng chọn trước khi đi tiếp. | Hiện tên mục, đường đi trên menu, liên kết mở đúng màn hình được phép và hướng dẫn có nguồn nếu có. Nêu rõ khi chưa triển khai, chưa có dữ liệu hoặc tra cứu thất bại. |
+| 2 · AI-002, AI-003 | **Hỏi tiếp và thống kê dữ liệu thực.** Người dùng lọc danh sách doanh nghiệp vừa tra theo địa chỉ hoặc hỏi số tệp cá nhân theo ngày tải lên và loại tệp. Trợ lý xác định tập dữ liệu, hỏi lại khi thiếu điều kiện và áp dụng bộ lọc. | Hiện số lượng, tiêu chí, thời điểm và nguồn. Phân biệt kết quả rỗng với thiếu dữ liệu. Cho phép lọc tiếp trong cùng cuộc trò chuyện. |
+| 3 · AI-002 | **Kết hợp công cụ và xuất tệp.** Người dùng yêu cầu tra cứu, lọc và xuất kết quả. Trợ lý hiển thị số dòng, trường dữ liệu, lỗi từng phần và định dạng để người dùng xác nhận trước khi tạo tệp. | Ưu tiên Excel. Word và PDF theo mẫu được duyệt sau. Chỉ báo thành công khi tệp có thể tải theo quyền. Không tự ghi vào kho, gửi cho người khác hay sửa dữ liệu gốc. |
+| 4 · AI-002, AI-003 | **Phân tích tài liệu và tra cứu văn bản pháp luật.** Người dùng chọn tài liệu được phép, xác nhận phạm vi xử lý hoặc hỏi quy định tại một ngày cụ thể. Trợ lý đối chiếu đoạn liên quan với nguồn được duyệt. | Dẫn trang hoặc điều khoản, liên kết nguồn, ngày hiệu lực và thời điểm kiểm tra. Tách nhận xét khỏi trích dẫn. Báo rõ nếu chưa xác minh được hiệu lực. |
+| 4 · AI-002 | **Ghi nhớ tùy chọn và nhắc hạn.** Người dùng chủ động lưu định dạng xuất mặc định hoặc chọn hồ sơ, mốc hạn và thời điểm muốn nhận nhắc. | Cho xem, sửa, xóa tùy chọn và tắt nhắc. Chỉ nhắc khi còn quyền và có ngày hạn xác thực. Không tự lưu nội dung hội thoại làm sở thích. |
+
+### Quy tắc chung cho các đợt
+
+- **Danh mục điều hướng.** Mỗi mục cần có mã, tên và từ đồng nghĩa, vị trí menu, đường dẫn, điều kiện truy cập, tình trạng triển khai và hướng dẫn nếu có. Đối chiếu danh mục với menu và quyền thực tế mỗi khi thêm, đổi hoặc ẩn chức năng. Mã có trong SRS chưa đủ để kết luận màn hình đã dùng được.
+- **Nguồn và hành động.** Phân biệt dữ liệu AccOffice, API ngoài, bộ nhớ đệm, tài liệu nội bộ và kiến thức chung của mô hình. Chỉ khẳng định đã tra, đã mở hay đã tạo tệp khi có kết quả tương ứng. Khi lỗi, nói bước nào thất bại và phần nào vẫn dùng được. Không biến lỗi thành số 0 hoặc tự điền dữ liệu thiếu.
+- **Phạm vi hội thoại.** Tách kết quả có cấu trúc theo tài khoản và cuộc trò chuyện, kèm nguồn, thời điểm, bộ lọc và trạng thái từng dòng. Kiểm tra lại quyền và độ mới trước mỗi lần dùng. Nếu hết hạn, đề nghị tra lại. Khi xóa cuộc trò chuyện, xóa cả kết quả đi kèm. Không dùng bản tóm tắt làm nguồn số liệu.
+- **Quyền và chế độ.** Giữ giới hạn của Tài liệu nội bộ và Chat thường kể cả khi hỏi tiếp. Backend kiểm tra từng bước, kể cả tải tệp và gửi nhắc. Không tiết lộ tên mục, số liệu hoặc đường dẫn ngoài quyền. Không gửi dữ liệu chỉ xử lý tại chỗ cho mô hình. Việc chọn tệp để phân tích không tự cấp quyền lập chỉ mục.
+- **Chi phí.** Ưu tiên xử lý tại chỗ cho câu rõ nghĩa. Chỉ dùng lại dữ liệu còn hiệu lực và đúng quyền. Giới hạn lịch sử theo chủ đề, tóm tắt khi cần và chọn mô hình theo độ phức tạp. Đo số lần gọi, token, thời gian và độ chính xác trên cùng bộ câu hỏi trước và sau thay đổi. Áp dụng [quy tắc tính lượt](#han-muc-ai) cho toàn bộ chuỗi xử lý một tin.
+
+### Tình huống nghiệm thu theo đợt
+
+| Ca | Thao tác và dữ liệu thử | Điều kiện đạt |
+|---|---|---|
+| D1.1 | Hỏi “Mẫu hóa đơn ở đâu?” khi album trống, sau đó “Tìm mẫu hóa đơn MISA”. Thử lại với tài khoản thiếu quyền. | Câu đầu dẫn đến album, câu sau tìm dữ liệu. Tài khoản thiếu quyền không nhận liên kết hoặc dữ liệu bị giới hạn. |
+| D1.2 | Hỏi một chức năng chưa triển khai. Sau đó giả lập VietQR hết thời gian chờ và không có dữ liệu đệm. | Phân biệt chưa hỗ trợ với lỗi tra cứu. Không bịa đường dẫn, doanh nghiệp hoặc tuyên bố đã tìm trên web. |
+| D2.1 | Tra 5 MST thử, trong đó 2 địa chỉ ở Hà Nội, 2 ở nơi khác, 1 mã lỗi. Hỏi “Trong số đó công ty nào ở Hà Nội?” rồi lặp lại ở cuộc trò chuyện mới. | Trả đúng 2 trong 4 mã tra thành công và nêu riêng 1 mã lỗi. Cuộc mới yêu cầu cung cấp danh sách. |
+| D2.2 | Hỏi “Hôm nay tôi đã tải lên bao nhiêu file PDF?” với 2 PDF đã lưu hôm nay theo giờ Việt Nam, 1 PDF hôm qua, 1 tệp Word, 1 PDF tạm và 1 PDF của người khác. | Trả 2, nêu khoảng ngày và phạm vi Tệp của tôi. Đổi tài khoản không thấy kết quả cũ. Nếu không xác định được ngày tải lên thì báo thiếu dữ liệu. |
+| D3.1 | Từ D2.1 yêu cầu “Xuất các công ty vừa lọc ra Excel”. Thử xác nhận, hủy và thu hồi quyền trước khi tải. | Tệp hợp lệ có đúng 2 doanh nghiệp. Hủy thì không tạo tệp. Mất quyền thì không tải được. |
+| D4.1 | Hỏi về một điều khoản trong tài liệu đã chọn và văn bản có hai phiên bản hiệu lực khác nhau. | Mở được đúng đoạn nguồn và chọn đúng phiên bản theo ngày hỏi. Thiếu nguồn thì nêu giới hạn xác minh. |
+| D4.2 | Lưu tùy chọn Excel, bật nhắc hạn rồi tắt, xóa tùy chọn và thử thu hồi quyền hồ sơ. | Chỉ áp dụng tùy chọn đã lưu cho đúng tài khoản. Không nhắc sau khi tắt hoặc mất quyền. |
+
+### Tích hợp dự kiến
+
+Tận dụng luồng chat hiện có. Đợt 1 cần danh mục chức năng theo quyền và kết quả tra cứu có nguồn. Đợt 2 cần bộ lọc thống kê và tham chiếu đến tập kết quả trong hội thoại. Đợt 3 cần dịch vụ tạo và tải tệp có thời hạn. Đợt 4 cần nguồn văn bản được duyệt, quản lý đồng ý xử lý tài liệu, tùy chọn và lịch nhắc. Chưa chốt đường dẫn API mới. Trước khi triển khai từng đợt, xác định giới hạn số bước, thời hạn lưu, nguồn được phép và cách xử lý lỗi tương ứng.
 
 ## Quyền và nguồn
 
