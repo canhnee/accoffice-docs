@@ -1,5 +1,12 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Kiểm thử Đợt 3 · Bộ điều phối công cụ và xuất Excel (D3.1) · 21/12/2026
+
+| Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |
+|---|---|---|
+| D3.1 | Backend `mvn clean package` (`V1–V24`, PG16 + pgvector cô lập `accoffice_test`, JVM UTC): **166/166 PASS** (`0 fail`, `0 error`, `0 skip`), gồm `AiToolIntentParserTest` (chuỗi 1 tin `Tra ... lọc ... rồi xuất Excel`, xuất riêng `gốc`/`vừa lọc`, từ chối mềm Word/PDF), `XlsxExportFormatterTest` (giữ số 0 đầu MST dạng `STRING`, UTF-8 tiếng Việt, sheet `Thông tin xuất`, chống Excel Formula Injection `=`, `+`, `-`, `@`) và `AiWave3ExportIntegrationTest` (luồng xem trước → hủy không tạo file → xác nhận idempotent chống bấm trùng → tải `.xlsx` đọc lại đúng 2 dòng HN → cách ly 2 tài khoản `404` → khóa user mất quyền tải `403` → từ chối snapshot hết hạn). | Đạt kỹ thuật, chờ nghiệm thu |
+| D3.1 Edge E2E | Edge E2E (`BE JAR` + `FE dist/` + proxy SSE + PG16 pgvector cô lập): `/ai` hiển thị card xem trước `2 dòng · 1 lỗi` kèm cột/nguồn/điều kiện lọc → bấm **Xác nhận** chuyển `READY` → tải thực tế `accoffice-mst-20261221-133827.xlsx` (`5073 bytes`, giải nén `JSZip` xác nhận đủ 2 sheet, đúng `0100000001`/`0100000002`, không lẫn `0100000003`/`0100000004`/`0199999999`) → bấm **Hủy** trên yêu cầu danh sách gốc chuyển `CANCELLED` (không tạo file) → chatbot nổi trên mobile `375×812` hiển thị card rõ ràng, `overflow=false`, **0 console/page error**. | Đạt kỹ thuật, chờ nghiệm thu |
+
 ## Kiểm thử Đợt 2 · Hỏi tiếp lọc doanh nghiệp và thống kê tệp cá nhân (D2.1, D2.2) · 21/12/2026
 
 | Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |
