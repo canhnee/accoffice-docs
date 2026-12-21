@@ -1,5 +1,12 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Kiểm thử Đợt 1 · Danh mục chức năng, phân quyền điều hướng và chống bịa (D1.1, D1.2) · 21/12/2026
+
+| Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |
+|---|---|---|
+| D1.1 | Chạy Edge E2E (BE JAR + FE `dist/` + PostgreSQL 16 pgvector cô lập): tài khoản Kế toán hỏi “Mẫu hóa đơn ở đâu?” trên chatbot nổi mở được liên kết SPA `/einvoice`; hỏi “Tìm mẫu hóa đơn MISA” khi album trống báo không tìm thấy; hỏi chức năng Admin-only (“Tải tệp lên kho chung ở đâu?”) bị từ chối quyền và không lộ đường dẫn `/library?tool=upload` hoặc `/admin`. Tài khoản Admin hỏi trên `/ai` nhận và mở được `/library?tool=upload`. | Đạt kỹ thuật, chờ nghiệm thu |
+| D1.2 | Hỏi chức năng chưa triển khai (“Chức năng ký số USB Token ở đâu?”) báo rõ chưa triển khai và không tạo liên kết giả. Giả lập VietQR không phản hồi (`127.0.0.1:19999`) không có cache khi hỏi “Tra MST 0199999999” báo lỗi dịch vụ ngoài, khẳng định không suy đoán và không tuyên bố đã tìm trên web. | Đạt kỹ thuật, chờ nghiệm thu |
+
 ## Kiểm thử chọn công cụ và RAG · 19/12/2026
 
 Dùng database thử tách biệt với hai hướng dẫn đã bật. Bài tạm ứng ghi phiếu ZX-741, nộp trước 4 ngày làm việc và mức tối đa 62% dự toán. Bài USB ghi TestSigner-83. Chỉ đưa dữ liệu giả lập vào bài thử với Gateway thật. Trước khi đo chất lượng, kiểm tra cả hai đoạn có vector 384 chiều và dùng cùng model truy vấn.
