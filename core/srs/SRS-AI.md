@@ -9,7 +9,7 @@
 - Hỏi quy trình tại **Tài liệu nội bộ**. Khi cần kiểm tra một điều khoản theo ngày, mở **Tra văn bản**, chọn ngày và nguồn, nhập cụm từ rồi xác nhận. Kiểm tra ngày hiệu lực trên đoạn trích.
 - Mở biểu tượng chuông để đặt Excel mặc định hoặc nhắc hết hiệu lực văn bản đã duyệt. [Xem cách tính lượt](#han-muc-ai).
 
-**Mốc sử dụng** · SIT đã triển khai đến đợt 4. Đợt 5 có trên `main`, chờ triển khai SIT. Phần mới gồm hỏi hạn mức hôm nay, giữ bộ lọc tệp khi hỏi tiếp và tìm lại nguồn khi thiếu căn cứ. Xuất Word/PDF từ chatbot còn chờ mẫu duyệt. Việc in và xuất DOCX trong Biểu mẫu vẫn dùng được.
+**Mốc sử dụng** · SIT đã xác nhận đến đợt 4. Đợt 5 bổ sung hỏi hạn mức, lọc tiếp tệp và tìm lại nguồn. Đợt 6 bổ sung so sánh VAT. Cả hai chờ xác nhận trên SIT. Xuất Word/PDF từ chatbot chờ mẫu duyệt.
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
@@ -101,6 +101,7 @@ OCR hỗ trợ điền mẫu từ giấy đăng ký doanh nghiệp và giấy t�
 | 4 · AI-002 | **Ghi nhớ tùy chọn và nhắc hạn.** Người dùng chủ động lưu định dạng xuất mặc định hoặc chọn hồ sơ, mốc hạn và thời điểm muốn nhận nhắc. | Cho xem, sửa, xóa tùy chọn và tắt nhắc. Chỉ nhắc khi còn quyền và có ngày hạn xác thực. Không tự lưu nội dung hội thoại làm sở thích. |
 | 5 · AI-002 | **Chọn công cụ và hiểu câu hỏi tiếp.** Trong chế độ Tự động, kế toán hoặc Admin hỏi số tệp, thu hẹp theo ngày và định dạng, lọc tiếp các doanh nghiệp đã tra hoặc xem lượt hỏi còn lại. | Kết quả lấy theo tài khoản và hội thoại. Câu hỏi xem hạn mức tính một lượt chat, gồm số đã dùng, đang giữ và còn lại trong ngày theo giờ Việt Nam. |
 | 5 · AI-003 | **Tìm lại tài liệu khi thiếu căn cứ.** Nếu từ khóa do bộ chọn đề nghị không có nguồn hợp lệ, thử lại bằng nguyên văn câu hỏi. | Tối đa hai lần tìm theo quyền, mỗi lần tối đa năm đoạn. Không tìm lại nếu dừng, truy vấn tương đương hoặc dùng chế độ thủ công. |
+| 6 · AI-002 | **So sánh VAT trong chat Tự động.** Kế toán nhập một khoản VND và yêu cầu so sánh hai mức thuế khác nhau. Hỏi tiếp “Còn 10%?” để tính lại trên giá nhập ban đầu. | Hiện trước thuế, VAT, tổng từng phương án và chênh lệch phương án hai trừ một. Không đề xuất thuế suất. |
 
 ### Đợt 5 · Phạm vi đã làm
 
@@ -132,6 +133,9 @@ OCR hỗ trợ điền mẫu từ giấy đăng ký doanh nghiệp và giấy t�
 | D5.2 | Hỏi “Tôi còn bao nhiêu lượt hỏi?” và “Còn OCR?”. | Trả đúng các bộ đếm của tài khoản đang đăng nhập, có tính lượt đang giữ. |
 | D5.3 | Sau khi tra danh sách MST, hỏi “Có bao nhiêu công ty ở Hà Nội?”. | Lọc trong tập vừa tra, không gọi lại VietQR. |
 | D5.4 | Giả lập từ khóa không có kết quả hoặc tài liệu bị thu hồi. | Tra tối đa một lần nữa bằng câu gốc và kiểm tra lại nguồn. |
+| D6.1 | “So sánh VAT 8% và 10% cho 1 triệu”, rồi “Còn 5%?” | Tổng lần lượt 1.080.000 và 1.100.000 đ, chênh 20.000 đ. Lượt sau tổng 1.050.000 đ. |
+| D6.2 | “Tách VAT 10% từ 1.100.000 đ”, rồi “Còn 8%?” | Giữ tổng 1.100.000 đ. Trước thuế 1.018.519 đ, VAT 81.481 đ. |
+| D6.3 | Thiếu căn cứ, nhiều khoản tiền, mức trùng hoặc ngoài danh sách | Hỏi lại. Chỉ dùng tối đa sáu lượt VAT thành công liên tiếp trong cùng hội thoại, trong 15 phút và cùng ngày Việt Nam. Đổi chủ đề hoặc gặp phép tính lỗi thì ngắt. |
 
 ### Tích hợp tra văn bản và nhắc hạn
 

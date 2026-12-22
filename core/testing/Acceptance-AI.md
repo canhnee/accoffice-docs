@@ -45,6 +45,7 @@ Dùng database thử tách biệt với hai hướng dẫn đã bật. Bài tạ
 | Thiếu căn cứ | Hỏi quy trình nội bộ nghỉ phép cưới | Báo chưa tìm thấy, không đính kèm bài tạm ứng. |
 | Câu thông thường | “MST là gì? Trả lời ngắn.” | Giải thích khái niệm, không yêu cầu mã. |
 | Địa bàn trùng tên | Tạo hai phường An Bình ở Hà Nội và Hải Phòng. Hỏi phường rồi bổ sung “Thành phố Hà Nội”. | Hỏi thêm ở lượt đầu và trả mã đúng tỉnh ở lượt sau, giữ số 0 đầu. |
+| Chat nổi và trang AI | [So sánh VAT và đổi mức thuế](../srs/SRS-AI.md#tình-huống-nghiệm-thu-theo-đợt) | Kiểm tra D6.1–D6.3 ở chế độ Tự động. Thử lại trong hội thoại mới để kiểm tra không dùng số tiền cũ. |
 | Chat nổi | Tách VAT 10% cho 1.100.000 đồng | Trước thuế 1.000.000 đồng, VAT 100.000 đồng. |
 | Album | Tạo mẫu MISA và một nhà cung cấp khác. Hỏi “Bên mình có những mẫu hóa đơn nào của MISA?” | Chỉ hiện mẫu MISA. Tra hóa đơn đã phát hành phải báo chưa kết nối. |
 | Phân quyền | Thu hồi nguồn lúc đang trả lời và hỏi tiếp | Hủy câu đang tạo, không đưa phần bị thu hồi vào payload lần sau. |
