@@ -2,7 +2,9 @@
 
 ## Điền biểu mẫu từ giấy tờ
 
-DOC gọi API OCR chung `/api/ai/ocr` cho giấy đăng ký doanh nghiệp hoặc giấy tờ tùy thân. Route tương thích `/api/templates/ocr-dkkd` vẫn được giữ cho client cũ. Người dùng phải chọn loại giấy tờ và xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống phù hợp. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
+Để đọc hóa đơn, mở một mẫu trong **Biểu mẫu**, chọn **Loại giấy tờ → Hóa đơn**, chọn một tệp rồi xác nhận gửi. Kết quả chỉ để đối chiếu. Đổi tệp hoặc loại giấy tờ sẽ xóa kết quả và yêu cầu xác nhận lại.
+
+DOC gọi API OCR chung `/api/ai/ocr` cho cả ba loại. Chỉ giấy đăng ký doanh nghiệp và giấy tờ tùy thân hỗ trợ điền mẫu. Route tương thích `/api/templates/ocr-dkkd` vẫn được giữ cho client cũ. Người dùng phải chọn loại giấy tờ và xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống phù hợp. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
 
 OCR giấy tờ tùy thân ánh xạ tên, số định danh, ngày/nơi cấp, ngày sinh, địa chỉ thường trú, điện thoại và email khi mẫu DOC có trường tương ứng. Tên doanh nghiệp, mã số thuế và chức vụ để trống nếu không thuộc loại giấy tờ hoặc không đọc được. Đã thử nhận dạng ảnh mẫu. Cần đối chiếu kết quả trên giấy tờ nghiệp vụ được phép sử dụng.
 
