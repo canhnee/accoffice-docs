@@ -9,7 +9,7 @@
 - Hỏi quy trình tại **Tài liệu nội bộ**. Khi cần kiểm tra một điều khoản theo ngày, mở **Tra văn bản**, chọn ngày và nguồn, nhập cụm từ rồi xác nhận. Kiểm tra ngày hiệu lực trên đoạn trích.
 - Mở biểu tượng chuông để đặt Excel mặc định hoặc nhắc hết hiệu lực văn bản đã duyệt. [Xem cách tính lượt](#han-muc-ai).
 
-**Mốc sử dụng** · SIT đã xác nhận đến đợt 4. Đợt 5 bổ sung hỏi hạn mức, lọc tiếp tệp và tìm lại nguồn. Đợt 6 bổ sung so sánh VAT. Đợt 7 bổ sung đọc hóa đơn trong Biểu mẫu và chứng từ trong chat. Đợt 7.3–9 thêm hỏi nối tiếp, đối chiếu và điền mẫu từ kết quả đọc. Đợt 5–9 chờ xác nhận trên SIT. Xuất Word/PDF từ chatbot chờ mẫu duyệt.
+**Mốc sử dụng** · SIT đã xác nhận đến đợt 4. Đợt 5 bổ sung hỏi hạn mức, lọc tiếp tệp và tìm lại nguồn. Đợt 6 bổ sung so sánh VAT. Đợt 7 bổ sung đọc hóa đơn trong Biểu mẫu và chứng từ trong chat. Đợt 7.3–9 thêm hỏi nối tiếp, đối chiếu và điền mẫu từ kết quả đọc. Đợt 10 chọn đoạn trích gần từ khóa, đợt 11 kết hợp các yêu cầu đọc tại chỗ. Đợt 5–11 chờ xác nhận trên SIT. Xuất Word/PDF từ chatbot chờ mẫu duyệt.
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
@@ -42,7 +42,7 @@ Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. 
 - “Mã cơ quan BHXH phường … tỉnh …” dùng danh mục TAX-005. Khi kết quả chưa duy nhất, trợ lý hỏi thêm địa bàn. Không suy đoán mã.
 - “Quy trình tạm ứng nội bộ” tìm bằng từ khóa và vector nếu có. Chỉ Admin được tra tệp nội bộ giới hạn quyền. Tệp riêng và thùng rác bị loại. Khi thu hồi nguồn giữa lúc trả lời, hệ thống chặn phần tiếp theo, ẩn nội dung dở dang và loại khỏi ngữ cảnh. Nội dung đã đọc trước thu hồi không thể thu lại.
 
-API chat nhận thêm trường tùy chọn `mode` với giá trị `AUTO`, `INTERNAL`, `GENERAL`. Client cũ vẫn có thể gửi `useKnowledge`. Chỉ có các tra cứu đọc được cài đặt sẵn. Chưa hỗ trợ tự chọn API bất kỳ, thay đổi dữ liệu hoặc phối hợp nhiều tra cứu trong một câu. Độ chính xác truy xuất và trả lời cần được nghiệm thu trên kho và Gateway thực tế.
+API chat nhận thêm trường tùy chọn `mode` với giá trị `AUTO`, `INTERNAL`, `GENERAL`. Client cũ vẫn có thể gửi `useKnowledge`. Chỉ có các tra cứu đọc được cài đặt sẵn. Ở chế độ Tự động, một tin có thể kết hợp tối đa ba yêu cầu độc lập về tệp cá nhân, hạn mức và VAT. Chuỗi tra MST doanh nghiệp, lọc và chuẩn bị Excel vẫn có quy trình riêng. Không cho mô hình tự chọn API bất kỳ hoặc tự thay đổi dữ liệu. Độ chính xác truy xuất và trả lời cần được nghiệm thu trên kho và Gateway thực tế.
 
 ## Chatbot giúp gì cho kế toán?
 
@@ -107,6 +107,14 @@ OCR hỗ trợ điền mẫu từ cả bốn loại tài liệu. Với hóa đơ
 | 7.3 · AI-002 | **Hỏi tiếp về chứng từ.** Kế toán hỏi tên bên bán, MST của họ, chuyển sang bên mua hoặc hỏi các trường hợp đồng, giấy tờ. | Trình xem trên hai khung chat giữ tối đa 10 lượt gần nhất và bên đang hỏi trong bộ nhớ. Trả theo trường OCR, hỏi rõ khi mơ hồ, không suy đoán hay gửi câu hỏi ra ngoài. |
 | 8 · AI-001, TAX-001, TAX-004 | **Đối chiếu.** Kế toán xác nhận tra riêng từng MST doanh nghiệp, so tên và mã với VietQR. Kiểm tra tổng tiền trên hóa đơn VND, chọn thuế suất nếu hóa đơn có một mức. | Báo khớp, lệch hoặc thiếu dữ liệu theo từng phép kiểm tra. Chọn 0%, 5%, 8% hoặc 10% theo bản gốc để kiểm tra số học. Làm tròn VAT đến đồng, nửa đồng làm tròn ra xa số 0. Người dùng quyết định mức thuế và xác minh cảnh báo với bản gốc. |
 | 9 · AI-001, DOC-004 | **Điền mẫu từ chứng từ.** Trong Biểu mẫu, kế toán chọn mẫu và đọc chứng từ hoặc chuyển trường vừa đọc từ chat. Xem trước nguồn và ô đích, chỉnh hoặc bỏ chọn rồi xác nhận. | Chỉ điền ô còn trống chưa sửa, không tự lưu, xuất tệp hoặc ghi đè dữ liệu. Giữ số 0 đầu và phân biệt đúng các bên. Dữ liệu chuyển từ chat chỉ gồm các trường vừa đọc, không kèm tệp. Xóa phần chờ sau khi áp dụng, hủy, rời trang hoặc hết 5 phút. |
+| 10 · AI-003 | **Tìm đúng đoạn hướng dẫn.** Kế toán hỏi bằng chữ viết tắt hoặc tên đầy đủ, ví dụ MST và mã số thuế. Khi bài dài, xem đoạn trích có từ khóa để đối chiếu ngay. | Ưu tiên cụm từ và tiêu đề phù hợp, chọn đoạn tối đa 700 ký tự có nhiều từ khóa gần nhau. Giữ nguyên dấu, nguồn và phiên bản. Chỉ dùng nguồn có quyền đọc. |
+| 11 · AI-002 | **Kết hợp các yêu cầu tại chỗ.** Ở chế độ Tự động, kế toán có thể đếm tệp cá nhân, xem hạn mức hôm nay và tính VAT trong một tin. Tách từng việc bằng “rồi”, “sau đó” hoặc dấu chấm phẩy. | Thực hiện theo thứ tự, tối đa ba việc độc lập. Một tin dùng một lượt chat. Không chuyển dữ liệu cá nhân sang mô hình, không tự gửi ra ngoài hay ghi dữ liệu. Yêu cầu lẫn thao tác chưa hỗ trợ cần tách riêng. |
+
+### Phạm vi đợt 10 và 11
+
+- Đợt 10 hỗ trợ MST, CCCD, BHXH, GTGT, TNCN và TNDN. Ghép từ viết tắt với cụm đầy đủ khi tìm và xếp hạng. Giữ nguyên nội dung đã lập chỉ mục. Khi đoạn dài, ưu tiên phần ngắn nhất chứa nhiều từ khóa khác nhau rồi lấy thêm văn cảnh hai bên. Nếu không có từ trùng, dùng phần đầu. Không cần lập chỉ mục lại.
+- Đợt 11 nhận từng việc đã nêu đủ thông tin trong chính câu đó. Ví dụ “Đếm tệp PDF của tôi rồi xem tôi còn bao nhiêu lượt AI; tính VAT 8% cho 1 triệu”. Mỗi việc dùng đúng tài khoản đăng nhập. Điều kiện lọc và số tiền không truyền giữa các bước. Kiểm tra phạm vi trước khi chạy, kiểm tra lệnh dừng giữa các bước, gửi tiến trình qua sự kiện có sẵn. Không đưa tin kết hợp vào lịch sử gửi mô hình.
+- API và dữ liệu lưu trữ giữ nguyên. Không tự gọi nhiều hàm do mô hình đề xuất. Chưa hỗ trợ chuỗi tự do giữa các nguồn khác hoặc tác vụ ghi dữ liệu.
 
 ### Đợt 5 · Phạm vi đã làm
 
@@ -150,6 +158,10 @@ OCR hỗ trợ điền mẫu từ cả bốn loại tài liệu. Với hóa đơ
 | D8.1 | Đối chiếu hai bên, thử tên khác, mã thiếu hoặc sai định dạng, dịch vụ lỗi. | Không tự gọi VietQR. Chỉ so kết quả đúng bên đã chọn, không coi lỗi là khớp. |
 | D8.2 | Tiền trước thuế 1.000.000, VAT 80.000, tổng 1.080.000, chọn 8%, sau đó thử sai số hoặc thiếu tiền. | Báo chênh lệch tổng và VAT riêng. Không tự gán thuế suất hoặc coi ô trống là 0. |
 | D9.1 | Chọn mẫu, xem đề xuất, sửa, bỏ chọn và áp dụng. Thử hủy, đổi mẫu và trường đã sửa rồi xóa. | Chỉ cập nhật trường đã xác nhận còn đủ điều kiện. Không đưa dữ liệu vào URL hay bộ nhớ lâu dài. |
+| D9.2 | Hủy chuyển, rời trang hoặc chờ quá 5 phút. | Xóa dữ liệu chờ chuyển. |
+| D10.1 | Hỏi “MST” khi hướng dẫn ghi “mã số thuế” ở cuối đoạn dài, thử chiều ngược lại. | Trích đúng vị trí có nội dung liên quan. Không lấy nguồn bị thu hồi hoặc ngoài quyền. |
+| D11.1 | Hỏi “Đếm tệp của tôi rồi cho biết còn bao nhiêu lượt AI”. Thêm phép tính VAT sau dấu chấm phẩy. | Kết quả đúng thứ tự trong một lượt, không gọi mô hình. |
+| D11.2 | Thử thêm lệnh xóa hoặc vượt 3 việc. Thử Chat thường và Tài liệu nội bộ. | Không chạy chuỗi ngoài phạm vi. Hai chế độ thủ công giữ cách xử lý riêng. |
 
 ### Tích hợp tra văn bản và nhắc hạn
 

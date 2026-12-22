@@ -1,5 +1,15 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Đợt 10 và 11 · Kiểm tra tìm tài liệu và xử lý nhiều yêu cầu
+
+Dùng dữ liệu thử, đối chiếu số liệu với Tệp của tôi và hạn mức của cùng tài khoản. Các ca này chờ nghiệm thu trên SIT.
+
+| Ca | Đặc tả | Kết quả cần thấy |
+|---|---|---|
+| D10.1 | Bật một bài dài có cụm “mã số thuế” sau ký tự thứ 1000. Chọn Tài liệu nội bộ, hỏi “MST”. Đổi sang bài chỉ có chữ “MST” và hỏi “mã số thuế”. | Mở trích dẫn thấy đúng cụm từ nguyên bản trong cả hai chiều. Khi tắt nguồn hoặc đổi quyền, tìm lại không còn thấy nguồn đó. |
+| D11.1 | Trong Tự động, gửi “Đếm tệp của tôi rồi cho biết còn bao nhiêu lượt AI; tính VAT 8% cho 1 triệu”. | Lần lượt thấy số tệp, hạn mức gồm một lượt đang giữ chỗ và tổng 1.080.000 đồng. Chỉ trừ một lượt chat. Không phát sinh token mô hình. |
+| D11.2 | Thử đếm tệp của Admin, thêm bước xóa hoặc yêu cầu thứ tư. Thử lại trong hai chế độ thủ công. | Không lộ số liệu người khác. Yêu cầu vượt phạm vi được đề nghị tách tin. Không xóa tệp. Các chế độ thủ công không chạy chuỗi này. |
+
 ## Đợt 7.3, 8 và 9 · Hỏi tiếp, đối chiếu và điền biểu mẫu
 
 Dùng chứng từ thử trên trang AI, cửa sổ nổi và Biểu mẫu. Đối chiếu với [SRS AI](../srs/SRS-AI.md). Các ca này chờ người dùng nghiệm thu trên SIT.
