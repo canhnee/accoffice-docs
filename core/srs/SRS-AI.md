@@ -1,5 +1,7 @@
 # AI · Trợ lý hỏi đáp nội bộ AccOffice
 
+[Kiểm thử 14 tình huống](../testing/Acceptance-AI-Next.md) · [Kế hoạch đợt 15–19](../srs/SRS-AI-Next.md)
+
 **Phần mở rộng ngoài MVP · Rà soát ngày 22/12/2026 · Chờ kế toán nghiệm thu**
 
 **Chọn theo công việc**

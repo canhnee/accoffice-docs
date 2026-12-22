@@ -1,5 +1,7 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+[Kiểm thử 14 tình huống](../testing/Acceptance-AI-Next.md) · [Kế hoạch đợt 15–19](../srs/SRS-AI-Next.md)
+
 ## Đợt 12–14 · Ngữ cảnh, chọn công cụ và phân tích tệp
 
 Các ca chờ kiểm tra trên SIT. Dùng tài khoản và dữ liệu thử, đối chiếu với [phạm vi trong SRS](../srs/SRS-AI.md).
