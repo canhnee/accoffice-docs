@@ -1,5 +1,17 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Đợt 7.3, 8 và 9 · Hỏi tiếp, đối chiếu và điền biểu mẫu
+
+Dùng chứng từ thử trên trang AI, cửa sổ nổi và Biểu mẫu. Đối chiếu với [SRS AI](../srs/SRS-AI.md). Các ca này chờ người dùng nghiệm thu trên SIT.
+
+| Ca | Đặc tả | Kết quả cần thấy |
+|---|---|---|
+| D7.6 | Đọc hóa đơn, hỏi “MST?”, chọn bằng câu “Bên bán”, hỏi tiếp “Còn người mua?”. Xóa lượt hỏi và thử lại. | Hỏi rõ khi chưa biết bên nào. Trả đúng mã tương ứng. Sau khi xóa, không nhớ bên cũ. Không phát sinh lượt OCR hay chat mới. |
+| D8.1 | Chọn tra riêng một MST. Thử mã sai định dạng, tên khác và sửa mã trong Biểu mẫu. | Chỉ gửi mã được chọn. Tách kết quả từng bên, xóa kết quả cũ khi sửa. Cảnh báo khác tên hoặc thiếu dữ liệu. |
+| D8.2 | Dùng tiền trước thuế 1.000.000, VAT 80.000 và tổng 1.080.001. Chọn 8%, sau đó xóa VAT. | Tổng lệch +1 đồng, VAT khớp. Khi xóa VAT, báo thiếu dữ liệu. |
+| D9.1 | Chuyển từ chat hoặc đọc trực tiếp. Chọn mẫu, đổi nguồn, sửa đề xuất, bỏ qua một ô, nhập rồi xóa một ô khác và áp dụng. | Không gửi tệp lần hai. Giữ nguyên hai ô đã bỏ qua và đã sửa, chỉ điền các ô trống còn lại sau xác nhận. Không tự lưu nháp. |
+| D9.2 | Chuyển từ chat rồi hủy, rời trang hoặc chờ hơn 5 phút. | Mỗi trường hợp đều xóa đề xuất đang chờ, không làm thay đổi bản đang nhập. |
+
 ## Đợt 5 · Kiểm tra trên trang AI và cửa sổ nổi
 
 Dùng tài khoản thử có tệp Word và PDF tải ở hai ngày khác nhau. Mở cuộc trò chuyện mới ở chế độ Tự động. So sánh số liệu với Tệp của tôi và đồng hồ lượt hỏi trên giao diện. Các ca dưới đây chờ người dùng nghiệm thu.
