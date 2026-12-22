@@ -9,7 +9,7 @@
 - Hỏi quy trình tại **Tài liệu nội bộ**. Khi cần kiểm tra một điều khoản theo ngày, mở **Tra văn bản**, chọn ngày và nguồn, nhập cụm từ rồi xác nhận. Kiểm tra ngày hiệu lực trên đoạn trích.
 - Mở biểu tượng chuông để đặt Excel mặc định hoặc nhắc hết hiệu lực văn bản đã duyệt. [Xem cách tính lượt](#han-muc-ai).
 
-**Mốc sử dụng** · SIT đã xác nhận đến đợt 4. Đợt 5 bổ sung hỏi hạn mức, lọc tiếp tệp và tìm lại nguồn. Đợt 6 bổ sung so sánh VAT. Cả hai chờ xác nhận trên SIT. Xuất Word/PDF từ chatbot chờ mẫu duyệt.
+**Mốc sử dụng** · SIT đã xác nhận đến đợt 4. Đợt 5 bổ sung hỏi hạn mức, lọc tiếp tệp và tìm lại nguồn. Đợt 6 bổ sung so sánh VAT. Đợt 7 bổ sung đọc hóa đơn trong Biểu mẫu và chứng từ trong chat. Đợt 5–7 chờ xác nhận trên SIT. Xuất Word/PDF từ chatbot chờ mẫu duyệt.
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
@@ -69,7 +69,7 @@ Ba mã sau được theo dõi riêng với [38 mã MVP](../requirements/MVP-Scop
 
 | Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
-| AI-001 | **Trích xuất thông tin từ giấy tờ theo xác nhận người dùng.** Kế toán chọn ảnh hoặc PDF ĐKKD, giấy tờ tùy thân hoặc hóa đơn, xem nội dung và đồng ý gửi tài liệu tới dịch vụ AI đã cấu hình. Hệ thống kiểm tra tệp, trích xuất các trường có thể đọc, để trống trường không chắc chắn và trả kết quả cho người dùng xem/sửa trước khi áp dụng vào biểu mẫu. Tài liệu chỉ xử lý tạm, không tự lưu vào kho. | Sai định dạng, dung lượng, số trang hoặc nội dung tệp bị chặn an toàn. Kết quả JSON được kiểm tra; dữ liệu người dùng đã nhập không bị ghi đè. Có thể sửa, hủy hoặc thử lại. Hóa đơn chỉ để xem và sửa tạm thời. DOC có thể chọn loại giấy tờ và ánh xạ trường nhận dạng tương ứng. |
+| AI-001 | **Trích xuất thông tin từ giấy tờ theo xác nhận người dùng.** Kế toán chọn ảnh hoặc PDF ĐKKD, giấy tờ tùy thân, hóa đơn hoặc hợp đồng, xem nội dung và đồng ý gửi tài liệu tới dịch vụ AI đã cấu hình. Hệ thống kiểm tra tệp, trích xuất các trường có thể đọc, để trống trường không chắc chắn và trả kết quả cho người dùng xem/sửa trước khi áp dụng vào biểu mẫu. Tài liệu chỉ xử lý tạm, không tự lưu vào kho. | Sai định dạng, dung lượng, số trang hoặc nội dung tệp bị chặn an toàn. Kết quả JSON được kiểm tra; dữ liệu người dùng đã nhập không bị ghi đè. Có thể sửa, hủy hoặc thử lại. Trong chat, chỉ xem và hỏi theo trường. Trong Biểu mẫu, hóa đơn chỉ để xem và sửa tạm thời. DOC có thể chọn loại giấy tờ và ánh xạ trường nhận dạng tương ứng. |
 | AI-002 | **Trò chuyện riêng với trợ lý.** Kế toán hoặc Admin đã đăng nhập mở Trợ lý, tạo cuộc trò chuyện, gửi câu hỏi tiếng Việt tối đa 4.000 ký tự, nhận phản hồi từng phần và có thể dừng. Khi hỏi tiếp, hệ thống dùng ngữ cảnh cuộc trò chuyện hiện tại. Người dùng xem lại, xóa cuộc trò chuyện và xem số lượt còn lại trong ngày. Mỗi lần gửi câu hỏi mới dùng một lượt, kể cả khi hỏi tiếp. Xem [quy tắc tính lượt](#han-muc-ai). | Gửi câu rỗng hoặc vượt giới hạn bị chặn. Mở lại đúng cuộc trò chuyện của mình. Câu hỏi tiếp nối hiểu đúng chủ đề, cuộc mới không mang theo chủ đề cũ. Dừng hoặc mất kết nối hiện rõ trạng thái dang dở. Gửi lại cùng yêu cầu không trừ lượt hai lần. |
 | AI-003 | **Trả lời có căn cứ theo quyền.** Người hỏi mô tả vấn đề, chọn nguồn hoặc để tự động. Trợ lý tìm bài hướng dẫn LIB-005 theo nội dung, tra danh mục TAX-005 khi cần mã BHXH, trả lời kèm nguồn có thể mở. Admin chọn bài được dùng và xem tình trạng cập nhật. | Mỗi kết luận có căn cứ đúng phiên bản và người hỏi mở được. Mã trùng địa bàn phải hỏi lại, mã có số 0 đầu phải giữ nguyên. Thiếu dữ liệu thì nói rõ. Nguồn bị rút, xóa hoặc mất quyền không xuất hiện trong câu trả lời, gợi ý, đoạn trích hoặc lịch sử. |
 
@@ -103,6 +103,7 @@ OCR hỗ trợ điền mẫu từ giấy đăng ký doanh nghiệp và giấy t�
 | 5 · AI-003 | **Tìm lại tài liệu khi thiếu căn cứ.** Nếu từ khóa do bộ chọn đề nghị không có nguồn hợp lệ, thử lại bằng nguyên văn câu hỏi. | Tối đa hai lần tìm theo quyền, mỗi lần tối đa năm đoạn. Không tìm lại nếu dừng, truy vấn tương đương hoặc dùng chế độ thủ công. |
 | 6 · AI-002 | **So sánh VAT trong chat Tự động.** Kế toán nhập một khoản VND và yêu cầu so sánh hai mức thuế khác nhau. Hỏi tiếp “Còn 10%?” để tính lại trên giá nhập ban đầu. | Hiện trước thuế, VAT, tổng từng phương án và chênh lệch phương án hai trừ một. Không đề xuất thuế suất. |
 | 7.1 · AI-001 | **Đọc hóa đơn trong Biểu mẫu.** Kế toán chọn Hóa đơn, xem trước một ảnh hoặc PDF và xác nhận gửi OCR. | Hiện số, ký hiệu, ngày, tên và MST hai bên, tiền trước thuế, VAT và tổng để kiểm tra. Ô không đọc được để trống. |
+| 7.2 · AI-001, AI-002 | **Đọc chứng từ trong chat.** Trên trang AI hoặc chat nổi, chọn Đọc chứng từ, đính kèm một ảnh hoặc PDF, xem trước và xác nhận gửi OCR. Chọn tự nhận diện hoặc chỉ định hóa đơn, hợp đồng, ĐKKD, giấy tờ tùy thân. | Trả thông tin theo loại, giữ nguyên số và ngày. Khi không xác định được, yêu cầu chọn lại. Hỏi tiếp theo trường trong phiên xem. Không tự lưu, tra cứu ngoài hay đưa nội dung vào lịch sử chat. |
 
 ### Đợt 5 · Phạm vi đã làm
 
@@ -139,6 +140,9 @@ OCR hỗ trợ điền mẫu từ giấy đăng ký doanh nghiệp và giấy t�
 | D6.3 | Thiếu căn cứ, nhiều khoản tiền, mức trùng hoặc ngoài danh sách | Hỏi lại. Chỉ dùng tối đa sáu lượt VAT thành công liên tiếp trong cùng hội thoại, trong 15 phút và cùng ngày Việt Nam. Đổi chủ đề hoặc gặp phép tính lỗi thì ngắt. |
 | D7.1 | Chọn hóa đơn, thử gửi khi chưa đồng ý, rồi xác nhận đọc một tệp. | Chỉ gửi sau xác nhận. Giữ số 0 đầu và số tiền như trên hóa đơn. Không tự điền vào hợp đồng, lưu hồ sơ hay tra cứu ngoài. |
 | D7.2 | Đổi tệp hoặc loại giấy tờ sau khi xem kết quả. | Xóa kết quả và xác nhận cũ. ĐKKD và giấy tờ tùy thân vẫn dùng luồng hiện tại. |
+| D7.3 | Chọn một tệp trên cả hai khung chat. Đổi tệp hoặc loại, thử gửi trước và sau xác nhận. | Mỗi lần đọc dùng hạn mức OCR. Chỉ gửi sau xác nhận. Đổi lựa chọn xóa kết quả và xác nhận cũ. |
+| D7.4 | Đọc hóa đơn rồi hỏi “Công ty bán hàng là ai?”. Đọc hợp đồng rồi hỏi số hợp đồng. | Trả đúng trường đã đọc ngay trên máy. Thiếu dữ liệu thì báo rõ. Với MST doanh nghiệp hợp lệ, chọn đúng bên rồi bấm tra VietQR. Chỉ gửi mã đã chọn qua TAX-004. Không gửi ảnh, số CCCD hoặc tự tra. Kết quả có thể lấy từ bộ nhớ đệm. |
+| D7.5 | Thử chứng từ không nhận diện được, hết lượt, đóng khi đang đọc và mở lại. | Báo lỗi phù hợp, bỏ phản hồi cũ. Đóng trình xem, đổi hội thoại hoặc đăng xuất sẽ xóa dữ liệu tạm. Hỏi đáp tự do nhiều lượt thuộc 7.3. |
 
 ### Tích hợp tra văn bản và nhắc hạn
 
@@ -277,7 +281,7 @@ Mỗi thao tác dùng tài khoản từ phiên đăng nhập. Hạn mức chung,
 
 | Đường dẫn hiện có | Mục đích |
 |---|---|
-| `POST /api/ai/ocr` | Nhận giấy tờ để trích xuất sau xác nhận. |
+| `POST /api/ai/ocr` | Nhận giấy tờ sau xác nhận. Trong chat, gửi một tệp với `AUTO_DOCUMENT` hoặc loại chỉ định. Trả `documentType` và `fields`. Hợp đồng dùng `CONTRACT`. |
 | `GET /api/ai/usage` | Xem mức ngày, phần đã dùng, đang giữ và thời điểm đặt lại. |
 | `GET, POST /api/ai/conversations` | Liệt kê hoặc tạo cuộc trò chuyện. |
 | `GET /api/ai/conversations/{id}/messages` · `PATCH, DELETE /api/ai/conversations/{id}` | Đọc tin, đổi tên hoặc xóa cuộc trò chuyện của mình. |
