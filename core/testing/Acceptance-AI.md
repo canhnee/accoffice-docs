@@ -1,5 +1,17 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Đợt 12–14 · Ngữ cảnh, chọn công cụ và phân tích tệp
+
+Các ca chờ kiểm tra trên SIT. Dùng tài khoản và dữ liệu thử, đối chiếu với [phạm vi trong SRS](../srs/SRS-AI.md).
+
+| Ca | Đặc tả | Kết quả cần thấy |
+|---|---|---|
+| D12.1 | Tra ba doanh nghiệp, hai ở Hà Nội trong đó một đã ngừng. Hỏi “Những thằng nào ở Hà Nội?”, “Bỏ mấy thằng ngừng hoạt động đi”, “Còn bao nhiêu công ty?” rồi “Quay về danh sách gốc”. | Lần lượt còn hai, một, đếm một rồi trở lại ba. Không tra lại VietQR. Thử đếm kèm tiêu chí địa chỉ. |
+| D12.2 | Sau khi tra, hỏi hạn mức rồi nhắc lại danh sách bằng đại từ. Thử ở cuộc khác hoặc khi kết quả hết hạn. | Không dùng lại danh sách theo ngữ cảnh cũ. |
+| D13.1 | Tự động, hỏi “Tình hình lưu trữ nhé rồi tính VAT 8% cho 1 triệu”. So với câu “Đếm tệp của tôi rồi tính VAT 8% cho 1 triệu”. | Nếu Gateway chọn đúng, hai câu đều cho số tệp và tổng 1.080.000 đồng. Câu rõ chạy tại chỗ. Khi chọn sai hoặc thêm tham số, đề nghị tách tin, không chạy một phần. |
+| D14.1 | Mở hai XLSX có cột Doanh thu. Hỏi “Có bao nhiêu dòng?” rồi so tổng. Thử với DOCX và PDF có chữ, tìm “thanh toan”. | Tổng theo từng tệp, có vị trí khớp và nội dung khác nhau. Không gửi tệp hoặc câu hỏi ra ngoài. |
+| D14.2 | Mở chat nổi trên điện thoại, thử tệp trên 5 MB, PDF chỉ chứa ảnh và XLSX lỗi. Đặt lại, chuyển sang OCR. | Báo giới hạn hoặc gợi ý OCR. Không còn kết quả cũ và không tự gửi OCR. |
+
 ## Đợt 10 và 11 · Kiểm tra tìm tài liệu và xử lý nhiều yêu cầu
 
 Dùng dữ liệu thử, đối chiếu số liệu với Tệp của tôi và hạn mức của cùng tài khoản. Các ca này chờ nghiệm thu trên SIT.
