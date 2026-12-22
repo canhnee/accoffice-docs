@@ -18,8 +18,6 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 Đã có Tổng quan, thanh điều hướng, các tab công việc, tìm nhanh và ghim/lịch sử. Các trang chưa tích hợp nghiệp vụ vẫn là điểm mở công cụ để triển khai tiếp.
 
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
-
 ## Luồng điều hướng
 
 ```mermaid

@@ -1,8 +1,8 @@
-# Nghiệm thu AUTH, DASH, ADM, TAX và LIB
+# Kiểm tra nghiệp vụ AccOffice
 
-[Quay lại SRS](../srs/SRS-Overview.md) · Dùng PostgreSQL riêng và hai tài khoản thử nghiệm. Chuẩn bị hai phiên trình duyệt độc lập. Mỗi hàng là một tình huống để đội nghiệp vụ kiểm tra, chưa phải xác nhận của người dùng.
+Xem [đặc tả tổng quan](../srs/SRS-Overview.md) để đối chiếu từng mã. Kiểm tra riêng [Tệp của tôi](Acceptance-Personal.md) và [Trợ lý AI](Acceptance-AI.md).
 
-Các tình huống [Tệp của tôi](Acceptance-Personal.md) và [chatbot và RAG](Acceptance-AI.md) là đề xuất riêng ngoài đợt nghiệm thu MVP.
+Dùng cơ sở dữ liệu thử và hai tài khoản trên hai phiên trình duyệt độc lập để kiểm tra phân quyền. Các tình huống dưới đây chưa phải kết quả nghiệm thu.
 
 | Mã | Thao tác | Kết quả mong đợi |
 |---|---|---|
@@ -29,7 +29,7 @@ Trong cấu hình dev, kiểm tra thêm nút Đăng nhập nhanh tài khoản de
 | TAX-002 | Tổng 1 đ, số lượng 20000, VAT 0% | Đơn giá 0,0001 đ, nhân lại được 2 đ. Cảnh báo lệch +1 đ, tổng gốc vẫn là 1 đ |
 | TAX-002 | Tổng 5 đ, số lượng 1, VAT 10% | Trước thuế 5 đ, VAT 0 đ. Cảnh báo tính lại VAT lệch +1 đ |
 | TAX-003 | Nhập giá thu 1080000, giá niêm yết 864000, VAT 8%, TNDN 20% | Xuất chênh 216.000 đ, phần chưa VAT 200.000 đ, TNDN thử 40.000 đ, tổng thuế 120.000 đ, tổng thu 1.120.000 đ. Đổi xuất chênh thành 108000 thì tổng thu còn 1.100.000 đ |
-| TAX-004 | Chọn doanh nghiệp, thử abc, 0101243150, 0000000000. Chọn cá nhân và thử mã giả 12 số | Mã sai bị chặn. Doanh nghiệp hiện dữ liệu VietQR hoặc thông báo riêng khi nguồn lỗi hay chưa có kết quả. Mã cá nhân sao chép được, tự xác nhận tại cổng Cục Thuế |
+| TAX-004 | Chọn doanh nghiệp, thử mã sai, mã thử có dữ liệu và trường hợp nguồn lỗi. Chọn cá nhân, thử mã giả 12 số trên môi trường thử. | Mã sai bị chặn. Phân biệt có kết quả, không tìm thấy và lỗi nguồn. Khi thiếu nguồn cá nhân, cho sao chép mã và mở cổng tra cứu. |
 | TAX-006 | Admin dùng [CSV giả lập](bhxh-demo.csv) trên cơ sở dữ liệu thử. Thử thêm dòng trùng, hủy xem trước, sau đó nhập tệp gốc. Thử lại bằng tài khoản Kế toán | Tệp trùng báo dòng sai. Hủy giữ dữ liệu cũ. Tệp gốc có 3 địa bàn. Chỉ Admin thấy công cụ nhập, API từ chối USER |
 | TAX-005 | Lọc tinh mau a, chọn TEST01, gõ dong hoặc 009 rồi thử 010 | Tìm được Xã Đông, sao chép mã 009 giữ số 0 đầu. Không thấy địa bàn bên TEST02 |
 

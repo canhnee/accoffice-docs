@@ -12,16 +12,14 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 |---|---|---|
 | TAX-001 | **Tính VAT xuôi và ngược**<br>Kế toán nhập tiền trước thuế để tính VAT và tổng thanh toán, hoặc nhập tổng đã gồm VAT để tách phần trước thuế và VAT. Chọn thuế suất theo công việc, lần mở trang lấy mức mặc định từ cấu hình. Kết quả tiền hiển thị theo đồng nguyên và nêu rõ trường hợp chênh một đồng do làm tròn. | Ví dụ cộng VAT 8% cho 100.000 cho VAT 8.000 và tổng 108.000. Tách 108.000 ở 8% cho trước thuế 100.000. Kiểm tra thêm 0%, giá trị biên và trường hợp không tìm được nghiệm nguyên để cảnh báo. |
 | TAX-002 | **Tính đơn giá từ tổng tiền**<br>Kế toán có tổng tiền đã gồm VAT và số lượng cần suy ra đơn giá để nhập vào chứng từ. Nhập tổng tiền, số lượng và thuế suất, hệ thống tính tiền trước thuế, VAT, đơn giá trước thuế và đơn giá đã gồm thuế. Đơn giá hiển thị bốn chữ số thập phân và cho sao chép. | Không chia cho số lượng bằng 0. Có ca số lượng thập phân. Khi nhân và làm tròn theo quy tắc đã đặc tả, đối chiếu được với tổng đầu vào hoặc giải thích chênh lệch. |
-| TAX-003 | **Tính VAT chênh và TNDN gói dịch vụ**<br>Kế toán nhập giá thu khách, giá niêm yết hoặc chọn gói đã lưu trong ADM-005, số tiền xuất chênh và các mức thuế dùng cho phép tính. Công cụ dự kiến tách các phần tiền, VAT và phần thuế chênh/TNDN để đối chiếu phương án thu. Công thức chi tiết cần đối chiếu nguồn tham khảo và mẫu tính của kế toán khi triển khai. | Hiển thị rõ từng đầu vào, khoản tính và tổng cộng. Thay thông số cập nhật kết quả nhất quán. Dùng bộ ví dụ do kế toán xác nhận trước khi nghiệm thu, không tự coi công thức hoặc mức thuế trong khảo sát là quy tắc đã chốt. |
+| TAX-003 | **Tính VAT chênh và TNDN gói dịch vụ**<br>Kế toán nhập giá thu khách, giá niêm yết hoặc chọn gói đã lưu trong ADM-005, số tiền xuất chênh và các mức thuế dùng cho phép tính. Công cụ tách các phần tiền, VAT và phần thuế chênh/TNDN để đối chiếu phương án thu. Đối chiếu với công thức và ví dụ kiểm tra bên dưới. | Hiển thị rõ từng đầu vào, khoản tính và tổng cộng. Thay thông số cập nhật kết quả nhất quán. Dùng bộ ví dụ do kế toán xác nhận trước khi nghiệm thu, không tự coi công thức hoặc mức thuế trong khảo sát là quy tắc đã chốt. |
 | TAX-004 | **Tra cứu MST**<br>Kế toán chọn tra doanh nghiệp hoặc cá nhân, nhập mã số thuế và yêu cầu tra cứu. Hệ thống lấy thông tin từ nguồn tích hợp để hiển thị các trường nguồn có cung cấp, như tên và địa chỉ, rồi cho sao chép hoặc dùng điền biểu mẫu DOC-004. Người dùng cần biết trường nào thiếu hoặc dữ liệu tra cứu gặp lỗi. | MST sai định dạng được báo trước khi gửi. Không có kết quả, dịch vụ lỗi và dữ liệu thành công được phân biệt rõ. Cần xác minh nguồn cho từng loại MST trước tích hợp. Phạm vi MVP không lưu hồ sơ CRM và không có OCR. |
 | TAX-005 | **Tra cơ quan BHXH theo địa bàn**<br>Kế toán chọn tỉnh/thành phố rồi xã/phường để tìm mã và tên cơ quan BHXH trong danh mục. Có thể tìm theo tên địa bàn, mã địa bàn hoặc mã cơ quan và sao chép kết quả. Danh mục được nhập/cập nhật bằng TAX-006. | Xã/phường phải thuộc tỉnh đã chọn. Kết quả khớp bộ dữ liệu đang dùng và nêu rõ trường hợp chưa có danh mục. Tìm có/không dấu và sao chép phải dùng được. |
 | TAX-006 | **Nhập danh mục BHXH từ CSV**<br>Admin cập nhật danh mục địa bàn và cơ quan BHXH bằng tệp CSV. Hệ thống đọc cột tỉnh, xã/phường và mã/tên cơ quan, kiểm tra dữ liệu, cho xem kết quả nhập hoặc lỗi để Admin quyết định áp dụng. Sau cập nhật, công cụ TAX-005 tra trên danh mục mới. | Báo được dòng/cột sai, xử lý rõ bản ghi trùng và không làm hỏng danh mục khi tệp lỗi. Cần thống nhất mẫu CSV và cách cập nhật/thay thế với bộ dữ liệu thực tế trước triển khai. |
 
 ## Hiện trạng triển khai
 
-Sáu công cụ có màn hình trong /tax. TAX-003 đang tính thử. TAX-004 lấy kết quả doanh nghiệp tự động, còn cá nhân tra trên cổng Cục Thuế. TAX-005 cần dữ liệu do Admin nhập qua TAX-006.
-
-Trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
+Kế toán dùng các công cụ tính tiền, tra MST và tra BHXH trong **Thuế & MST**. Admin nhập danh mục BHXH qua TAX-006. Khi không có kết quả, kiểm tra dữ liệu nguồn trước khi kết luận.
 
 ## Luồng nghiệp vụ
 
@@ -64,7 +62,7 @@ Kế toán chọn bảng giá ADM-005 hoặc nhập tay. Giá thu khách, giá n
 ## TAX-004 · Nguồn tra cứu
 
 - Doanh nghiệp dùng 10 chữ số hoặc 10 chữ số kèm dấu gạch ngang và 3 chữ số. Khi bấm Tra cứu, backend gửi mã đến VietQR, kiểm tra mã trả về, hiển thị tên, địa chỉ, trạng thái và ghi chú độ trễ nếu có. Phân biệt nguồn thiếu trường, không tìm thấy, quá tải và lỗi kết nối. Không tạo hồ sơ CRM.
-- Cá nhân nhập 10 hoặc 12 chữ số. Trình duyệt cho sao chép và mở [cổng Cục Thuế](https://tracuunnt.gdt.gov.vn/tcnnt/mstcn.jsp) để tự điền mã và CAPTCHA. AccOffice chưa tự lấy kết quả cá nhân. Mã nhập ở chế độ này không gửi đến VietQR. Điền DOC-004 thuộc đợt DOC.
+- **Cá nhân** chọn Cá nhân (TNCN), nhập MST 10 số hoặc CCCD 12 số. Có thể bổ sung họ tên và địa chỉ. Kết quả tự động phụ thuộc dữ liệu đã lưu và nguồn cá nhân được cấu hình riêng. Nếu thiếu nguồn, sao chép mã và mở [cổng Cục Thuế](https://tracuunnt.gdt.gov.vn/tcnnt/mstcn.jsp) để tự nhập và xác nhận. Thiếu nguồn không có nghĩa là cá nhân chưa có MST. Không gửi mã cá nhân sang VietQR.
 
 ## TAX-005 và TAX-006 · Danh mục BHXH
 
@@ -85,6 +83,8 @@ Xem trước hiển thị tối đa 5 dòng và số dòng thêm, sửa, giữ n
 | GET /api/settings/vat | Người đăng nhập đọc tỷ lệ VAT mặc định |
 | GET /api/tax/packages | Người đăng nhập đọc tên và giá gói |
 | GET /api/tax/mst/{mst} | Người đăng nhập tra doanh nghiệp. 400 sai mã, 404 không có kết quả, 429 quá tải, 502 lỗi nguồn |
+| POST /api/tax/mst/batch | Tra nhiều mã doanh nghiệp, kiểm tra kết quả từng mã |
+| POST /api/tax/mst/personal | Tra cứu cá nhân theo nguồn riêng |
 | GET /api/tax/bhxh/provinces | Người đăng nhập đọc mã, tên và số địa bàn từng tỉnh |
 | GET /api/tax/bhxh?province=01 | Người đăng nhập đọc địa bàn thuộc tỉnh đã chọn |
 | POST /api/admin/bhxh/import | Admin gửi multipart gồm file và replace. Bỏ revision để xem trước, gửi revision đã nhận để áp dụng. 409 khi bản xem trước hết hiệu lực |

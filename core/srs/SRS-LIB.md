@@ -20,9 +20,7 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-Mở `/library` sau khi đăng nhập. Admin có cả năm công cụ, Kế toán thấy kho dùng chung, biểu mẫu và hướng dẫn. LIB-003 có chức năng chọn, tìm và tải theo mã ngân hàng. Còn thiếu bộ 40 biểu mẫu thật để đối chiếu trước khi nghiệm thu.
-
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
+Kế toán mở **Kho tài liệu** để tìm tệp chung, biểu mẫu ngân hàng, bài hướng dẫn hoặc vào [Tệp của tôi](SRS-LIB-Personal.md). Admin quản lý nội dung và kho hạn chế. Kiểm tra mã ngân hàng và tên mẫu trước khi tải. Bộ 40 biểu mẫu thật còn cần đối chiếu trước nghiệm thu.
 
 ## Luồng nghiệp vụ
 

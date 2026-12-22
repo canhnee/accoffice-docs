@@ -1,6 +1,15 @@
 # AI · Trợ lý hỏi đáp nội bộ AccOffice
 
-**Đặc tả AI ngoài MVP 38 chức năng · Cập nhật đặc tả ngày 21/12/2026 · Chưa nghiệm thu**
+**Phần mở rộng ngoài MVP · Rà soát ngày 22/12/2026 · Chờ kế toán nghiệm thu**
+
+**Chọn theo công việc**
+
+- Điền phiếu từ ảnh hoặc PDF giấy tờ tại [Biểu mẫu](SRS-DOC.md). Soát từng trường trước khi áp dụng.
+- Tra nhiều MST doanh nghiệp, lọc địa bàn hoặc trạng thái rồi xác nhận xuất Excel trong **Tự động**. Mã lỗi cần được kiểm tra riêng.
+- Hỏi quy trình tại **Tài liệu nội bộ**. Khi cần kiểm tra một điều khoản theo ngày, mở **Tra văn bản**, chọn ngày và nguồn, nhập cụm từ rồi xác nhận. Kiểm tra ngày hiệu lực trên đoạn trích.
+- Mở biểu tượng chuông để đặt Excel mặc định hoặc nhắc hết hiệu lực văn bản đã duyệt. [Xem cách tính lượt](#han-muc-ai).
+
+**Mốc sử dụng** · SIT đã triển khai đến đợt 4. Đợt 5 có trên `main`, chờ triển khai SIT. Phần mới gồm hỏi hạn mức hôm nay, giữ bộ lọc tệp khi hỏi tiếp và tìm lại nguồn khi thiếu căn cứ. Xuất Word/PDF từ chatbot còn chờ mẫu duyệt. Việc in và xuất DOCX trong Biểu mẫu vẫn dùng được.
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
@@ -54,9 +63,9 @@ Dữ liệu dưới đây là ví dụ giả định để kiểm thử, không 
 | 5 | Kế toán | Bấm [1] |
 | 6 | Hệ thống | Mở bài “Máy chưa nhận Token”, mục “Kiểm tra ban đầu”, tô sáng đoạn đã trích và hiện ngày cập nhật. |
 
-## Phạm vi đề xuất
+## Đặc tả nghiệp vụ
 
-Giữ mã từ [danh mục khảo sát gốc](../../archive/research/AccOffice_Feature_Catalog.csv). [Phạm vi Core](../requirements/MVP-Scope.md) vẫn hoãn AI. Tách giai đoạn đầu để đánh giá trên nguồn có sẵn. Chỉ mở rộng sau khi đo chất lượng và thống nhất nơi xử lý dữ liệu.
+Ba mã sau được theo dõi riêng với [38 mã MVP](../requirements/MVP-Scope.md).
 
 | Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
@@ -64,11 +73,12 @@ Giữ mã từ [danh mục khảo sát gốc](../../archive/research/AccOffice_F
 | AI-002 | **Trò chuyện riêng với trợ lý.** Kế toán hoặc Admin đã đăng nhập mở Trợ lý, tạo cuộc trò chuyện, gửi câu hỏi tiếng Việt tối đa 4.000 ký tự, nhận phản hồi từng phần và có thể dừng. Khi hỏi tiếp, hệ thống dùng ngữ cảnh cuộc trò chuyện hiện tại. Người dùng xem lại, xóa cuộc trò chuyện và xem số lượt còn lại trong ngày. Mỗi lần gửi câu hỏi mới dùng một lượt, kể cả khi hỏi tiếp. Xem [quy tắc tính lượt](#han-muc-ai). | Gửi câu rỗng hoặc vượt giới hạn bị chặn. Mở lại đúng cuộc trò chuyện của mình. Câu hỏi tiếp nối hiểu đúng chủ đề, cuộc mới không mang theo chủ đề cũ. Dừng hoặc mất kết nối hiện rõ trạng thái dang dở. Gửi lại cùng yêu cầu không trừ lượt hai lần. |
 | AI-003 | **Trả lời có căn cứ theo quyền.** Người hỏi mô tả vấn đề, chọn nguồn hoặc để tự động. Trợ lý tìm bài hướng dẫn LIB-005 theo nội dung, tra danh mục TAX-005 khi cần mã BHXH, trả lời kèm nguồn có thể mở. Admin chọn bài được dùng và xem tình trạng cập nhật. | Mỗi kết luận có căn cứ đúng phiên bản và người hỏi mở được. Mã trùng địa bàn phải hỏi lại, mã có số 0 đầu phải giữ nguyên. Thiếu dữ liệu thì nói rõ. Nguồn bị rút, xóa hoặc mất quyền không xuất hiện trong câu trả lời, gợi ý, đoạn trích hoặc lịch sử. |
 
-Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng chung; người dùng chọn, xem, sửa rồi mới áp dụng vào trường DOC phù hợp còn trống. Chưa đưa OCR hóa đơn vào INV. Đợt này không bao gồm CRM, hồ sơ khách hàng, toàn bộ tệp MinIO, duyệt web, tra cứu luật hiện hành, tư vấn quyết toán hay tự thao tác thay người dùng. Chatbot chỉ đọc.
+OCR hỗ trợ điền mẫu từ giấy đăng ký doanh nghiệp và giấy tờ tùy thân. Chưa có OCR hóa đơn, duyệt web hay tự động nộp hồ sơ. Tệp Excel chỉ tạo sau khi người dùng xác nhận.
 
 ## Lộ trình nâng cấp chatbot · AI-002 và AI-003
 
-**Hiện trạng ngày 21/12/2026.** Đợt 1, đợt 2 và phần xuất Excel có xác nhận của đợt 3 (D3.1) đã gộp vào `main`, chờ người dùng nghiệm thu. Word/PDF chờ mẫu được duyệt. Đợt 4 đã có tra cứu theo ngày và đoạn nguồn D4.1. D4.2 hỗ trợ tùy chọn Excel và nhắc hết hiệu lực văn bản trong ứng dụng. Các đợt dùng chung mã AI-002 và AI-003 ngoài [38 chức năng MVP](../requirements/Feature-Catalog.csv).
+<details>
+<summary>Chi tiết các đợt triển khai và giới hạn kỹ thuật</summary>
 
 - **Đợt 1 (đã gộp `main`, chờ nghiệm thu):** Danh mục chức năng `AccOfficeCatalog` theo quyền, điều hướng SPA trên `/ai` và chatbot nổi, báo rõ chức năng chưa triển khai và lỗi VietQR ngoài.
 - **Đợt 2 (đã gộp `main`, chờ nghiệm thu):** Tập kết quả có cấu trúc (`ai_conversation_results`, V23), bộ lọc doanh nghiệp AND/OR/NOT, theo dõi thiếu dữ liệu/mã lỗi, thống kê tệp cá nhân theo ngày giờ Việt Nam và phần mở rộng cụ thể.
@@ -79,6 +89,8 @@ Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng 
 - **Nhắc hạn trong ứng dụng.** Tại chuông, chọn văn bản đang có hiệu lực với ngày kết thúc đã được duyệt, chọn giờ Việt Nam từ hôm nay đến hết ngày cuối. Mốc đã qua trong ngày hiện ngay. Mỗi tài khoản có một lịch cho mỗi nguồn, có thể sửa hoặc tắt. Khi trợ lý đang mở, chuông kiểm tra khi hiện lại trang và mỗi phút, hiển thị số lịch đến hạn cho đến hết ngày hiệu lực. Hệ thống kiểm tra quyền khi đọc, ẩn nguồn không còn quyền hoặc trùng hiệu lực và hủy lịch khi tắt nguồn hay đổi mốc. Chưa có nhắc hạn nộp thuế, hợp đồng hoặc gửi qua kênh bên ngoài.
 
 
+
+</details>
 
 | Đợt và mã | Đặc tả | Kết quả cần bàn giao |
 |---|---|---|
@@ -121,25 +133,28 @@ Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng 
 | D5.3 | Sau khi tra danh sách MST, hỏi “Có bao nhiêu công ty ở Hà Nội?”. | Lọc trong tập vừa tra, không gọi lại VietQR. |
 | D5.4 | Giả lập từ khóa không có kết quả hoặc tài liệu bị thu hồi. | Tra tối đa một lần nữa bằng câu gốc và kiểm tra lại nguồn. |
 
-### Tích hợp dự kiến
+### Tích hợp tra văn bản và nhắc hạn
 
 **API D4.1 đã có, cần migration V25.** `GET /api/ai/documents?date=YYYY-MM-DD` liệt kê nguồn theo ngày và quyền. `POST /api/ai/documents/review` nhận `id, version, date, phrase, consent`, giới hạn 150 ký tự, tối đa 5 đoạn, so khớp cụm từ không phân biệt dấu. Khi mở lại, gửi lại yêu cầu để kiểm tra quyền, phiên bản và ngày. Chỉ dùng bài viết hoặc tệp chung và nội bộ đã được phép, đã lập chỉ mục. Không tạo chỉ mục mới, không gọi mô hình, không lưu câu hỏi vào lịch sử. Admin xem, lưu và gỡ mốc qua GET, PUT, DELETE tại `/api/admin/ai/documents/{id}`. DELETE cần tham số `version`. Mốc duyệt gắn với phiên bản nội dung.
 
-Tận dụng luồng chat hiện có. Đợt 1 cần danh mục chức năng theo quyền và kết quả tra cứu có nguồn. Đợt 2 cần bộ lọc thống kê và tham chiếu đến tập kết quả trong hội thoại. Đợt 3 cần dịch vụ tạo và tải tệp có thời hạn. D4.2 dùng V26. GET `/api/ai/preferences` trả tùy chọn và lịch còn quyền, PUT `/api/ai/preferences/excel?enabled=true|false` bật hoặc xóa tùy chọn, PUT `/api/ai/reminders/{id}` lưu lịch với `version, deadline, remindAt`, DELETE cùng đường dẫn để tắt. Tài khoản lấy từ phiên đăng nhập. Trước khi triển khai từng đợt, xác định giới hạn số bước, thời hạn lưu, nguồn được phép và cách xử lý lỗi tương ứng.
+D4.2 dùng V26. `GET /api/ai/preferences` trả tùy chọn và lịch còn quyền. `PUT /api/ai/preferences/excel?enabled=true|false` bật hoặc xóa tùy chọn. `PUT /api/ai/reminders/{id}` lưu lịch với `version, deadline, remindAt`. Dùng DELETE cùng đường dẫn để tắt. Tài khoản lấy từ phiên đăng nhập.
 
 ## Quyền và nguồn
 
 | Tác nhân | Hỏi và xem nguồn | Quản lý |
 |---|---|---|
 | Chưa đăng nhập | Không truy cập | Không có |
-| Kế toán (USER) | Bài đã được chọn cho trợ lý và bản thân có quyền đọc, danh mục BHXH dùng chung | Xem, dừng, xóa và phản hồi trong hội thoại của mình |
-| Quản trị (ADMIN) | Cùng phạm vi nguồn thử nghiệm với Kế toán | Thêm hoặc rút bài, chạy lại cập nhật, xem lỗi và số liệu tổng hợp. Không mặc nhiên được đọc hội thoại của người khác |
+| Kế toán (USER) | Bài hướng dẫn, tệp chung được chọn và được phép đọc, danh mục BHXH | Quản lý hội thoại, tùy chọn và lịch nhắc của mình |
+| Quản trị (ADMIN) | Nguồn đã chọn mà Admin được phép đọc, kể cả tài liệu nội bộ hạn chế | Chọn hoặc rút nguồn, quản lý hiệu lực, nạp lại, xem thống kê và đặt hạn mức |
 
 **Quyền đọc và quyền đưa vào chatbot là hai điều kiện riêng.** Bài mới mặc định chưa đưa vào chatbot. Khi Admin sửa nội dung, phiên bản cũ mất hiệu lực ngay, phiên bản mới chờ chọn lại. Xóa nguồn khỏi chatbot vẫn giữ bài gốc trong thư viện. Xóa bài gốc làm mọi phiên bản mất hiệu lực. Tệp nội bộ LIB-004 bị loại cả khi người hỏi là Admin trong đợt thử này.
 
 ## Nguồn Tệp của tôi · Giai đoạn sau thử nghiệm
 
-Thử nghiệm đầu vẫn chỉ dùng LIB-005 và TAX-005. Giai đoạn sau liên kết [LIB-006 đến LIB-013](SRS-LIB-Personal.md) nếu đã duyệt chính sách xử lý dữ liệu. Mặc định tắt. Trợ lý không tự đọc toàn bộ kho của người hỏi.
+<details>
+<summary>Phương án chưa triển khai cho nội dung tệp cá nhân</summary>
+
+Hiện trợ lý có thể đếm tệp của chính người hỏi theo ngày và loại. Tính năng này chỉ dùng thông tin tệp. Các bước dưới đây là phương án tương lai nếu cho phép đọc nội dung [Tệp của tôi](SRS-LIB-Personal.md).
 
 ~~~mermaid
 flowchart TD
@@ -159,10 +174,12 @@ flowchart TD
 - Khi bỏ chọn, sửa, xóa, bàn giao hoặc khóa tài khoản, ngừng dùng nguồn cũ ngay. Ẩn câu trả lời phụ thuộc nguồn đó, hủy tóm tắt liên quan và dọn chỉ mục riêng khi không còn được phép sử dụng. Khôi phục tệp không tự cấp lại quyền AI. Người nhận bàn giao phải tự chọn nguồn. Backend phải giữ dấu vết phụ thuộc ngay cả khi citation/chunk bị mất liên kết.
 - Khi muốn hỏi trên bản sao đã công bố, cần quy trình duyệt nguồn chung riêng. Việc công bố tệp không tự biến tệp thành bài hướng dẫn LIB-005.
 
+</details>
+
 ## Màn hình và hành vi
 
 - **Trợ lý** mở từ thanh công cụ, giữ nguyên tab đang làm. Cột trái có cuộc trò chuyện mới, lịch sử riêng và xóa có xác nhận. Trên điện thoại, lịch sử mở thành ngăn riêng. Chuyển tài khoản phải xóa trạng thái giao diện cũ.
-- **Khung hỏi** có lựa chọn Tự động, Hướng dẫn hoặc BHXH. Hiện lượt còn lại, nhắc tránh nhập mật khẩu, CCCD và hồ sơ khách hàng. Enter gửi, Shift+Enter xuống dòng. Khi đang trả lời, nút gửi chuyển thành Dừng.
+- **Khung hỏi** có lựa chọn Tự động, Tài liệu nội bộ hoặc Chat thường. Hiện lượt còn lại, nhắc tránh nhập mật khẩu, CCCD và hồ sơ khách hàng. Enter gửi, Shift+Enter xuống dòng. Khi đang trả lời, nút gửi chuyển thành Dừng.
 - **Câu trả lời** có chỉ dấu đang tìm, đang trả lời, hoàn tất hoặc bị dừng. Số nguồn đặt cạnh ý tương ứng. Thẻ nguồn hiện tiêu đề, mục, ngày cập nhật hoặc địa bàn và mã. Người dùng có thể báo “Sai nguồn”, “Thiếu bước” hoặc “Đã giải quyết”. Phản hồi không tự biến thành tài liệu mới.
 - **Quản trị nguồn** hiển thị bài, phiên bản, người chọn, thời điểm và trạng thái chờ chọn, đang xử lý, sẵn sàng, lỗi hoặc đã rút. Lỗi một bài không chặn bài khác. Cho phép thử lại và xem lý do đã loại bỏ thông tin nhạy cảm.
 
@@ -194,8 +211,6 @@ flowchart TD
 
 ## Vòng đời hội thoại và hạn mức
 
-Áp dụng đề xuất từ danh mục gốc cho giới hạn câu hỏi, lịch sử riêng và thời gian lưu. Các thông số dưới đây cần được duyệt trước khi vận hành.
-
 1. Mỗi tài khoản có hạn mức riêng theo ngày Việt Nam, dùng chung giữa trang AI, cửa sổ nổi và tất cả thiết bị. Xem [quy tắc tính lượt và token](#han-muc-ai).
 2. Khi cuộc trò chuyện dài, tóm tắt chủ đề và lựa chọn của người dùng, giữ các lượt gần nhất trong giới hạn mô hình. Mỗi câu hỏi vẫn tra nguồn lại. Lịch sử, bản tóm tắt và câu trả lời trước không phải bằng chứng nghiệp vụ.
 3. Xóa thủ công làm hội thoại không còn truy cập được ngay. Dọn hội thoại không hoạt động quá 180 ngày, gồm cả tóm tắt và trích dẫn đi kèm. Không dùng nội dung chat để huấn luyện. Chốt riêng thời gian lưu của bản sao lưu và nhà cung cấp trước khi dùng dữ liệu thật.
@@ -204,7 +219,7 @@ flowchart TD
 
 ## Hạn mức lượt hỏi và token theo ngày
 
-**Phạm vi đích của AI-001, AI-002 và AI-003, ngoài 38 chức năng MVP.** Admin đặt [mức mặc định và ngoại lệ](SRS-ADM.md#quan-tri-han-muc-ai). Mức chung là số lượt **mỗi tài khoản** được dùng. Khi một người hết lượt, những người khác vẫn dùng phần của họ. Admin cũng chịu hạn mức khi sử dụng trợ lý.
+Admin đặt [mức mặc định và ngoại lệ](SRS-ADM.md#quan-tri-han-muc-ai). Mức chung là số lượt **mỗi tài khoản** được dùng. Khi một người hết lượt, những người khác vẫn dùng phần của họ. Admin cũng chịu hạn mức khi sử dụng trợ lý.
 
 ### Một lượt được tính thế nào?
 
@@ -228,7 +243,7 @@ Các hàng mô tả từng tình huống độc lập. Ví dụ, người dùng 
 3. Mất kết nối không tự tạo yêu cầu mới. Máy chủ đối soát yêu cầu dang dở khi hết thời gian chờ, chốt hoặc hoàn đúng một lần. Yêu cầu qua nửa đêm vẫn ghi vào ngày đã giữ lượt. Lúc 00:00 bắt đầu ngày mới, không cộng dồn lượt dư.
 4. Hai giao diện hiển thị rõ “Còn X/Y lượt hỏi hôm nay”, số đang xử lý và thời điểm làm mới. Cập nhật khi gửi, khi kết thúc và khi quay lại tab. Khi hết lượt, giữ bản nháp, cho đọc lịch sử, giải thích lý do và giờ mở lại. Nếu Admin tắt quyền hoặc đặt 0, hướng dẫn liên hệ Admin thay vì hẹn ngày mai.
 
-### Ngân sách token chat · Dự kiến
+### Ngân sách token chat
 
 - Hạn mức lượt và ngân sách token được kiểm tra độc lập. Một tin chỉ dùng một lượt nhưng cộng token đầu vào và đầu ra của **tất cả** lần gọi mô hình chat cho tin đó, gồm chọn công cụ, tóm tắt, thử lại và tạo câu trả lời. Không cộng hai lần khi nhà cung cấp trả cả tổng và chi tiết. OCR và lập chỉ mục nền nằm ngoài ngân sách token chat.
 - Trước từng lần gọi, giữ phần dự kiến cho đầu vào và đầu ra tối đa, kể cả khi nhiều hội thoại chạy đồng thời. Nếu không đủ, dừng trước lần gọi đó và hoàn lượt nếu chưa trả nội dung. Một thao tác hoàn toàn tại chỗ vẫn dùng được khi còn lượt hỏi và không cần gọi mô hình.
@@ -248,29 +263,30 @@ Các hàng mô tả từng tình huống độc lập. Ví dụ, người dùng 
 
 ## Hiện trạng và API
 
-**Hạn mức hiện có.** Backend đọc mức ngày từ môi trường, có bộ đếm lượt và API xem mức sử dụng của chính mình `GET /api/ai/usage`. Admin đã có màn hình đặt mức riêng cho chat và OCR. [SRS-ADM](SRS-ADM.md#quan-tri-han-muc-ai) ghi rõ lỗi kế thừa và phần cấu hình còn thiếu.
+<details>
+<summary>Đường dẫn tích hợp và xử lý lỗi</summary>
 
-**Dự kiến bổ sung.** Trả thời điểm làm mới, mức token, số đã dùng và đang giữ. Phân biệt hết lượt chat, hết lượt OCR và thiếu token khi trả 429 hoặc sự kiện lỗi cuối luồng. Trả 403 khi tài khoản bị tắt AI. Chưa nghiệm thu toàn bộ quy tắc T1–T6.
+Mỗi thao tác dùng tài khoản từ phiên đăng nhập. Hạn mức chung, ngoại lệ và xem trước tác động được mô tả tại [Quản trị](SRS-ADM.md#quan-tri-han-muc-ai). Các tình huống T1–T6 vẫn chờ người dùng nghiệm thu.
 
-**Đã có trước AI Core** các API đọc bài `GET /api/articles/search`, `GET /api/articles/{id}`, danh sách tỉnh `GET /api/tax/bhxh/provinces` và địa bàn `GET /api/tax/bhxh?province=…`. Nhánh PROMPT 04 hiện bổ sung dịch vụ hội thoại, OCR, usage/quota và RAG như ghi ở [AI-Core-Architecture](../architecture/AI-Core-Architecture.md). Các endpoint thực tế chưa đồng nhất hoàn toàn với bảng đề xuất cũ bên dưới; khi tích hợp dùng endpoint map trong tài liệu kiến trúc.
-
-**Bảng API dưới đây là đề xuất ban đầu, chưa phải danh sách route hiện hành.** Backend lấy tài khoản và vai trò từ phiên xác thực. Client không truyền quyền, nội dung nguồn hay câu lệnh hệ thống.
-
-| Phương thức và đường dẫn | Mục đích |
+| Đường dẫn hiện có | Mục đích |
 |---|---|
-| `POST /api/ai/conversations`, `GET /api/ai/conversations` | Tạo, liệt kê lịch sử riêng có phân trang và hạn mức |
-| `GET /api/ai/conversations/{id}`, `DELETE /api/ai/conversations/{id}` | Đọc hoặc xóa theo chủ sở hữu |
-| `POST /api/ai/conversations/{id}/messages` | Nhận `requestId, question, scope`. Trả luồng sự kiện `status, answer, sources, done, error`. Mỗi phần trả lời đã kiểm tra có mã nguồn tương ứng |
-| `POST /api/ai/messages/{id}/stop`, `POST /api/ai/messages/{id}/feedback` | Dừng sinh hoặc gửi phản hồi cho tin của mình |
-| `GET /api/ai/messages/{id}/sources/{ref}` | Kiểm tra lại chủ sở hữu, quyền và phiên bản rồi mở đúng nguồn |
-| `GET /api/admin/ai/sources`, `PUT /api/admin/ai/sources/articles/{id}` | Xem tình trạng, chọn hoặc rút đúng phiên bản bài |
-| `POST /api/admin/ai/sources/articles/{id}/reindex` | Thử lại tác vụ cập nhật phiên bản đã chọn |
+| `POST /api/ai/ocr` | Nhận giấy tờ để trích xuất sau xác nhận. |
+| `GET /api/ai/usage` | Xem mức ngày, phần đã dùng, đang giữ và thời điểm đặt lại. |
+| `GET, POST /api/ai/conversations` | Liệt kê hoặc tạo cuộc trò chuyện. |
+| `GET /api/ai/conversations/{id}/messages` · `PATCH, DELETE /api/ai/conversations/{id}` | Đọc tin, đổi tên hoặc xóa cuộc trò chuyện của mình. |
+| `POST /api/ai/chat/stream` · `POST /api/ai/chat/stop` | Gửi câu hỏi hoặc dừng trả lời. |
+| `GET /api/ai/knowledge/{messageId}/{citation}` | Mở nguồn sau khi kiểm tra lại quyền và phiên bản. |
+| `GET /api/ai/conversations/{id}/exports` | Liệt kê kết quả xuất trong hội thoại. |
+| `POST /api/ai/exports/{exportId}/confirm` · `POST /api/ai/exports/{exportId}/cancel` · `GET /api/ai/exports/{exportId}/download` | Xác nhận, hủy hoặc tải Excel còn hạn. |
+| `GET /api/admin/ai/knowledge` · `PUT /api/admin/ai/knowledge/{sourceType}/{sourceRef}` · `POST /api/admin/ai/knowledge/{sourceType}/{sourceRef}/reindex` | Admin xem, chọn, rút hoặc nạp lại nguồn. |
 
 Khi câu trả lời sử dụng lịch sử hoặc summary có nguồn, câu trả lời mới kế thừa provenance của các message thực tế đã đưa vào Gateway. Revoke/delete một nguồn làm vô hiệu hóa đệ quy nội dung kế thừa; bật lại nguồn không phục hồi các câu trả lời cũ. Đây là kiểm tra phía backend và áp dụng cả khi người dùng tắt RAG.
 
-Hợp đồng streaming gồm `delta`, `done`, `error`, `duplicate`, `stopped` và `source_invalidated`. Sau `source_invalidated`, client xóa nội dung tạm và đồng bộ lịch sử; backend không lưu câu trả lời đó dưới trạng thái thành công.
+Các sự kiện trong luồng trả lời gồm `route`, `export`, `delta`, `done`, `error`, `duplicate`, `stopped` và `source_invalidated`. Sau `source_invalidated`, client xóa nội dung tạm và đồng bộ lịch sử; backend không lưu câu trả lời đó dưới trạng thái thành công.
 
 Trước khi mở luồng, trả 400 nếu dữ liệu sai, 401 nếu hết phiên, 403 nếu thiếu quyền quản trị, 404 nếu không tìm thấy hoặc không sở hữu cuộc trò chuyện, 429 nếu hết lượt. Khi luồng đã mở, phát sự kiện lỗi cuối cùng kèm mã yêu cầu để truy vết. Không tự gửi lại câu hỏi khi kết nối bị ngắt.
+
+</details>
 
 ## Những quyết định cần chốt trước khi thử với dữ liệu thật
 

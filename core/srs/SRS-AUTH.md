@@ -19,8 +19,6 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 Các luồng đã có trên API/giao diện, đang chờ người dùng check. Nút đăng nhập nhanh dev gọi cùng API bằng tài khoản đã cấu hình.
 
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
-
 ## Luồng đăng nhập
 
 ```mermaid

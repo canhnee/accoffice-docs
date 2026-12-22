@@ -12,20 +12,17 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 |---|---|---|
 | ADM-001 | **Quản lý người dùng**<br>Admin cấp tài khoản cho nhân viên mới bằng tên đăng nhập, họ tên, email tùy chọn, mật khẩu ban đầu và vai trò Admin/Kế toán. Khi nhân viên đổi nhiệm vụ, Admin sửa hồ sơ hoặc quyền. Khi ngừng sử dụng, Admin khóa tài khoản và có thể mở lại sau. Khóa hoặc đổi quyền sẽ thu hồi phiên cũ. | Tài khoản mới đăng nhập được theo đúng vai trò. Tên/email trùng bị từ chối. Admin không tự khóa hoặc tự hạ quyền chính mình. Khóa tài khoản chặn đăng nhập, đổi quyền áp dụng ở phiên mới và có nhật ký. |
 | ADM-003 | **Tra cứu nhật ký**<br>Admin xem ai đã thao tác gì và vào lúc nào để truy vết thay đổi. Có thể lọc theo tài khoản, hành động và khoảng ngày, mở chi tiết rồi chuyển trang kết quả. Ví dụ khi cấu hình hoặc tài khoản bị đổi, Admin tìm hoạt động tương ứng để xem người thực hiện và nội dung trước/sau. | Kết quả mới nhất trước, có người thực hiện, thời điểm giờ Việt Nam, hành động, IP và chi tiết. Các bộ lọc/phân trang trả đúng kết quả. UI chỉ cho đọc, không có thao tác sửa/xóa nhật ký hoặc hiển thị bí mật. |
-| ADM-005 | **Cấu hình dùng chung**<br>Admin quản lý ba nhóm tham số. VAT mặc định là mức chọn sẵn khi mở công cụ tính, người dùng vẫn chọn lại cho công việc cụ thể. Bảng giá gồm tên gói dịch vụ và giá VND, dự kiến dùng trong VAT chênh và hợp đồng. Pháp nhân bên A gồm tên công ty, MST và địa chỉ của bên đứng tên hợp đồng. Admin thêm/sửa/xóa dòng rồi lưu để các công cụ liên quan dùng chung. | Dữ liệu hợp lệ lưu đủ và mở lại vẫn còn, dữ liệu sai từ chối cả lần lưu. Đổi VAT rồi mở trang Thuế nhận mức mặc định mới. Bảng giá/pháp nhân hiện mới lưu cấu hình, việc tự điền hợp đồng và tính VAT chênh sẽ nghiệm thu ở DOC/TAX. |
+| ADM-005 | **Cấu hình dùng chung**<br>Admin quản lý ba nhóm tham số. VAT mặc định là mức chọn sẵn khi mở công cụ tính, người dùng vẫn chọn lại cho công việc cụ thể. Bảng giá gồm tên gói dịch vụ và giá VND, dùng trong VAT chênh và hợp đồng. Pháp nhân bên A gồm tên công ty, MST và địa chỉ của bên đứng tên hợp đồng. Admin thêm/sửa/xóa dòng rồi lưu để các công cụ liên quan dùng chung. | Dữ liệu hợp lệ lưu đủ và mở lại vẫn còn, dữ liệu sai từ chối cả lần lưu. Đổi VAT rồi mở trang Thuế nhận mức mặc định mới. Đổi giá rồi mở phép tính hoặc hợp đồng mới để kiểm tra. Đối chiếu tên, MST và địa chỉ bên A trên hợp đồng. |
 
 ## Hiện trạng triển khai
 
-Ba thẻ đã có API và giao diện. VAT mặc định đã nối với trang Thuế. Bảng giá và pháp nhân hiện lưu cấu hình, sẽ được nối vào TAX-003 và DOC-005.
-
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
+Admin quản lý tài khoản, nhật ký và cấu hình dùng chung. Bảng giá gói được dùng tại TAX-003 và DOC-005. Chọn pháp nhân bên A khi lập hợp đồng. Các phần mở rộng về lưu trữ và hạn mức AI có quy tắc riêng bên dưới.
 
 ## Giải thích các nhóm cấu hình
 
 - VAT mặc định là mức chọn sẵn khi mở công cụ VAT. Người dùng vẫn chọn lại cho phép tính đang làm.
-- Bảng giá gói gồm tên gói dịch vụ và giá VND, dự kiến giúp chọn giá khi tính VAT chênh hoặc lập hợp đồng.
+- Bảng giá gói gồm tên gói dịch vụ và giá VND, giúp chọn giá khi tính VAT chênh hoặc lập hợp đồng.
 - Pháp nhân bên A là thông tin công ty đứng tên một bên trong hợp đồng, gồm tên, MST và địa chỉ.
-- Hiện bảng giá và pháp nhân mới lưu dữ liệu. Cần engine TAX/DOC để tự điền vào phép tính hoặc hợp đồng.
 
 ## Ví dụ sử dụng
 
@@ -59,7 +56,7 @@ flowchart TD
 - Ghi thay đổi cấu hình và hồ sơ trước/sau, không ghi bí mật. Cấu hình dev dùng admin/admin123 và khôi phục tài khoản khi DEV_LOGIN_ENABLED=true. Khi tắt cờ dev, chỉ tạo quản trị đầu tiên từ biến môi trường nếu bảng users trống và áp dụng kiểm tra mật khẩu thông thường.
 
 
-## Quản trị lưu trữ · Dự kiến sau MVP
+## Quản trị lưu trữ ngoài MVP
 
 Theo [Tệp của tôi](SRS-LIB-Personal.md), Admin xem dung lượng và điều chỉnh hạn mức (LIB-008), xét đề xuất công bố (LIB-012) và bàn giao (LIB-013). Màn hình tài khoản không hiển thị tên hay nội dung tệp riêng. Nhật ký ghi cả việc đổi hạn mức, hỗ trợ, phê duyệt và bàn giao.
 
@@ -83,15 +80,7 @@ Khóa tài khoản có hiệu lực ngay cả khi chưa có người nhận ho�
 
 **Phạm vi mở rộng ngoài MVP.** Admin mở mục AI trong trang quản trị để phân bổ số lượt hỏi chat, lượt OCR và ngân sách token chat mỗi ngày. Kế toán chỉ xem mức sử dụng của mình. Áp dụng [quy tắc tính lượt và token](SRS-AI.md#han-muc-ai) cho cả Admin và Kế toán.
 
-### Hiện trạng và phần cần hoàn thiện
-
-| Hạng mục | Đã có | Cần triển khai |
-|---|---|---|
-| Mặc định cho mỗi tài khoản | Backend đọc `AI_DAILY_CHAT_LIMIT` và `AI_DAILY_OCR_LIMIT`. Giá trị dự phòng trong mã là 100 lượt hỏi và 25 lượt OCR mỗi ngày. | Admin chỉnh trên giao diện, lưu vào cơ sở dữ liệu và xem nguồn cấu hình đang áp dụng. |
-| Riêng từng tài khoản | Chọn tài khoản, đặt Chat/ngày, OCR/ngày và bật hoặc tắt AI. | Sửa lỗi kế thừa, hiển thị mức thực tế và thêm thao tác khôi phục mặc định. |
-| Theo dõi | Có thống kê sử dụng theo tài khoản và ngày. | Giới hạn token chat, cảnh báo chênh lệch, hiển thị lượt đang giữ và nhật ký thay đổi chính sách. |
-
-**Lỗi cần sửa trước nghiệm thu.** Khi đã có bản ghi riêng, `AiUsageService` đọc trường trống bằng `getLong()` nên có thể nhận 0. Ví dụ, chỉ sửa OCR có thể làm mất lượt chat. API quản trị, bộ đếm và bước kiểm tra trước khi gửi phải cùng phân biệt giá trị trống với số 0.
+Admin đặt mức chung cho từng tài khoản, xem trước số người chịu tác động và có thể đặt ngoại lệ theo từng chỉ tiêu. Khi kiểm tra kế thừa, chỉ đổi mức OCR của một tài khoản, sau đó kiểm tra lượt chat vẫn theo mặc định. Để trống và nhập 0 có ý nghĩa khác nhau.
 
 ### Thao tác của Admin và tiêu chí nghiệm thu
 
@@ -139,8 +128,8 @@ Tiếp tục giảm mức riêng của B xuống 5. B còn 0 lượt. Khôi ph�
 
 ### API quản trị AI
 
-- **Đã có** `GET` và `PUT /api/admin/ai/quotas/{userId}` cho mức riêng, `GET /api/admin/ai/usage` cho thống kê. Hai trường lượt hiện tại là `chatDailyLimit` và `ocrDailyLimit`. Gửi `null` để kế thừa, gửi 0 để chặn.
-- **Dự kiến** `GET` và `PUT /api/admin/ai/quotas/defaults` cho mức chung. Bổ sung `chatDailyTokenLimit`, nguồn từng mức, giá trị hiệu lực, phiên bản cấu hình và số người chịu tác động khi xem trước. Khôi phục dùng API lưu mức riêng, gửi cả ba trường hạn mức là `null` và giữ nguyên `enabled`. Từ chối phiên bản cũ với 409. Lưu thay đổi và nhật ký thành công trong cùng giao dịch.
+- `GET` và `PUT /api/admin/ai/quotas/defaults` đọc và lưu mức chung. `POST /api/admin/ai/quotas/defaults/preview` tính phạm vi tác động trước khi lưu.
+- `GET` và `PUT /api/admin/ai/quotas/{userId}` đọc và lưu ngoại lệ. Ba chỉ tiêu là `chatDailyLimit`, `ocrDailyLimit` và `chatDailyTokenLimit`. Khôi phục mặc định bằng cách gửi cả ba giá trị `null` và giữ nguyên `enabled`. Phiên bản cũ bị từ chối với 409. Xem thống kê tại `GET /api/admin/ai/usage`.
 
 ## Giao tiếp API
 

@@ -1,12 +1,12 @@
 # LIB mở rộng · Tệp của tôi
 
-**17/12/2026 · Đề xuất ngoài MVP · Đã triển khai đợt 02B (`V7–V9`), chờ người dùng nghiệm thu** (`app.storage.auto-purge-enabled: false` mặc định khi chưa chốt chính sách xóa tự động)
+**Mở rộng ngoài 38 chức năng MVP · Chờ người dùng nghiệm thu.** Dọn tự động mặc định tắt khi chưa chốt chính sách xóa.
 
 [Kho hiện tại](SRS-LIB.md) · [Tổng quan](SRS-Overview.md) · [Kịch bản nghiệm thu](../testing/Acceptance-Personal.md) · [Chatbot](SRS-AI.md)
 
 ## Ranh giới với AI/RAG
 
-Trong phạm vi AI Core hiện tại, RAG chỉ nhận bài hướng dẫn LIB-005 mà Admin chủ động bật sử dụng. Tệp cá nhân, bản nháp, tệp tạm, thùng rác và tài liệu của người khác đều không tự động lập chỉ mục. Luồng xin đồng ý theo từng tệp và tích hợp quyền LIB-006 vào RAG chưa được triển khai; không gửi tài liệu cá nhân sang Gateway.
+Trợ lý có thể đếm tệp của người hỏi nhưng không tự đọc nội dung kho cá nhân, bản nháp, tệp tạm hoặc thùng rác. Khi tìm theo nội dung, chỉ dùng bài hướng dẫn hoặc tệp chung, nội bộ đã được Admin chọn và người hỏi có quyền đọc. Xem [quyền và nguồn](SRS-AI.md#quyền-và-nguồn).
 
 ## 1. Khi nào lưu ở đâu?
 
@@ -55,7 +55,7 @@ Quản trị → Lưu trữ
 
 ## 3. Đặc tả nghiệp vụ
 
-Các mã dưới đây là đề xuất nối tiếp LIB-005. P0, P1, P2 là thứ tự triển khai dự kiến trong phần mở rộng. [Danh mục MVP](../requirements/Feature-Catalog.csv) vẫn có 38 mã.
+LIB-006 đến LIB-013 được theo dõi riêng với [danh mục MVP](../requirements/Feature-Catalog.csv). P0, P1 và P2 biểu thị mức ưu tiên trong thiết kế ban đầu.
 
 | Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
@@ -133,6 +133,9 @@ Dung lượng có thể lưu = tối đa giữa 0 và (hạn mức − tổng by
 
 ## 6. Cách lưu trên MinIO và PostgreSQL
 
+<details>
+<summary>Thiết kế lưu trữ cho nhóm kỹ thuật</summary>
+
 Giữ bucket cấu hình hiện tại, mặc định `accoffice-files`. Phần bên dưới là tiền tố khóa đối tượng. Không cần tạo bucket cho từng tài khoản hoặc di chuyển dữ liệu đang chạy. Kho chung và nội bộ hiện dùng metadata phân quyền trên cùng vùng `library/`.
 
 ~~~text
@@ -188,6 +191,8 @@ sequenceDiagram
 
 Yêu cầu hoàn tất lặp lại trả đúng bản đã tạo. Khi sai kích thước hoặc hết quyền, không công bố tệp. Nếu đã chép đối tượng nhưng giao dịch thất bại, ghi nhận để đối soát và dọn bản mồ côi. Với tệp cá nhân, đề xuất xem và tải qua backend để kiểm tra quyền trên từng yêu cầu. Không mở bucket công khai.
 
+</details>
+
 ## 7. Công bố và bàn giao
 
 ~~~mermaid
@@ -209,9 +214,12 @@ flowchart TD
 - **Bàn giao** chuyển quyền từng tệp. Đặt bản đích trong “Được bàn giao” của người nhận, giữ đường dẫn tương đối và xử lý trùng tên. Chỉ chuyển quyền sau khi xác minh bản đích. Hủy liên kết nguồn AI, yêu cầu công bố đang chờ và quyền truy cập cũ. Khi một số tệp lỗi, liệt kê thành công và thất bại, chỉ thử lại mục lỗi.
 - **Khóa tài khoản** thu hồi phiên ngay, dừng tải dở và ngăn tạo yêu cầu mới. Không tự xóa kho hay chuyển quyền cho người khác. Nếu còn tệp công việc, cần bàn giao hoặc quyết định lưu giữ trước khi xóa tài khoản vĩnh viễn.
 
-## 8. API dự kiến
+## 8. API kho cá nhân
 
-API kho chung đang có tại [SRS-LIB](SRS-LIB.md#api). Các đường dẫn sau là đề xuất riêng, chưa có endpoint triển khai.
+<details>
+<summary>Đường dẫn tích hợp và mã lỗi</summary>
+
+API kho chung đang có tại [SRS-LIB](SRS-LIB.md#api). Các đường dẫn dưới đây áp dụng cho kho cá nhân và quản trị lưu trữ.
 
 | Phương thức và đường dẫn | Kết quả và quyền |
 |---|---|
@@ -221,12 +229,16 @@ API kho chung đang có tại [SRS-LIB](SRS-LIB.md#api). Các đường dẫn sa
 | `GET /api/me/files/{id}/content`, `PATCH /api/me/files/{id}` | Xem, tải, đổi tên hoặc đổi thư mục của tệp đang hoạt động |
 | `POST /api/me/trash`, `POST /api/me/trash/{id}/restore` | Đưa tệp hoặc cây thư mục vào thùng rác và khôi phục |
 | `POST /api/me/cleanup/preview`, `POST /api/me/cleanup/confirm` | Trả phạm vi, số byte và mã xác nhận có hạn gắn với chủ kho, danh sách và phiên bản. Nếu phạm vi thay đổi, yêu cầu xem lại |
+| `POST /api/me/drafts`, `GET /api/me/drafts/{id}` | Lưu và mở bản nháp biểu mẫu |
+| `POST /api/me/files/save-result` | Lưu tệp kết quả từ công cụ |
 | `POST /api/me/publications`, `DELETE /api/me/publications/{id}` | Gửi hoặc rút yêu cầu công bố |
 | `GET /api/admin/storage`, `PUT /api/admin/storage/{userId}/quota` | Thống kê và đặt hạn mức, không trả nội dung tệp |
 | `POST /api/admin/storage/publications/{id}/decision` | Xét duyệt đúng phiên bản được gửi |
 | `POST /api/admin/storage/transfers/preview`, `POST /api/admin/storage/transfers/confirm` | Xem trước và xác nhận bàn giao có kiểm tra lại quyền và hạn mức |
 
-Phiên hết hạn trả 401, thiếu quyền quản trị trả 403, không tìm thấy hoặc không sở hữu tệp trả cùng lỗi 404. Xung đột phiên bản, hạn mức hoặc trạng thái trả 409 kèm mã nguyên nhân phù hợp với người có quyền. API hỗ trợ đặc biệt và API lưu nháp có cấu trúc cần được chốt riêng trước khi triển khai.
+Phiên hết hạn trả 401, thiếu quyền quản trị trả 403, không tìm thấy hoặc không sở hữu tệp trả cùng lỗi 404. Xung đột phiên bản, hạn mức hoặc trạng thái trả 409 kèm mã nguyên nhân phù hợp với người có quyền. Quyền hỗ trợ cần được kiểm tra riêng theo tài khoản và phạm vi được cấp.
+
+</details>
 
 ## 9. Điểm cần chốt
 

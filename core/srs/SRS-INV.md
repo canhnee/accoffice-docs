@@ -20,8 +20,6 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 - **INV-004 (Album mẫu hóa đơn và báo giá):** Đã triển khai đầy đủ Backend (`V10__invoice_album.sql`, `/api/einvoice/album`, lưu trữ ảnh/PDF báo giá qua `MinioStorageAdapter`, ghi nhật ký `ActivityEvent`) và Frontend (`EInvoicePage.tsx`: lọc theo 5 nhà cung cấp `VNPT`, `Viettel`, `BKAV`, `MISA`, `Softdreams`, lọc nhóm mẫu động, tìm kiếm, xem ảnh thumbnail/lightbox qua `blob:` URL, tải PDF báo giá và modal thêm/sửa/xóa cho `ADMIN`).
 - **INV-001 đến INV-003:** `INV-001` mới có endpoint mẫu `GET /api/einvoice/tk01` trả `READY_TO_IMPLEMENT`. Chưa có kết nối MS-Invoice hay API chính thức; giao diện hiển thị rõ trạng thái chờ cấu hình/kết nối từ nhà cung cấp (không gọi giả lập).
 
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
-
 ## Luồng nghiệp vụ
 
 ```mermaid

@@ -1,10 +1,10 @@
 # DOC · Tạo phiếu và hợp đồng từ Word
 
-## Tích hợp OCR trong PROMPT 04
+## Điền biểu mẫu từ giấy tờ
 
 DOC gọi API OCR chung `/api/ai/ocr` cho giấy đăng ký doanh nghiệp hoặc giấy tờ tùy thân. Route tương thích `/api/templates/ocr-dkkd` vẫn được giữ cho client cũ. Người dùng phải chọn loại giấy tờ và xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống phù hợp. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
 
-OCR giấy tờ tùy thân ánh xạ tên, số định danh, ngày/nơi cấp, ngày sinh, địa chỉ thường trú, điện thoại và email khi mẫu DOC có trường tương ứng. Tên doanh nghiệp, mã số thuế và chức vụ để trống nếu không thuộc loại giấy tờ hoặc không đọc được. Chưa có API key thật để xác minh nhà cung cấp; chưa chạy E2E trong đợt này.
+OCR giấy tờ tùy thân ánh xạ tên, số định danh, ngày/nơi cấp, ngày sinh, địa chỉ thường trú, điện thoại và email khi mẫu DOC có trường tương ứng. Tên doanh nghiệp, mã số thuế và chức vụ để trống nếu không thuộc loại giấy tờ hoặc không đọc được. Đã thử nhận dạng ảnh mẫu. Cần đối chiếu kết quả trên giấy tờ nghiệp vụ được phép sử dụng.
 
 [Phạm vi MVP](SRS-Overview.md) · [Danh mục chức năng](../requirements/Feature-Catalog.csv)
 
@@ -25,7 +25,7 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ## Hiện trạng triển khai
 
-Đã hoàn thiện đầy đủ luồng nghiệp vụ `DOC-001` đến `DOC-006` gồm backend lưu trữ mẫu trên MinIO/PostgreSQL và giao diện `Workspace.tsx` + `docxEngine.ts` + `word.ts` + `Preview.tsx` trên trình duyệt. Trạng thái nghiệm thu được theo dõi trong báo cáo tiến độ. Chỉ chuyển `đã check` khi người dùng xác nhận đợt test theo quy ước workspace.
+DOC-001 đến DOC-006 đã có luồng quản lý mẫu, điền phiếu, lập hợp đồng, xem trước và xuất. Phân biệt bản nháp có thể sửa với DOCX đã xuất. Ký trực tiếp trên phiếu vẫn chờ tích hợp đối tác.
 
 ## Luồng nghiệp vụ
 
@@ -44,7 +44,7 @@ flowchart LR
     Preview --> Sign[Chuyển ký khi đã tích hợp]
 ```
 
-## Lưu nháp và kết quả · Dự kiến sau MVP
+## Lưu nháp và kết quả
 
 Trong DOC-004 và DOC-005, **Lưu nháp** lưu các trường, lựa chọn, dòng dịch vụ, giá đã nhập, pháp nhân và phiên bản mẫu trong [Tệp của tôi](SRS-LIB-Personal.md) theo LIB-011. Khi mở lại, không tự thay giá bằng bảng giá mới. Nếu mẫu bị rút hoặc người dùng mất quyền, báo cần chọn mẫu hợp lệ và kiểm tra lại trước khi xuất. Không thay đổi mẫu gốc.
 

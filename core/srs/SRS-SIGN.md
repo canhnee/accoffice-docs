@@ -23,8 +23,6 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 - **SIGN-003 đến SIGN-007 (Công cụ PDF):** Đã triển khai xử lý tại trình duyệt và lưu lịch sử thao tác metadata-only (`/api/signing/history`). Trong đó `SIGN-003` (Ghép PDF) đã hỗ trợ kéo-thả sắp xếp thứ tự tệp bằng HTML5 drag-and-drop song song với các nút Lên/Xuống; `SIGN-007` hỗ trợ `.docx` qua In / Lưu PDF A4.
 - **SIGN-001 và SIGN-002 (Ký số):** Chưa tích hợp dịch vụ ký số hay USB Token; nhà cung cấp ký và giải pháp chuyển `.doc`/`.odt` trực tiếp cần được xác định khi triển khai.
 
-Các đặc tả nghiệp vụ cho phần chưa triển khai là cơ sở trao đổi và phát triển, trạng thái thực hiện được ghi riêng trong báo cáo tiến độ. Chỉ chuyển đã check khi người dùng xác nhận đợt test theo quy ước workspace.
-
 ## Luồng nghiệp vụ
 
 ```mermaid
@@ -42,11 +40,11 @@ flowchart TD
     State -->|Lỗi hoặc hủy| Error[Báo lỗi và giữ bản chưa ký]
 ```
 
-## Lưu kết quả · Dự kiến sau MVP
+## Lưu kết quả
 
 Với SIGN-003 đến SIGN-006, người dùng có thể chọn lưu PDF, ảnh hoặc ZIP đã tạo vào [Tệp của tôi](SRS-LIB-Personal.md) qua LIB-011. Tải xuống thông thường vẫn xử lý trên máy. Chỉ gửi đầu ra được chọn. SIGN-007 dùng hộp thoại in nên không tự lấy được PDF đã lưu trên máy.
 
-Với SIGN-001 và SIGN-002, khi có kết quả ký thành công, người khởi tạo đã đăng nhập và có quyền nhận tệp được chọn lưu nguyên bản PDF đã ký. Không chuyển đổi lại, nén hoặc cấp quyền kho cho khách nhận liên kết. Lỗi ký hay hủy không được tạo bản mang nhãn đã ký.
+**Dự kiến sau khi tích hợp ký số.** Với SIGN-001 và SIGN-002, khi có kết quả ký thành công, người khởi tạo đã đăng nhập và có quyền nhận tệp được chọn lưu nguyên bản PDF đã ký. Không chuyển đổi lại, nén hoặc cấp quyền kho cho khách nhận liên kết. Lỗi ký hay hủy không được tạo bản mang nhãn đã ký.
 
 ## Các điểm cần làm rõ khi triển khai
 

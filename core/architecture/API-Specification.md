@@ -72,7 +72,7 @@ Tài liệu tổng hợp **toàn bộ API hiện tại** (tách bạch giữa co
 | `PUT /api/templates/{id}` | Sửa tên, loại, nhà cung cấp, `fields_json` của mẫu (không cần upload lại `.docx`) | `ADMIN` | `{ name, category: FORM\|CONTRACT, provider, fields[] }` (validate key duy nhất, cấm tên biến hệ thống) | `200` `Template`, `400`, `403`, `404` |
 | `DELETE /api/templates/{id}` | Xóa mẫu Word & đưa object MinIO vào `library_cleanup` | `ADMIN` | Path `id` | `200` `null`, `403`, `404` |
 
-### 2.2. Nền tảng Lưu trữ cá nhân (`LIB-006..013`) — Thống nhất theo [SRS-LIB-Personal.md](../srs/SRS-LIB-Personal.md#8-api-dự-kiến)
+### 2.2. Nền tảng Lưu trữ cá nhân (`LIB-006..013`) — Thống nhất theo [SRS-LIB-Personal.md](../srs/SRS-LIB-Personal.md#8-api-kho-cá-nhân)
 
 **Quy ước chung kho cá nhân:**
 - Phiên hết hạn trả `401`; thiếu quyền quản trị trả `403`; không tìm thấy hoặc không sở hữu tệp/thư mục trả **cùng mã `404`** (chống lộ ID).
