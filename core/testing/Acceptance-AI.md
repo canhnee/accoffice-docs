@@ -1,5 +1,16 @@
 # Nghiệm thu thử nghiệm chatbot và RAG
 
+## Đợt 5 · Kiểm tra trên trang AI và cửa sổ nổi
+
+Dùng tài khoản thử có tệp Word và PDF tải ở hai ngày khác nhau. Mở cuộc trò chuyện mới ở chế độ Tự động. So sánh số liệu với Tệp của tôi và đồng hồ lượt hỏi trên giao diện. Các ca dưới đây chờ người dùng nghiệm thu.
+
+| Ca | Đặc tả | Kết quả cần thấy |
+|---|---|---|
+| D5.1 | Hỏi “Tôi lưu được mấy tài liệu rồi?”, “Còn PDF?”, “Hôm qua thì sao?”, “Thế Word?”. Sau đó hỏi lại ở cuộc mới. | Từng câu hiển thị đúng phạm vi, không cộng kho chung, tệp tạm hay thùng rác. Đổi cuộc không giữ bộ lọc. |
+| D5.2 | Hỏi lượt chat, OCR, thử hỏi số liệu tháng này hoặc của Admin. | Mỗi lượt hỏi hợp lệ trừ một lượt chat. Chỉ hiện dữ liệu hôm nay của chính mình, nêu giới hạn khi vượt phạm vi. |
+| D5.3 | Tra nhiều MST có địa chỉ khác nhau, hỏi “Có bao nhiêu công ty ở Hà Nội?”, yêu cầu xuất tập vừa lọc. | Danh sách chỉ có các dòng đúng địa chỉ. Vẫn cần xác nhận trước khi tạo Excel. |
+| D5.4 | Hỏi về quy trình tạm ứng, thử thu hồi nguồn rồi hỏi lại. So sánh với chế độ Chat thường. | Có căn cứ mới trích dẫn. Không trả lại đoạn đã thu hồi. Chat thường không tra cứu mới. |
+
 ## Kiểm thử Đợt 3 · Bộ điều phối công cụ và xuất Excel (D3.1) · 21/12/2026
 
 | Ca | Kết quả kiểm thử kỹ thuật | Trạng thái |

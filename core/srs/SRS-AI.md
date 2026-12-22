@@ -17,7 +17,7 @@ Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. 
 ### Cách chọn công cụ
 
 - Với MST, CCCD, mã BHXH, số tiền và thuế suất, backend lấy giá trị từ câu hỏi. Model không được phép tự cung cấp mã cá nhân, tài khoản, URL hoặc câu lệnh. Dữ liệu từ API được trả trực tiếp. Nguồn tra MST cá nhân phụ thuộc cấu hình của đơn vị.
-- Với câu hỏi chưa rõ, bộ chọn nhận câu hiện tại và chủ đề ngắn của lượt tra tài liệu gần nhất nếu còn hiệu lực. Model có thể chọn tìm tài liệu, danh mục BHXH, VAT, album hóa đơn, báo chưa hỗ trợ tra hóa đơn đã phát hành hoặc chat. Nếu Gateway không hỗ trợ gọi hàm, ứng dụng dùng quy tắc dự phòng. Một lượt có thể phát sinh hai yêu cầu Gateway và được tính một lượt chat.
+- Với câu hỏi chưa rõ ở chế độ Tự động, bộ chọn nhận câu hiện tại. Chỉ khi hỏi tiếp về tài liệu, hệ thống mới kèm chủ đề ngắn của lượt tra gần nhất còn hiệu lực. Bộ chọn có thể đề nghị một trong 10 cách xử lý gồm chỉ đường, lọc doanh nghiệp, thống kê tệp cá nhân, xem hạn mức, tra tài liệu, tra BHXH, tính VAT, tìm mẫu hóa đơn, kiểm tra khả năng tra hóa đơn và chat. Yêu cầu ngoài danh sách, gọi nhiều hàm cùng lúc hoặc sai tham số sẽ dùng quy tắc dự phòng. Các yêu cầu đến Gateway vẫn được tính token riêng trong cùng một lượt chat.
 - Với tài liệu, tìm từ khóa và tìm vector dùng chung điều kiện phân quyền. Hệ thống kết hợp thứ hạng, kiểm tra lại nguồn và trả trích dẫn. Khi câu hỏi nối tiếp cần chi tiết mới, hệ thống tìm lại tài liệu theo chủ đề. Chưa đủ căn cứ thì hỏi lại. Kết quả phụ thuộc cách diễn đạt và chất lượng kho.
 - Tính VAT dùng một khoản VND và mức 0%, 5%, 8% hoặc 10% do người dùng nhập. Mặc định số tiền chưa thuế, nếu yêu cầu tách hoặc nói đã gồm VAT thì tính ngược. Giao diện nêu giả định và cảnh báo lệch làm tròn khi cần. Không quyết định thuế suất áp dụng cho người dùng.
 - Mẫu hóa đơn và báo giá lấy từ album INV-004, hiển thị tối đa 5 dòng. Chưa nối nhà cung cấp để kiểm tra hóa đơn thật hay TK01. Không có thao tác ghi, ký, nộp hoặc phát hành từ chatbot.
@@ -87,6 +87,15 @@ Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng 
 | 3 · AI-002 | **Kết hợp công cụ và xuất tệp.** Người dùng yêu cầu tra cứu, lọc và xuất kết quả. Trợ lý hiển thị số dòng, trường dữ liệu, lỗi từng phần và định dạng để người dùng xác nhận trước khi tạo tệp. | Ưu tiên Excel. Word và PDF theo mẫu được duyệt sau. Chỉ báo thành công khi tệp có thể tải theo quyền. Không tự ghi vào kho, gửi cho người khác hay sửa dữ liệu gốc. |
 | 4 · AI-002, AI-003 | **Phân tích tài liệu và tra cứu văn bản pháp luật.** Người dùng chọn tài liệu được phép, xác nhận phạm vi xử lý hoặc hỏi quy định tại một ngày cụ thể. Trợ lý đối chiếu đoạn liên quan với nguồn được duyệt. | Dẫn trang hoặc điều khoản, liên kết nguồn, ngày hiệu lực và thời điểm kiểm tra. Tách nhận xét khỏi trích dẫn. Báo rõ nếu chưa xác minh được hiệu lực. |
 | 4 · AI-002 | **Ghi nhớ tùy chọn và nhắc hạn.** Người dùng chủ động lưu định dạng xuất mặc định hoặc chọn hồ sơ, mốc hạn và thời điểm muốn nhận nhắc. | Cho xem, sửa, xóa tùy chọn và tắt nhắc. Chỉ nhắc khi còn quyền và có ngày hạn xác thực. Không tự lưu nội dung hội thoại làm sở thích. |
+| 5 · AI-002 | **Chọn công cụ và hiểu câu hỏi tiếp.** Trong chế độ Tự động, kế toán hoặc Admin hỏi số tệp, thu hẹp theo ngày và định dạng, lọc tiếp các doanh nghiệp đã tra hoặc xem lượt hỏi còn lại. | Kết quả lấy theo tài khoản và hội thoại. Câu hỏi xem hạn mức tính một lượt chat, gồm số đã dùng, đang giữ và còn lại trong ngày theo giờ Việt Nam. |
+| 5 · AI-003 | **Tìm lại tài liệu khi thiếu căn cứ.** Nếu từ khóa do bộ chọn đề nghị không có nguồn hợp lệ, thử lại bằng nguyên văn câu hỏi. | Tối đa hai lần tìm theo quyền, mỗi lần tối đa năm đoạn. Không tìm lại nếu dừng, truy vấn tương đương hoặc dùng chế độ thủ công. |
+
+### Đợt 5 · Phạm vi đã làm
+
+1. Với câu hỏi rõ, ưu tiên xử lý trực tiếp. Khi cần gọi mô hình, chỉ nhận một tên hàm hợp lệ và đối số đúng lược đồ. Không nhận ID tài khoản, đường dẫn API hoặc ID hội thoại do mô hình đề xuất. Với DeepSeek, bước chọn hàm tắt chế độ suy luận để dành giới hạn 180 token cho tên hàm và đối số. Bước tạo câu trả lời giữ nguyên cấu hình.
+2. Bộ lọc tệp được dựng lại từ tối đa sáu lượt liên tiếp đã hoàn thành trong 15 phút gần nhất, trong cùng ngày Việt Nam. Đổi ngày giữ loại tệp, đổi loại giữ ngày. Đổi chủ đề hoặc cuộc trò chuyện sẽ ngắt chuỗi. Số lượng được đếm lại theo dữ liệu hiện tại. Câu hỏi và kết quả tệp, hạn mức được loại khỏi lịch sử gửi cho mô hình. Nếu phải chọn hàm, mô hình có thể nhận câu hỏi hiện tại trước khi biết công cụ cần dùng.
+3. Với doanh nghiệp, tiếp tục dùng tập kết quả còn hạn của chính hội thoại. Chuỗi tra MST, lọc và xuất Excel vẫn cần xác nhận khi tạo tệp. Đợt này chưa hỗ trợ tự lập chuỗi hành động tùy ý, ghi tệp hay thay đổi quyền.
+4. Không có API hoặc migration mới. Cả hai khung chat dùng luồng SSE hiện có. Mục **Tự động** có gợi ý xem lượt hỏi và đếm PDF. Hạn mức theo tháng và hạn mức của tài khoản khác nằm ngoài phạm vi tra cứu này.
 
 ### Quy tắc chung cho các đợt
 
@@ -107,6 +116,10 @@ Phạm vi AI-001 hỗ trợ upload/OCR ảnh và PDF ĐKKD/ID qua Gateway dùng 
 | D3.1 | Từ D2.1 yêu cầu “Xuất các công ty vừa lọc ra Excel”. Thử xác nhận, hủy và thu hồi quyền trước khi tải. | Tệp hợp lệ có đúng 2 doanh nghiệp. Hủy thì không tạo tệp. Mất quyền thì không tải được. |
 | D4.1 | Hỏi về một điều khoản trong tài liệu đã chọn và văn bản có hai phiên bản hiệu lực khác nhau. | Mở được đúng đoạn nguồn và chọn đúng phiên bản theo ngày hỏi. Thiếu nguồn thì nêu giới hạn xác minh. |
 | D4.2 | Lưu tùy chọn Excel, bật nhắc hạn rồi tắt, xóa tùy chọn và thử thu hồi quyền hồ sơ. | Chỉ áp dụng tùy chọn đã lưu cho đúng tài khoản. Không nhắc sau khi tắt hoặc mất quyền. |
+| D5.1 | Hỏi số tệp cá nhân, tiếp tục “Còn PDF?”, “Hôm qua thì sao?”, “Thế Word?”. | Lần cuối chỉ tính Word hôm qua. Mở cuộc mới không kế thừa bộ lọc. |
+| D5.2 | Hỏi “Tôi còn bao nhiêu lượt hỏi?” và “Còn OCR?”. | Trả đúng các bộ đếm của tài khoản đang đăng nhập, có tính lượt đang giữ. |
+| D5.3 | Sau khi tra danh sách MST, hỏi “Có bao nhiêu công ty ở Hà Nội?”. | Lọc trong tập vừa tra, không gọi lại VietQR. |
+| D5.4 | Giả lập từ khóa không có kết quả hoặc tài liệu bị thu hồi. | Tra tối đa một lần nữa bằng câu gốc và kiểm tra lại nguồn. |
 
 ### Tích hợp dự kiến
 
