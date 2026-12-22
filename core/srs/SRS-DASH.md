@@ -33,9 +33,9 @@ flowchart TD
     Select --> Role
 ```
 
-## Điều hướng Tệp của tôi · Dự kiến sau MVP
+## Điều hướng Tệp của tôi
 
-Cả hai vai trò mở [Tệp của tôi](SRS-LIB-Personal.md) từ Kho tài liệu hoặc tìm nhanh. Tìm nhanh chỉ gợi ý tên công cụ. Khi chuyển tab giữ thư mục, bộ lọc và vị trí đang xem trong phiên. Đổi tài khoản hoặc hết phiên phải xóa trạng thái riêng, gồm bản xem trước và đường dẫn tạm. Khi mở lại liên kết, kiểm tra quyền hiện tại.
+Cả hai vai trò mở [Tệp của tôi](SRS-LIB-Personal.md) từ Kho tài liệu hoặc tìm nhanh bằng đường dẫn `/library?tool=personal`. Tìm nhanh chỉ gợi ý tên công cụ. Khi chuyển tab giữ thư mục, bộ lọc và vị trí đang xem trong phiên. Đổi tài khoản hoặc hết phiên phải xóa trạng thái riêng, gồm bản xem trước và đường dẫn tạm. Khi mở lại liên kết, kiểm tra quyền hiện tại.
 
 ## Bố cục và dữ liệu
 

@@ -21,37 +21,28 @@ Kế toán An điền dở hợp đồng và chọn **Lưu nháp**. Hôm sau An 
 
 Kho nội bộ của tổ chức và kho riêng của từng Admin là hai nơi khác nhau. Việc đánh dấu một tệp là “đã ký” hoặc “hóa đơn” không tự biến bản cá nhân thành bản lưu chính thức.
 
-## 2. Cây giao diện dự kiến
+## 2. Các mục trên giao diện
 
 ~~~text
-Kho tài liệu
-├── Kho dùng chung
-│   ├── Phần mềm và tài liệu
-│   ├── Biểu mẫu ngân hàng
-│   └── Hướng dẫn
-├── Tài liệu nội bộ                         Chỉ Admin
-└── Tệp của tôi                             Mỗi tài khoản chỉ thấy kho của mình
-    ├── Tài liệu của tôi
-    │   └── [Thư mục tự tạo]
-    ├── Bản nháp
-    ├── Tệp đã tạo
-    │   ├── Phiếu và hợp đồng
-    │   ├── Ký số và PDF
-    │   └── Hóa đơn
-    ├── Tệp tạm
-    ├── Thùng rác
-    └── Quản lý dung lượng
+Kho tài liệu → Tệp của tôi
+├── Dung lượng kho cá nhân
+├── Tài liệu của tôi
+├── Bản nháp
+├── Tệp đã tạo
+├── Tệp tạm
+├── Thùng rác
+└── Đề xuất công bố
 
 Quản trị → Lưu trữ
-├── Thống kê và cấp hạn mức
-├── Đề xuất đưa tệp vào kho chung
-├── Truy cập hỗ trợ và bàn giao
-└── Nhật ký
+├── Thống kê và hạn mức
+├── Duyệt công bố
+├── Bàn giao
+└── Nhật ký sự kiện
 ~~~
 
 Đây là cách nhóm chức năng trên giao diện. Bài hướng dẫn vẫn nằm trong PostgreSQL. Mẫu Word gốc vẫn do DOC quản lý. Không tạo bản sao các nguồn này chỉ để hiển thị cây.
 
-**Màn hình Tệp của tôi** có nút Tải lên, Tạo thư mục, ô tìm theo tên, đường dẫn thư mục và bộ lọc loại tệp, ngày, dung lượng. Mỗi dòng hiển thị tên, kích thước, cập nhật lần cuối, nguồn tạo và ngày hết hạn nếu có. Màn hình dung lượng liệt kê các nhóm theo kích thước, phần đang giữ cho lượt tải lên và số còn có thể lưu. Tách riêng thao tác **Dọn tệp tạm** và **Làm trống thùng rác**. Cả hai đều hiện số tệp và dung lượng trước khi xác nhận.
+**Tệp của tôi** cho phép tìm theo tên, tạo thư mục và tải tệp. Mở từng nhóm để xem nội dung. Dung lượng hiển thị theo nhóm. **Dọn tệp tạm** và **Làm trống thùng rác** là hai thao tác riêng, cần xác nhận. Bộ lọc ngày và dung lượng riêng trên màn hình này chưa được triển khai.
 
 ## 3. Đặc tả nghiệp vụ
 
@@ -68,7 +59,7 @@ LIB-006 đến LIB-013 được theo dõi riêng với [danh mục MVP](../requi
 | LIB-012 | **Đưa bản sao ra kho chung · P2.** Chủ kho chọn một tệp hoàn chỉnh, đích dùng chung và lý do. Hệ thống nêu rõ ai sẽ thấy. Admin được xem phiên bản gửi duyệt, chấp nhận hoặc từ chối kèm lý do. | Không công khai trước duyệt. Chặn duyệt nếu bản nguồn đã đổi, bị xóa, chủ kho rút yêu cầu hoặc bị khóa. Duyệt thành công tạo bản độc lập. Không cấp quyền duyệt cả thư mục cá nhân. |
 | LIB-013 | **Bàn giao · P2.** Khi nhân viên chuyển việc, Admin chọn người giao, người nhận đang hoạt động, phạm vi tệp và lý do. Xem trước số tệp, dung lượng và xung đột trước khi xác nhận. | Chỉ chuyển tệp công việc được chọn, loại tệp tạm, thùng rác, lịch sử chat và quyền AI. Không mất tệp khi thiếu chỗ hay lỗi sao chép. Có kết quả từng tệp và nhật ký. |
 
-Phát hành thao tác xóa tệp thông thường cùng LIB-009. Nếu thử P0 riêng, chỉ cho hủy tải dở, chưa mở nút xóa vĩnh viễn thay cho thùng rác.
+Hủy tải dở chỉ hủy phiên tải. Xử lý tệp đã lưu theo LIB-009 và phân biệt tệp tạm với tệp trong thùng rác.
 
 ## 4. Phân quyền
 
@@ -97,11 +88,13 @@ flowchart TD
     I --> F
 ~~~
 
+**Hiện tại** yêu cầu truy cập hỗ trợ kho riêng bị từ chối (403) và ghi nhật ký.
+
 **Truy cập hỗ trợ dự kiến.** Admin mở một phiên riêng, chỉ định tài khoản, tệp hoặc thư mục, lý do và thời hạn. Mặc định chỉ đọc, tải xuống cần quyền riêng trong phiên. Hiển thị dải cảnh báo đang truy cập kho khác. Ghi người thao tác, chủ kho, đối tượng, thời điểm, lý do và kết quả kể cả khi bị từ chối. Hết hạn hoặc thu hồi thì dừng cấp quyền. Cần chốt người phê duyệt và thời hạn tối đa trước khi bật. Khi chưa có cơ chế phê duyệt, tắt truy cập hỗ trợ.
 
 ## 5. Hạn mức và vòng đời
 
-| Nhóm | Giá trị đề xuất để thử | Khi đến hạn |
+| Nhóm | Mặc định trong mã nguồn | Khi đến hạn |
 |---|---|---|
 | Tài khoản | 10 GiB, Admin có thể cấu hình | Chặn lưu mới nếu vượt hạn mức |
 | Tài liệu, bản nháp, tệp đã tạo | Không tự hết hạn | Chủ kho chủ động đưa vào thùng rác |
@@ -109,7 +102,7 @@ flowchart TD
 | Thùng rác | 30 ngày từ khi xóa | Xóa vĩnh viễn |
 | Phiên tải chưa hoàn tất | Tối đa 24 giờ, tách biệt với thời hạn URL tải | Hủy phiên, trả phần giữ chỗ, dọn dữ liệu tạm sau khi quyền ghi hết hạn |
 
-Các mốc trên chưa được phê duyệt. Hiển thị ngày giờ cụ thể theo giờ Việt Nam. Chuyển tệp tạm sang lưu lâu dài hủy hạn cũ. Chuyển tệp thường vào thùng rác vẫn tính dung lượng. Tệp tạm và thùng rác không lồng trong nhau.
+Tệp tạm và thùng rác có ngày hết hạn. Tự xóa khi hết hạn chỉ chạy nếu bật `app.storage.auto-purge-enabled` (mặc định tắt). Các mốc này vẫn cần phê duyệt trước khi áp dụng chính sách xóa tự động. Hiển thị ngày giờ cụ thể theo giờ Việt Nam. Chuyển tệp tạm sang lưu lâu dài hủy hạn cũ. Chuyển tệp thường vào thùng rác vẫn tính dung lượng. Tệp tạm và thùng rác không lồng trong nhau.
 
 ~~~mermaid
 stateDiagram-v2
@@ -224,19 +217,24 @@ API kho chung đang có tại [SRS-LIB](SRS-LIB.md#api). Các đường dẫn d�
 | Phương thức và đường dẫn | Kết quả và quyền |
 |---|---|
 | `GET /api/me/storage`, `GET /api/me/files` | Thống kê, tìm theo nhóm, thư mục và phân trang trong kho mình |
-| `POST /api/me/folders`, `PATCH /api/me/folders/{id}` | Tạo, đổi tên hoặc chuyển thư mục cùng chủ |
+| `GET /api/me/folders`, `POST /api/me/folders`, `PATCH /api/me/folders/{id}` | Liệt kê, tạo, đổi tên hoặc chuyển thư mục cùng chủ |
 | `POST /api/me/uploads`, `POST /api/me/uploads/{id}/complete`, `DELETE /api/me/uploads/{id}` | Giữ chỗ, xác nhận hoặc hủy phiên thuộc người gọi |
 | `GET /api/me/files/{id}/content`, `PATCH /api/me/files/{id}` | Xem, tải, đổi tên hoặc đổi thư mục của tệp đang hoạt động |
+| `GET /api/me/trash`, `DELETE /api/me/trash/{id}` | Xem thùng rác hoặc xóa vĩnh viễn mục đã chọn |
 | `POST /api/me/trash`, `POST /api/me/trash/{id}/restore` | Đưa tệp hoặc cây thư mục vào thùng rác và khôi phục |
 | `POST /api/me/cleanup/preview`, `POST /api/me/cleanup/confirm` | Trả phạm vi, số byte và mã xác nhận có hạn gắn với chủ kho, danh sách và phiên bản. Nếu phạm vi thay đổi, yêu cầu xem lại |
 | `POST /api/me/drafts`, `GET /api/me/drafts/{id}` | Lưu và mở bản nháp biểu mẫu |
 | `POST /api/me/files/save-result` | Lưu tệp kết quả từ công cụ |
-| `POST /api/me/publications`, `DELETE /api/me/publications/{id}` | Gửi hoặc rút yêu cầu công bố |
+| `GET /api/me/publications`, `POST /api/me/publications`, `DELETE /api/me/publications/{id}` | Xem, gửi hoặc rút yêu cầu công bố |
+| `PUT /api/admin/storage/default-quota`, `GET /api/admin/storage/events` | Đặt hạn mức mặc định và xem nhật ký lưu trữ |
+| `GET /api/admin/storage/publications`, `GET /api/admin/storage/publications/{id}/content` | Xem đề xuất và nội dung được gửi duyệt |
+| `GET /api/admin/storage/transfers`, `GET /api/admin/storage/transfers/{id}/items` | Xem các đợt bàn giao và kết quả từng tệp |
+| `POST /api/admin/storage/support-access/{targetUserId}` | Từ chối và ghi nhật ký vì chưa bật quy trình hỗ trợ |
 | `GET /api/admin/storage`, `PUT /api/admin/storage/{userId}/quota` | Thống kê và đặt hạn mức, không trả nội dung tệp |
 | `POST /api/admin/storage/publications/{id}/decision` | Xét duyệt đúng phiên bản được gửi |
 | `POST /api/admin/storage/transfers/preview`, `POST /api/admin/storage/transfers/confirm` | Xem trước và xác nhận bàn giao có kiểm tra lại quyền và hạn mức |
 
-Phiên hết hạn trả 401, thiếu quyền quản trị trả 403, không tìm thấy hoặc không sở hữu tệp trả cùng lỗi 404. Xung đột phiên bản, hạn mức hoặc trạng thái trả 409 kèm mã nguyên nhân phù hợp với người có quyền. Quyền hỗ trợ cần được kiểm tra riêng theo tài khoản và phạm vi được cấp.
+Phiên hết hạn trả 401, thiếu quyền quản trị trả 403, không tìm thấy hoặc không sở hữu tệp trả cùng lỗi 404. Xung đột phiên bản, hạn mức hoặc trạng thái trả 409 kèm mã nguyên nhân phù hợp với người có quyền.
 
 </details>
 

@@ -24,9 +24,9 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 ```mermaid
 flowchart TD
-    Choice[Kế toán chọn tác vụ] --> Lookup[Nhập mã tra TK01]
-    Choice --> Create[Cấu hình mẫu]
-    Choice --> Download[Lọc hóa đơn]
+    Choice[Kế toán chọn tác vụ] -.->|Chờ kết nối| Lookup[Nhập mã tra TK01]
+    Choice -.->|Chờ kết nối| Create[Cấu hình mẫu]
+    Choice -.->|Chờ kết nối| Download[Lọc hóa đơn]
     Lookup --> API[Kết nối MS-Invoice được cấp quyền]
     Create --> API
     Download --> API
@@ -34,6 +34,7 @@ flowchart TD
     Response --> Files[Tải tệp nếu tác vụ có kết quả tệp]
     Files -.->|INV-003| Save[Chọn lưu PDF, XML hoặc ZIP cá nhân dự kiến]
     Choice --> Catalog[Xem mẫu và báo giá trong thư viện]
+    Catalog --> View[Xem hoặc tải ảnh mẫu và báo giá nếu có]
 ```
 
 ## Lưu hóa đơn đã tải · Dự kiến sau MVP

@@ -2,7 +2,7 @@
 
 [Phạm vi MVP](SRS-Overview.md) · [Danh mục chức năng](../requirements/Feature-Catalog.csv)
 
-Admin vận hành AccOffice qua ba thẻ Người dùng, Nhật ký và Cấu hình tại /admin. Vai trò Kế toán dùng các công cụ nghiệp vụ, không được cấp tài khoản hoặc sửa các tham số dùng chung.
+Admin mở `/admin` để quản lý **Người dùng**, **Nhật ký**, **Cấu hình**, **Lưu trữ** và **AI**. Hai thẻ cuối phục vụ [kho cá nhân](SRS-LIB-Personal.md) và [trợ lý](SRS-AI.md). Tài khoản Kế toán không có quyền quản trị.
 
 ## Đặc tả nghiệp vụ
 
@@ -72,7 +72,7 @@ flowchart TD
     H --> I[Ghi kết quả và mục cần thử lại]
 ~~~
 
-Khóa tài khoản có hiệu lực ngay cả khi chưa có người nhận hoặc bàn giao lỗi. Quyền hỗ trợ phải có phạm vi và thời hạn riêng.
+Khóa tài khoản có hiệu lực ngay cả khi chưa có người nhận hoặc bàn giao lỗi. Yêu cầu mở kho riêng qua chế độ hỗ trợ hiện bị từ chối và ghi nhật ký.
 
 <a id="quan-tri-han-muc-ai"></a>
 

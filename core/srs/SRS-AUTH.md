@@ -62,7 +62,8 @@ sequenceDiagram
 
 ## Giao tiếp API
 
-- POST /api/auth/login nhận username và password, trả accessToken và user. GET /api/auth/me đọc hồ sơ phiên.
+- `POST /api/auth/login` nhận tên đăng nhập hoặc email trong `username` và `password`, trả `accessToken`, `refreshToken` và `user`.
+- `POST /api/auth/refresh` nhận `refreshToken` để cấp lại cặp token và hồ sơ phiên. `GET /api/auth/me` đọc hồ sơ hiện tại.
 - POST /api/auth/logout thu hồi phiên hiện tại, thêm ?all=true để thu hồi mọi phiên của tài khoản.
 - POST /api/auth/change-password nhận oldPassword và newPassword. Xác nhận mật khẩu được kiểm tra ở giao diện.
 - Phản hồi lỗi dùng 400 cho dữ liệu sai, 401 cho sai thông tin/hết phiên, 403 cho tài khoản bị khóa với mật khẩu đúng và 429 khi còn thời gian khóa.

@@ -2,11 +2,11 @@
 
 ## Điền biểu mẫu từ giấy tờ
 
-Để đọc hóa đơn, mở một mẫu trong **Biểu mẫu**, chọn **Loại giấy tờ → Hóa đơn**, chọn một tệp rồi xác nhận gửi. Kết quả chỉ để đối chiếu. Đổi tệp hoặc loại giấy tờ sẽ xóa kết quả và yêu cầu xác nhận lại.
+1. Mở mẫu. Có thể nhập tay, tra MST doanh nghiệp hoặc chọn ĐKKD, giấy tờ tùy thân, hóa đơn hay hợp đồng. Hóa đơn và hợp đồng nhận một ảnh hoặc PDF mỗi lượt.
+2. Xem trước và xác nhận gửi OCR. Kiểm tra lại tên, mã, ngày và số tiền với bản gốc. Đổi tệp hoặc loại giấy tờ sẽ xóa kết quả và xác nhận cũ.
+3. Chọn trường nguồn cho từng ô đích, sửa hoặc bỏ chọn rồi bấm **Áp dụng vào trường còn trống**. Giữ nguyên ô đã có dữ liệu hoặc đã sửa.
 
-DOC gọi API OCR chung `/api/ai/ocr` cho cả ba loại. Chỉ giấy đăng ký doanh nghiệp và giấy tờ tùy thân hỗ trợ điền mẫu. Route tương thích `/api/templates/ocr-dkkd` vẫn được giữ cho client cũ. Người dùng phải chọn loại giấy tờ và xác nhận gửi tài liệu tới dịch vụ AI bên ngoài; giao diện cho xem trước tệp, phân tích, sửa trường nhận dạng được, rồi mới áp dụng vào các trường biểu mẫu còn trống phù hợp. Trường đã có dữ liệu hoặc người dùng đã sửa không bị ghi đè. Ảnh và PDF chỉ xử lý tạm trong bộ nhớ backend; không lưu vào MinIO bởi luồng OCR.
-
-OCR giấy tờ tùy thân ánh xạ tên, số định danh, ngày/nơi cấp, ngày sinh, địa chỉ thường trú, điện thoại và email khi mẫu DOC có trường tương ứng. Tên doanh nghiệp, mã số thuế và chức vụ để trống nếu không thuộc loại giấy tờ hoặc không đọc được. Đã thử nhận dạng ảnh mẫu. Cần đối chiếu kết quả trên giấy tờ nghiệp vụ được phép sử dụng.
+Từ [Trợ lý AI](SRS-AI.md), chọn **Chuyển sang Biểu mẫu** để dùng các trường đã đọc. Tệp gốc không đi kèm. Chọn mẫu và kiểm tra các ô trong 5 phút. Rời trang hoặc hết thời gian sẽ xóa dữ liệu chờ điền. Muốn tiếp tục sau, lưu nháp sau khi áp dụng.
 
 [Phạm vi MVP](SRS-Overview.md) · [Danh mục chức năng](../requirements/Feature-Catalog.csv)
 
@@ -18,11 +18,11 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 
 | Mã | Đặc tả | Điều kiện nghiệm thu |
 |---|---|---|
-| DOC-001 | **Thư viện mẫu phiếu và hợp đồng**<br>Kế toán chọn mẫu phù hợp theo loại phiếu/hợp đồng và nhà cung cấp, tìm theo tên rồi mở form điền. Cách phân loại giúp phân biệt các mẫu giống tên của những nhà cung cấp khác nhau. Admin chuẩn bị mẫu bằng DOC-002 và DOC-003. | Danh sách hiển thị đúng nhóm/nhà cung cấp, tìm và chọn đúng phiên bản mẫu. Hiện backend mới có API lấy danh sách mẫu, phần giao diện phân loại/tìm kiếm và dữ liệu còn cần hoàn thiện. |
+| DOC-001 | **Thư viện mẫu phiếu và hợp đồng**<br>Kế toán chọn mẫu phù hợp theo loại phiếu/hợp đồng và nhà cung cấp, tìm theo tên rồi mở form điền. Cách phân loại giúp phân biệt các mẫu giống tên của những nhà cung cấp khác nhau. Admin chuẩn bị mẫu bằng DOC-002 và DOC-003. | Danh sách hiển thị đúng nhóm/nhà cung cấp, tìm và chọn đúng phiên bản mẫu. Tìm theo tên và lọc theo loại mẫu, nhà cung cấp trên màn hình Biểu mẫu. |
 | DOC-002 | **Nhập mẫu Word và nhận diện ô điền**<br>Admin tải mẫu .docx gốc để hệ thống gợi ý các vị trí cần nhập thông tin, gồm đoạn chấm, chỗ sau dấu hai chấm, ô bảng và checkbox. Kết quả là danh sách trường gợi ý để Admin kiểm tra trước khi cấu hình thành mẫu dùng chung. | Giữ được bản gốc, báo tệp không hợp lệ và nhận diện đúng trên bộ mẫu thực tế. Vị trí nhận diện chỉ là gợi ý để chuyển sang DOC-003, không tự coi mọi chỗ trống là trường bắt buộc. |
 | DOC-003 | **Cấu hình biến và thử kết xuất mẫu**<br>Admin kiểm tra các vị trí đã nhận diện, đặt nhãn dễ hiểu, bật/tắt trường cần dùng và cấu hình lựa chọn checkbox. Hệ thống gắn biến vào mẫu Word rồi thử kết xuất để tìm lỗi trước khi cho nhân viên dùng. | Lỗi biến hoặc cấu trúc mẫu phải được báo khi kiểm thử. Mẫu hợp lệ điền dữ liệu thử ra đúng vị trí và giữ bố cục. Các mẫu cùng tên vẫn phân biệt được nhà cung cấp/loại. |
-| DOC-004 | **Điền phiếu từ MST hoặc nhập tay**<br>Kế toán mở một mẫu đã cấu hình, nhập thông tin doanh nghiệp/cá nhân và các trường nghiệp vụ. Có thể tra MST để điền các trường nguồn trả về rồi sửa hoặc bổ sung bằng tay. Khi xong, chuyển sang xem trước để kiểm tra trước khi xuất. | Dữ liệu điền đúng trường, thông tin tra cứu thiếu vẫn cho nhập tay và không ghi đè bất ngờ nội dung đã sửa. MVP không yêu cầu CRM hay OCR. Trường bắt buộc được xác định theo từng mẫu. |
-| DOC-005 | **Lập hợp đồng có bảng giá**<br>Kế toán chọn mẫu hợp đồng và pháp nhân bên A, nhập thông tin đối tác rồi thêm các dòng gói dịch vụ, số lượng, đơn giá và phí nếu mẫu có. Bảng giá/pháp nhân lấy từ ADM-005 hoặc dữ liệu người dùng nhập theo mẫu. Hệ thống tính tổng và tạo số tiền bằng chữ để đưa vào hợp đồng. | Bảng dòng, tổng tiền, tiền bằng chữ và thông tin hai bên khớp với dữ liệu nhập. Cần bộ hợp đồng mẫu và quy tắc tính được đối chiếu khi triển khai. Hiện chỉ có nơi lưu tham số, chưa có engine hợp đồng. |
+| DOC-004 | **Điền phiếu từ MST hoặc nhập tay**<br>Kế toán mở một mẫu đã cấu hình, nhập thông tin doanh nghiệp/cá nhân và các trường nghiệp vụ. Có thể tra MST để điền các trường nguồn trả về rồi sửa hoặc bổ sung bằng tay. Khi xong, chuyển sang xem trước để kiểm tra trước khi xuất. | Dữ liệu điền đúng trường, thông tin tra cứu thiếu vẫn cho nhập tay và không ghi đè bất ngờ nội dung đã sửa. Có thể điền từ OCR theo AI-001 mà không cần hồ sơ CRM. Trường bắt buộc được xác định theo từng mẫu. |
+| DOC-005 | **Lập hợp đồng có bảng giá**<br>Kế toán chọn mẫu hợp đồng và pháp nhân bên A, nhập thông tin đối tác rồi thêm các dòng gói dịch vụ, số lượng, đơn giá và phí nếu mẫu có. Bảng giá/pháp nhân lấy từ ADM-005 hoặc dữ liệu người dùng nhập theo mẫu. Hệ thống tính tổng và tạo số tiền bằng chữ để đưa vào hợp đồng. | Bảng dòng, tổng tiền, tiền bằng chữ và thông tin hai bên khớp với dữ liệu nhập. Đổi số lượng hoặc đơn giá rồi đối chiếu tổng và số tiền bằng chữ trên bản xem trước và DOCX. |
 | DOC-006 | **Xem trước, xuất Word và in A4**<br>Sau khi điền phiếu/hợp đồng, Kế toán xem trước bố cục, sửa nội dung nếu cần, tải bản DOCX hoặc in/lưu PDF khổ A4. Mục tiêu là gửi và in được chứng từ có thông tin, chữ tiếng Việt, bảng và số trang đúng mẫu. | So sánh bản xem trước, DOCX và bản in trên bộ mẫu thực tế. Không mất thông tin, lỗi font/bảng hoặc phát sinh trang trắng do tràn khổ. Luồng ký từ màn hình này thuộc SIGN-002. |
 
 ## Hiện trạng triển khai
@@ -38,12 +38,15 @@ flowchart LR
     Configure --> Trial[Thử kết xuất]
     Trial --> Library[Công bố trong thư viện]
     Library --> Fill[Kế toán chọn và điền]
+    Chat[Chuyển trường từ chat] --> Match[Kiểm tra ô đích trên mẫu]
+    OCR[Xác nhận OCR trong Biểu mẫu] --> Match
+    Match -->|Áp dụng ô trống| Fill
     Fill --> Preview[Xem trước]
-    Fill -.-> Draft[Lưu nháp cá nhân dự kiến]
-    Draft -.-> Fill
-    Preview -.-> Save[Lưu bản DOCX cá nhân dự kiến]
+    Fill --> Draft[Lưu nháp cá nhân]
+    Draft --> Fill
+    Preview --> Save[Lưu DOCX vào Tệp của tôi]
     Preview --> Export[Xuất DOCX hoặc in PDF A4]
-    Preview --> Sign[Chuyển ký khi đã tích hợp]
+    Preview -.-> Sign[Chuyển ký khi đã tích hợp]
 ```
 
 ## Lưu nháp và kết quả
@@ -66,3 +69,4 @@ Trong DOC-006, **Lưu vào tệp của tôi** lưu bản DOCX đã kết xuất,
 - `GET /api/templates/entities`: lấy danh sách pháp nhân bên A từ `ADM-005`.
 - `GET /api/templates/{id}/original`: tải tệp `.docx` gốc từ MinIO.
 - `POST /api/templates` (ADMIN): kiểm tra tệp `.docx` an toàn (không macro/ActiveX/nhúng), lưu MinIO và công bố cấu hình ô điền.
+- `POST /api/ai/ocr` đọc giấy tờ sau xác nhận. `POST /api/templates/ocr-dkkd` giữ tương thích cho luồng ĐKKD cũ.

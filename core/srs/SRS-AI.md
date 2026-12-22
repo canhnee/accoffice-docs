@@ -6,18 +6,19 @@
 
 **Chọn theo công việc**
 
-- Điền phiếu từ ảnh hoặc PDF giấy tờ tại [Biểu mẫu](SRS-DOC.md). Soát từng trường trước khi áp dụng.
+- **Đọc chứng từ** dùng OCR sau xác nhận. Có thể hỏi tiếp và chuyển các trường sang [Biểu mẫu](SRS-DOC.md) để kiểm tra trước khi điền.
+- **Phân tích tệp** đọc một hoặc hai tệp XLSX, DOCX, PDF có văn bản hoặc TXT ngay trên máy, tối đa 5 MB mỗi tệp. PDF quét dạng ảnh cần OCR.
 - Tra nhiều MST doanh nghiệp, lọc địa bàn hoặc trạng thái rồi xác nhận xuất Excel trong **Tự động**. Mã lỗi cần được kiểm tra riêng.
 - Hỏi quy trình tại **Tài liệu nội bộ**. Khi cần kiểm tra một điều khoản theo ngày, mở **Tra văn bản**, chọn ngày và nguồn, nhập cụm từ rồi xác nhận. Kiểm tra ngày hiệu lực trên đoạn trích.
 - Mở biểu tượng chuông để đặt Excel mặc định hoặc nhắc hết hiệu lực văn bản đã duyệt. [Xem cách tính lượt](#han-muc-ai).
 
-**Mốc sử dụng** · SIT đã xác nhận đến đợt 4. Đợt 5 bổ sung hỏi hạn mức, lọc tiếp tệp và tìm lại nguồn. Đợt 6 bổ sung so sánh VAT. Đợt 7 bổ sung đọc hóa đơn trong Biểu mẫu và chứng từ trong chat. Đợt 7.3–9 thêm hỏi nối tiếp, đối chiếu và điền mẫu từ kết quả đọc. Đợt 10 chọn đoạn trích gần từ khóa, đợt 11 kết hợp các yêu cầu đọc tại chỗ. Đợt 12–14 bổ sung ngữ cảnh doanh nghiệp, chọn nhiều công cụ và đọc tệp tại máy. Đợt 5–14 chờ xác nhận trên SIT. Xuất Word/PDF từ chatbot chờ mẫu duyệt.
+**Hiện trạng** · Đã có đến đợt 14 trên `main`. Nhật ký ghi nhận SIT đến đợt 4. Đợt 5–14 chờ xác nhận trên SIT. Đợt 15–19 mới là kế hoạch.
 
 [Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
 ## Chọn nguồn trả lời · AI-002 và AI-003
 
-Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. Backend nhận diện các yêu cầu rõ ràng bằng quy tắc. Với câu chưa rõ, mô hình chọn một công cụ qua Function Calling. Backend kiểm tra lựa chọn và thực hiện thao tác đọc. Người dùng có thể đổi chế độ cho câu hỏi tiếp theo.
+Trang Trợ lý và chat nổi mặc định dùng **Tự động**. Yêu cầu rõ được xử lý bằng quy tắc. Với câu chưa rõ, mô hình có thể đề xuất một công cụ hoặc kế hoạch đọc tối đa ba bước theo đợt 13. Máy chủ kiểm tra phạm vi, quyền và đối số trước khi thực hiện.
 
 | Chế độ | Đặc tả |
 |---|---|
@@ -28,7 +29,7 @@ Trang Trợ lý và cửa sổ chat nổi mặc định dùng **Tự động**. 
 ### Cách chọn công cụ
 
 - Với MST, CCCD, mã BHXH, số tiền và thuế suất, backend lấy giá trị từ câu hỏi. Model không được phép tự cung cấp mã cá nhân, tài khoản, URL hoặc câu lệnh. Dữ liệu từ API được trả trực tiếp. Nguồn tra MST cá nhân phụ thuộc cấu hình của đơn vị.
-- Với câu hỏi chưa rõ ở chế độ Tự động, bộ chọn nhận câu hiện tại. Chỉ khi hỏi tiếp về tài liệu, hệ thống mới kèm chủ đề ngắn của lượt tra gần nhất còn hiệu lực. Bộ chọn có thể đề nghị một trong 10 cách xử lý gồm chỉ đường, lọc doanh nghiệp, thống kê tệp cá nhân, xem hạn mức, tra tài liệu, tra BHXH, tính VAT, tìm mẫu hóa đơn, kiểm tra khả năng tra hóa đơn và chat. Yêu cầu ngoài danh sách, gọi nhiều hàm cùng lúc hoặc sai tham số sẽ dùng quy tắc dự phòng. Các yêu cầu đến Gateway vẫn được tính token riêng trong cùng một lượt chat.
+- Với câu hỏi đơn chưa rõ ở chế độ Tự động, bộ chọn nhận câu hiện tại. Chỉ khi hỏi tiếp về tài liệu, hệ thống mới kèm chủ đề ngắn của lượt tra gần nhất còn hiệu lực. Bộ chọn có thể đề nghị một trong 10 cách xử lý gồm chỉ đường, lọc doanh nghiệp, thống kê tệp cá nhân, xem hạn mức, tra tài liệu, tra BHXH, tính VAT, tìm mẫu hóa đơn, kiểm tra khả năng tra hóa đơn và chat. Yêu cầu ngoài danh sách, gọi nhiều hàm cùng lúc hoặc sai tham số sẽ dùng quy tắc dự phòng. Các yêu cầu đến Gateway vẫn được tính token riêng trong cùng một lượt chat.
 - Với tài liệu, tìm từ khóa và tìm vector dùng chung điều kiện phân quyền. Hệ thống kết hợp thứ hạng, kiểm tra lại nguồn và trả trích dẫn. Khi câu hỏi nối tiếp cần chi tiết mới, hệ thống tìm lại tài liệu theo chủ đề. Chưa đủ căn cứ thì hỏi lại. Kết quả phụ thuộc cách diễn đạt và chất lượng kho.
 - Tính VAT dùng một khoản VND và mức 0%, 5%, 8% hoặc 10% do người dùng nhập. Mặc định số tiền chưa thuế, nếu yêu cầu tách hoặc nói đã gồm VAT thì tính ngược. Giao diện nêu giả định và cảnh báo lệch làm tròn khi cần. Không quyết định thuế suất áp dụng cho người dùng.
 - Mẫu hóa đơn và báo giá lấy từ album INV-004, hiển thị tối đa 5 dòng. Chưa nối nhà cung cấp để kiểm tra hóa đơn thật hay TK01. Không có thao tác ghi, ký, nộp hoặc phát hành từ chatbot.
@@ -105,7 +106,7 @@ OCR hỗ trợ điền mẫu từ cả bốn loại tài liệu. Với hóa đơ
 | 5 · AI-003 | **Tìm lại tài liệu khi thiếu căn cứ.** Nếu từ khóa do bộ chọn đề nghị không có nguồn hợp lệ, thử lại bằng nguyên văn câu hỏi. | Tối đa hai lần tìm theo quyền, mỗi lần tối đa năm đoạn. Không tìm lại nếu dừng, truy vấn tương đương hoặc dùng chế độ thủ công. |
 | 6 · AI-002 | **So sánh VAT trong chat Tự động.** Kế toán nhập một khoản VND và yêu cầu so sánh hai mức thuế khác nhau. Hỏi tiếp “Còn 10%?” để tính lại trên giá nhập ban đầu. | Hiện trước thuế, VAT, tổng từng phương án và chênh lệch phương án hai trừ một. Không đề xuất thuế suất. |
 | 7.1 · AI-001 | **Đọc hóa đơn trong Biểu mẫu.** Kế toán chọn Hóa đơn, xem trước một ảnh hoặc PDF và xác nhận gửi OCR. | Hiện số, ký hiệu, ngày, tên và MST hai bên, tiền trước thuế, VAT và tổng để kiểm tra. Ô không đọc được để trống. |
-| 7.2 · AI-001, AI-002 | **Đọc chứng từ trong chat.** Trên trang AI hoặc chat nổi, chọn Đọc chứng từ, đính kèm một ảnh hoặc PDF, xem trước và xác nhận gửi OCR. Chọn tự nhận diện hoặc chỉ định hóa đơn, hợp đồng, ĐKKD, giấy tờ tùy thân. | Trả thông tin theo loại, giữ nguyên số và ngày. Khi không xác định được, yêu cầu chọn lại. Hỏi tiếp theo trường trong phiên xem. Không tự lưu, tra cứu ngoài hay đưa nội dung vào lịch sử chat. |
+| 7.2 · AI-001, AI-002 | **Đọc chứng từ trong chat.** Trên trang AI hoặc chat nổi, chọn Đọc chứng từ, đính kèm một ảnh hoặc PDF, xem trước và xác nhận gửi OCR. Chọn tự nhận diện hoặc chỉ định hóa đơn, hợp đồng, ĐKKD, giấy tờ tùy thân. | Trả thông tin theo loại, giữ nguyên số và ngày. Khi không xác định được, yêu cầu chọn lại. Hỏi tiếp theo trường trong phiên xem. Không tự lưu hoặc đưa nội dung vào lịch sử chat. Chỉ tra VietQR sau khi người dùng chọn mã doanh nghiệp. |
 | 7.3 · AI-002 | **Hỏi tiếp về chứng từ.** Kế toán hỏi tên bên bán, MST của họ, chuyển sang bên mua hoặc hỏi các trường hợp đồng, giấy tờ. | Trình xem trên hai khung chat giữ tối đa 10 lượt gần nhất và bên đang hỏi trong bộ nhớ. Trả theo trường OCR, hỏi rõ khi mơ hồ, không suy đoán hay gửi câu hỏi ra ngoài. |
 | 8 · AI-001, TAX-001, TAX-004 | **Đối chiếu.** Kế toán xác nhận tra riêng từng MST doanh nghiệp, so tên và mã với VietQR. Kiểm tra tổng tiền trên hóa đơn VND, chọn thuế suất nếu hóa đơn có một mức. | Báo khớp, lệch hoặc thiếu dữ liệu theo từng phép kiểm tra. Chọn 0%, 5%, 8% hoặc 10% theo bản gốc để kiểm tra số học. Làm tròn VAT đến đồng, nửa đồng làm tròn ra xa số 0. Người dùng quyết định mức thuế và xác minh cảnh báo với bản gốc. |
 | 9 · AI-001, DOC-004 | **Điền mẫu từ chứng từ.** Trong Biểu mẫu, kế toán chọn mẫu và đọc chứng từ hoặc chuyển trường vừa đọc từ chat. Xem trước nguồn và ô đích, chỉnh hoặc bỏ chọn rồi xác nhận. | Chỉ điền ô còn trống chưa sửa, không tự lưu, xuất tệp hoặc ghi đè dữ liệu. Giữ số 0 đầu và phân biệt đúng các bên. Dữ liệu chuyển từ chat chỉ gồm các trường vừa đọc, không kèm tệp. Xóa phần chờ sau khi áp dụng, hủy, rời trang hoặc hết 5 phút. |
@@ -113,7 +114,7 @@ OCR hỗ trợ điền mẫu từ cả bốn loại tài liệu. Với hóa đơ
 | 11 · AI-002 | **Kết hợp các yêu cầu tại chỗ.** Ở chế độ Tự động, kế toán có thể đếm tệp cá nhân, xem hạn mức hôm nay và tính VAT trong một tin. Tách từng việc bằng “rồi”, “sau đó” hoặc dấu chấm phẩy. | Thực hiện theo thứ tự, tối đa ba việc độc lập. Một tin dùng một lượt chat. Không chuyển dữ liệu cá nhân sang mô hình, không tự gửi ra ngoài hay ghi dữ liệu. Yêu cầu lẫn thao tác chưa hỗ trợ cần tách riêng. |
 | 12 · AI-002 | **Hỏi tiếp về doanh nghiệp.** Sau khi tra danh sách MST, hỏi “Những thằng nào ở Hà Nội?”, “Bỏ mấy thằng ngừng hoạt động đi”, “Còn bao nhiêu công ty?” hoặc quay về danh sách gốc. | Dùng kết quả còn hạn của đúng người và hội thoại. Lọc tiếp trên tập vừa lọc, không gọi lại VietQR. Yêu cầu nêu lại chủ đề sau khi chuyển sang việc khác. |
 | 13 · AI-002 | **Chọn nhiều công cụ.** Trong Tự động, khi câu hỏi ghép chưa rõ, mô hình có thể đề xuất thứ tự đếm tệp cá nhân, xem hạn mức và tính VAT. | Máy chủ đối chiếu từng ý với câu gốc. Chỉ thực thi tối đa ba bước đọc được phép. Không nhận tài khoản, số tiền hoặc tham số truy vấn do mô hình cung cấp. Câu đã rõ tiếp tục xử lý tại chỗ. |
-| 14 · AI-002 | **Phân tích tệp tại máy.** Mở kẹp giấy trong chat, chọn phân tích một hoặc hai tệp XLSX, DOCX, PDF có văn bản. Tìm nội dung, xem vị trí, thống kê và so sánh dữ liệu. | Đọc trong trình duyệt, không gửi tệp lên máy chủ, không lập chỉ mục hay chạy công thức. Đóng trình xem để xóa dữ liệu tạm. PDF ảnh cần dùng luồng OCR riêng. |
+| 14 · AI-002 | **Phân tích tệp tại máy.** Mở kẹp giấy trong chat, chọn một hoặc hai tệp XLSX, DOCX, PDF có văn bản hoặc TXT. Tìm nội dung, xem vị trí, thống kê và so sánh dữ liệu. | Đọc trong trình duyệt, không gửi tệp lên máy chủ, không lập chỉ mục hay chạy công thức. Đóng trình xem để xóa dữ liệu tạm. PDF ảnh cần dùng luồng OCR riêng. |
 
 ### Phạm vi đợt 12–14
 
@@ -317,6 +318,8 @@ Mỗi thao tác dùng tài khoản từ phiên đăng nhập. Hạn mức chung,
 | Đường dẫn hiện có | Mục đích |
 |---|---|
 | `POST /api/ai/ocr` | Nhận giấy tờ sau xác nhận. Trong chat, gửi một tệp với `AUTO_DOCUMENT` hoặc loại chỉ định. Trả `documentType` và `fields`. Hợp đồng dùng `CONTRACT`. |
+| `GET /api/ai/health` · `GET /api/admin/ai/health` | Kiểm tra trạng thái kết nối AI. |
+| `GET /api/admin/ai/overview` · `GET /api/admin/ai/usage` | Admin xem tổng quan và dữ liệu sử dụng. |
 | `GET /api/ai/usage` | Xem mức ngày, phần đã dùng, đang giữ và thời điểm đặt lại. |
 | `GET, POST /api/ai/conversations` | Liệt kê hoặc tạo cuộc trò chuyện. |
 | `GET /api/ai/conversations/{id}/messages` · `PATCH, DELETE /api/ai/conversations/{id}` | Đọc tin, đổi tên hoặc xóa cuộc trò chuyện của mình. |

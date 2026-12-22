@@ -9,7 +9,7 @@
 | DOC | 6 | DOC-001 đến DOC-006 | Mẫu Word, nhận diện vị trí điền, nhập tay hoặc tra MST, hợp đồng bảng giá, xuất và in |
 | INV | 4 | INV-001 đến INV-004 | Đã có album mẫu và báo giá. Tra TK01-MS, tạo mẫu và tải PDF/XML hàng loạt chờ kết nối đối tác |
 | TAX | 6 | TAX-001 đến TAX-006 | Tính VAT, đơn giá, VAT chênh và TNDN, tra MST, BHXH và nhập CSV |
-| SIGN | 7 | SIGN-001 đến SIGN-007 | Đã có năm công cụ PDF. Ký số từ xa và ký trên phiếu chờ dịch vụ ký |
+| SIGN | 7 | SIGN-001 đến SIGN-007 | Có năm công cụ PDF. Word sang PDF chỉ nhận trực tiếp .docx. Hai cách ký số chờ tích hợp |
 | LIB | 5 | LIB-001 đến LIB-005 | Kho MinIO, tệp lớn và thư mục, biểu mẫu ngân hàng, tài liệu nội bộ và bài viết |
 | ADM | 3 | ADM-001, ADM-003, ADM-005 | Quản lý Admin/User, nhật ký và cấu hình tham số |
 | Tổng | **38** | | |
@@ -19,7 +19,7 @@
 | Nhóm | Đặc tả | Tình trạng |
 |---|---|---|
 | [LIB-006 đến LIB-013](../srs/SRS-LIB-Personal.md) | Kho cá nhân, hạn mức lưu trữ, thùng rác, lưu nháp, công bố và bàn giao | Có luồng xử lý trên ứng dụng. Kiểm tra quyền và hạn mức trước khi bàn giao. |
-| [AI-001 đến AI-003](../srs/SRS-AI.md) | Đọc giấy tờ để điền mẫu, hỏi đáp và tra cứu theo quyền | Đã triển khai theo đợt. Xem mốc phiên bản trong đặc tả AI. |
+| [AI-001 đến AI-003](../srs/SRS-AI.md) | Đọc giấy tờ để điền mẫu, hỏi đáp và tra cứu theo quyền | Đã có đến đợt 14 trên main. [Đợt 15–19](../srs/SRS-AI-Next.md) là đề xuất. |
 
 Hai nhóm này được theo dõi riêng. Các mã quản lý khách hàng, gia hạn, công nợ, xuất MISA, lịch sử theo khách hàng, phê duyệt đa cấp, báo cáo quản trị và mở rộng xác thực trong [khảo sát ban đầu](../../archive/research/AccOffice_Feature_Catalog.csv) không thuộc phạm vi MVP.
 

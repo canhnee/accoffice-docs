@@ -16,7 +16,7 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 | SIGN-004 | **PDF sang ảnh PNG**<br>Người dùng chọn PDF và độ phân giải để chuyển từng trang thành ảnh PNG, phù hợp khi cần gửi hình của một trang chứng từ. Một trang tải ảnh trực tiếp, nhiều trang có thể đóng thành ZIP. | Số ảnh bằng số trang được chuyển, đúng thứ tự và độ phân giải đã chọn. Chữ và nền ảnh đọc được trên bộ tài liệu thử. Tệp lỗi có thông báo, không báo thành công khi chưa tạo đủ ảnh. |
 | SIGN-005 | **Ảnh sang PDF**<br>Người dùng chọn một hoặc nhiều ảnh, sắp thứ tự rồi tạo một PDF theo khổ A4 để gửi/in. Công cụ căn ảnh và chọn hướng trang phù hợp để giữ nội dung ảnh. | Đủ số ảnh, đúng thứ tự và không cắt mất nội dung. Kiểm tra ảnh dọc/ngang, nền trong suốt và các định dạng được hỗ trợ. Bản PDF mở và in được. |
 | SIGN-006 | **Nén PDF**<br>Người dùng chọn PDF và mức chất lượng để giảm dung lượng khi gửi tài liệu. Công cụ tạo bản kết quả, cho biết dung lượng trước/sau và cho tải về, đồng thời giúp người dùng cân nhắc khả năng đọc sau nén. | Kiểm tra số trang và chất lượng chữ/hình. Nếu kết quả lớn hơn bản gốc, báo rõ để người dùng giữ bản gốc. Cần thông báo ảnh hưởng tới lớp chữ và chữ ký sẵn có nếu phương pháp nén thay đổi chúng. |
-| SIGN-007 | **Word sang PDF**<br>Người dùng chọn tài liệu .doc, .docx hoặc .odt để tạo PDF dùng gửi và in. Kết quả cần giữ nội dung, font tiếng Việt, bảng và bố cục theo tài liệu gốc. Phương án chuyển đổi từng định dạng sẽ được xác định khi triển khai. | Đối chiếu kết quả trên bộ mẫu của cả ba định dạng, kiểm tra font, bảng và trang A4. Nêu rõ định dạng chưa hỗ trợ trong quá trình phát triển, hoàn thiện theo phạm vi trước bàn giao. |
+| SIGN-007 | **Word sang PDF**<br>Kế toán mở tệp .docx, kiểm tra bố cục A4 rồi chọn in hoặc lưu PDF bằng hộp thoại in. Với .doc hoặc .odt, lưu lại thành .docx trước khi mở. | Đối chiếu font, bảng, số trang, đầu và cuối trang. Chuyển trực tiếp .doc và .odt còn thiếu so với danh mục gốc. |
 
 ## Hiện trạng triển khai
 
@@ -29,11 +29,12 @@ Cột Đặc tả mô tả mục đích, người sử dụng, đầu vào, lu�
 flowchart TD
     F[Chọn tài liệu] --> Choice{Tác vụ?}
     Choice -->|Công cụ PDF| Local[Xử lý tại trình duyệt]
-    Local --> Result[Xem kết quả và tải về]
-    Result -.->|Có tệp đầu ra| Save[Chọn lưu cá nhân dự kiến]
+    Local -->|SIGN-003 đến SIGN-006| Result[Xem kết quả và tải về]
+    Local -->|SIGN-007| Print[In hoặc lưu PDF qua trình duyệt]
+    Result --> Save[Lưu vào Tệp của tôi nếu cần]
     Signed -.-> Save
-    Choice -->|Ký trực tiếp| Provider[Dịch vụ ký hoặc USB Token]
-    Choice -->|Link ký| Link[Người nhận mở liên kết]
+    Choice -.->|Ký trực tiếp, chờ tích hợp| Provider[Dịch vụ ký hoặc USB Token]
+    Choice -.->|Link ký, chờ tích hợp| Link[Người nhận mở liên kết]
     Link --> Provider
     Provider --> State{Kết quả ký?}
     State -->|Thành công| Signed[Nhận PDF đã ký]
@@ -52,7 +53,7 @@ Với SIGN-003 đến SIGN-006, người dùng có thể chọn lưu PDF, ảnh 
 - Thời hạn link và xử lý mở lại, hết hạn, đã ký cần thống nhất. signing_links hiện là nền tảng dữ liệu.
 - SIGN-003 đến SIGN-006 theo hướng xử lý tại trình duyệt. Cần kiểm tra tệp lỗi, kích thước lớn và tệp có bảo vệ theo từng công cụ.
 - Khi phương pháp nén dựng lại trang, cần mô tả ảnh hưởng tới chất lượng, chọn chữ và chữ ký sẵn có.
-- SIGN-007 cần giải pháp chuyển đổi và bộ mẫu cho .doc, .docx, .odt.
+- SIGN-007 cần kiểm tra bố cục trên tệp .docx thực tế. Chuyển trực tiếp .doc và .odt vẫn chờ giải pháp.
 
 ## Phần API đang có
 

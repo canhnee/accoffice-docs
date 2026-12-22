@@ -5,10 +5,10 @@
 | Tính VAT, đơn giá, tra MST và cơ quan BHXH | [Thuế & MST](core/srs/SRS-TAX.md) |
 | Lập phiếu, hợp đồng từ mẫu Word, đọc giấy tờ bằng OCR | [Biểu mẫu](core/srs/SRS-DOC.md) |
 | Tìm mẫu hóa đơn và báo giá | [Hóa đơn](core/srs/SRS-INV.md) |
-| Ghép, nén, chuyển đổi PDF hoặc in Word | [Ký số & PDF](core/srs/SRS-SIGN.md) |
+| Ghép, nén, chuyển đổi PDF hoặc in Word (.docx) | [Ký số & PDF](core/srs/SRS-SIGN.md) |
 | Tìm biểu mẫu ngân hàng và hướng dẫn nội bộ | [Kho tài liệu](core/srs/SRS-LIB.md) |
 | Lưu, khôi phục hoặc đề nghị công bố tệp | [Tệp của tôi](core/srs/SRS-LIB-Personal.md) |
-| Hỏi theo tài liệu, lọc danh sách MST và xuất Excel | [Trợ lý AI](core/srs/SRS-AI.md) |
+| Hỏi theo tài liệu, đọc chứng từ, so sánh tệp, lọc MST và xuất Excel | [Trợ lý AI](core/srs/SRS-AI.md) |
 
 [Phạm vi MVP và các chức năng chờ kết nối đối tác](core/requirements/MVP-Scope.md)
 

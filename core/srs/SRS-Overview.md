@@ -23,11 +23,15 @@ flowchart TD
     B --> E[Đồng ý đọc giấy tờ bằng OCR]
     C --> F[Soát tên, MST, địa chỉ và số tiền]
     D --> F
-    E --> F
+    Chat[Chuyển trường OCR từ chat] --> A
+    E --> Check[Đối chiếu và chọn ô còn trống]
+    B -->|Dùng dữ liệu từ chat| Check
+    Check --> F
     F --> G[Lưu nháp trong Tệp của tôi]
     G --> F
-    F --> H[Xuất DOCX hoặc in]
-    H --> I[Lưu DOCX nếu cần]
+    F --> Preview[Xem trước]
+    Preview --> H[Xuất DOCX hoặc in]
+    Preview --> I[Lưu DOCX vào Tệp của tôi nếu cần]
 ```
 
 - [Tệp của tôi](SRS-LIB-Personal.md) dùng cho bản nháp và tệp riêng. Muốn đưa bản sao vào kho chung, chủ tệp gửi đề nghị để Admin duyệt. [Kiểm tra quyền và bàn giao](../testing/Acceptance-Personal.md).
@@ -45,7 +49,11 @@ flowchart LR
     A --> M(Quản lý người dùng)
     A --> J(Đọc nhật ký)
     A --> S(Sửa cấu hình)
+    A --> Q(Quản lý hạn mức kho và AI)
+    A --> K(Duyệt công bố, bàn giao và quản lý nguồn AI)
     W --> T(Đọc thuế suất mặc định)
+    W --> L1(Tệp của tôi)
+    W --> AI1(Trợ lý theo quyền)
 ```
 
 Kế toán và Admin đều dùng công cụ nghiệp vụ. Admin quản lý tài khoản, hạn mức, dữ liệu dùng chung và nguồn tra cứu. Quyền quản trị không tự cấp quyền đọc toàn bộ kho cá nhân.
@@ -55,7 +63,7 @@ Kế toán và Admin đều dùng công cụ nghiệp vụ. Admin quản lý tà
 <details>
 <summary>Sơ đồ kỹ thuật cho nhóm triển khai</summary>
 
-Sơ đồ dưới đây minh họa dữ liệu nền của tài khoản và cấu hình. Xem [thiết kế dữ liệu](../architecture/Database-Design.md) và [kiến trúc lưu trữ](../architecture/Storage-Architecture.md) để tra cứu thêm.
+Sơ đồ luồng thể hiện các đường xử lý chính. Sơ đồ dữ liệu chỉ minh họa một số bảng nền. Xem [thiết kế dữ liệu](../architecture/Database-Design.md) và [kiến trúc lưu trữ](../architecture/Storage-Architecture.md) để tra cứu thêm.
 
 ```mermaid
 flowchart LR
@@ -65,8 +73,14 @@ flowchart LR
     Auth --> DB[(PostgreSQL)]
     Admin --> DB
     Browser --> Local[Ghim và lịch sử theo tài khoản]
-    Server -.->|Cấp URL cho LIB| Files[(MinIO)]
-    Browser -.->|Truyền tệp| Files
+    Server --> Storage[Kho chung và kho cá nhân]
+    Storage --> DB
+    Storage --> Files[(MinIO)]
+    Browser -->|Tải lên qua URL được cấp| Files
+    Server --> AI[Trợ lý và OCR]
+    AI -->|Tra nguồn theo quyền| DB
+    AI -->|Khi tác vụ cần| Gateway[Dịch vụ AI]
+    Browser --> Reader[Phân tích tệp tại máy]
 ```
 
 ```mermaid

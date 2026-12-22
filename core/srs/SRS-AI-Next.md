@@ -2,11 +2,15 @@
 
 **Đề xuất, chưa triển khai đợt 15–19.** [SRS hiện hành](SRS-AI.md) mô tả phần đã có. Phạm vi dưới đây mở rộng AI-001, AI-002 và AI-003, ngoài 38 mã MVP.
 
+## Mốc đối chiếu trước khi giao việc
+
+Bản đợt 14 dùng backend `79d3f6d` và frontend `8631bc7`. Đã có lọc tiếp doanh nghiệp, kế hoạch đọc tối đa ba bước và phân tích hai tệp tại máy. Đợt 15A mở rộng cách hiểu câu và xử lý thiếu thông tin. Đợt 15B mới xử lý nhiều hóa đơn bằng OCR. Xem [giới hạn từng luồng](SRS-AI.md#phạm-vi-đợt-1214).
+
 ## Thứ tự bàn giao
 
 1. Chạy [14 tình huống trên bản hiện tại](../testing/Acceptance-AI-Next.md). Ghi riêng lỗi đã tái hiện, phần thiếu dữ liệu kiểm thử và yêu cầu mới. Sửa lỗi hồi quy trước khi mở rộng.
 2. Thực hiện 15A trên các câu thất bại. So lại cùng tập câu và dữ liệu. Dừng để kế toán đánh giá trước khi triển khai 15B.
-3. Mỗi đợt sau bàn giao riêng. Đo từ đợt 14 để có số liệu so sánh. Đợt 19 mới xây màn hình theo dõi.
+3. Mỗi đợt sau bàn giao riêng. Đo từ đợt 14 để có số liệu so sánh. Đợt 19 bổ sung chỉ số chất lượng và chi phí vào phần quản trị AI đã có.
 
 ## Đợt 15A · Hiểu câu hỏi tự nhiên
 

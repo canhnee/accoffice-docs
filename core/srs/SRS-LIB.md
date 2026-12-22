@@ -4,7 +4,7 @@
 
 Nhân viên tìm bộ cài, tài liệu, biểu mẫu ngân hàng và hướng dẫn dùng chung. Admin đưa nội dung vào kho và quản lý quyền. MinIO lưu tệp, database lưu thông tin để tìm và phân loại.
 
-**Mở rộng sau MVP** · [Tệp của tôi](SRS-LIB-Personal.md) bổ sung LIB-006 đến LIB-013. Tách kho cá nhân mỗi tài khoản khỏi kho dùng chung và kho nội bộ của Admin. [Cây thư mục, sơ đồ quyền và vòng đời tệp](SRS-LIB-Personal.md) · [Ca kiểm thử](../testing/Acceptance-Personal.md).
+**Mở rộng ngoài MVP** · [Tệp của tôi](SRS-LIB-Personal.md) bổ sung LIB-006 đến LIB-013. Tách kho cá nhân mỗi tài khoản khỏi kho dùng chung và kho nội bộ của Admin. [Cây thư mục, sơ đồ quyền và vòng đời tệp](SRS-LIB-Personal.md) · [Ca kiểm thử](../testing/Acceptance-Personal.md).
 
 ## Đặc tả nghiệp vụ
 
@@ -51,6 +51,8 @@ flowchart TD
 | Đường dẫn | Người dùng và tác dụng |
 |---|---|
 | GET /api/files?section=phanmem hoặc bieumau | Danh sách tệp đã hoàn tất theo quyền |
+| GET /api/files/search | Tìm và phân trang tệp theo quyền |
+| GET /api/files/folders | Lấy danh sách thư mục để chọn khi tải tệp |
 | GET /api/files/banks | Danh mục mã và tên để chọn hoặc tìm kiếm |
 | POST /api/files/presign | Admin gửi section, prefixPath, fileName, mime, size, internal để nhận id và uploadUrl. prefixPath của bieumau là mã ngân hàng |
 | POST /api/files/{id}/complete | Admin đã tạo yêu cầu xác nhận sau khi PUT thành công |
@@ -60,6 +62,8 @@ flowchart TD
 | PATCH /api/files/folder | Admin gửi from, to và internal để chuyển cả nhánh trong kho phần mềm |
 | DELETE /api/files/{id} | Admin xóa tệp. Thêm ?cancel=true để chỉ hủy bản chưa hoàn tất |
 | GET /api/articles | Danh sách hướng dẫn |
+| GET /api/articles/search | Tìm và phân trang hướng dẫn |
+| GET /api/articles/{id} | Đọc bài đã chọn |
 | POST /api/articles hoặc /api/articles/{id} | Admin thêm hoặc sửa title và bodyMarkdown |
 | DELETE /api/articles/{id} | Admin xóa bài |
 
