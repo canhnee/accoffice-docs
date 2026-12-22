@@ -1,6 +1,6 @@
 # Phạm vi AccOffice MVP
 
-[Danh mục gốc của MVP](Feature-Catalog.csv) gồm **38 mã trong 8 nhóm**. Bảng dưới đây mô tả phạm vi đã chốt, kể cả các mã chờ tích hợp. Xem [đặc tả theo nghiệp vụ](../srs/SRS-Overview.md) và [tình huống kiểm tra](../testing/Acceptance.md).
+[Danh mục gốc của MVP](Feature-Catalog.csv) gồm **38 mã trong 8 nhóm**. Bảng dưới đây mô tả phạm vi đã chốt, kể cả các mã chờ tích hợp. Xem [đặc tả theo nghiệp vụ](../srs/SRS-Overview.md).
 
 | Nhóm | Số chức năng | Mã giữ lại | Phạm vi và giới hạn |
 |---|---:|---|---|

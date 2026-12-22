@@ -4,7 +4,7 @@
 
 Nhân viên tìm bộ cài, tài liệu, biểu mẫu ngân hàng và hướng dẫn dùng chung. Admin đưa nội dung vào kho và quản lý quyền. MinIO lưu tệp, database lưu thông tin để tìm và phân loại.
 
-**Mở rộng ngoài MVP** · [Tệp của tôi](SRS-LIB-Personal.md) bổ sung LIB-006 đến LIB-013. Tách kho cá nhân mỗi tài khoản khỏi kho dùng chung và kho nội bộ của Admin. [Cây thư mục, sơ đồ quyền và vòng đời tệp](SRS-LIB-Personal.md) · [Ca kiểm thử](../testing/Acceptance-Personal.md).
+**Mở rộng ngoài MVP** · [Tệp của tôi](SRS-LIB-Personal.md) bổ sung LIB-006 đến LIB-013. Tách kho cá nhân mỗi tài khoản khỏi kho dùng chung và kho nội bộ của Admin. [Cây thư mục, sơ đồ quyền và vòng đời tệp](SRS-LIB-Personal.md)
 
 ## Đặc tả nghiệp vụ
 
@@ -67,4 +67,4 @@ flowchart TD
 | POST /api/articles hoặc /api/articles/{id} | Admin thêm hoặc sửa title và bodyMarkdown |
 | DELETE /api/articles/{id} | Admin xóa bài |
 
-Khi nâng cấp, migration V4 giữ nguyên trạng thái hiển thị của bản ghi cũ. Cần rà soát riêng nếu từng có tệp tải dở trước khi áp dụng V4. Sử dụng [ca nghiệm thu LIB](../testing/Acceptance.md#kho-tài-liệu-lib).
+Khi nâng cấp, migration V4 giữ nguyên trạng thái hiển thị của bản ghi cũ. Cần rà soát riêng nếu từng có tệp tải dở trước khi áp dụng V4.

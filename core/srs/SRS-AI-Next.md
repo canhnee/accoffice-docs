@@ -8,7 +8,7 @@ Bản đợt 14 dùng backend `79d3f6d` và frontend `8631bc7`. Đã có lọc t
 
 ## Thứ tự bàn giao
 
-1. Chạy [14 tình huống trên bản hiện tại](../testing/Acceptance-AI-Next.md). Ghi riêng lỗi đã tái hiện, phần thiếu dữ liệu kiểm thử và yêu cầu mới. Sửa lỗi hồi quy trước khi mở rộng.
+1. Xác định chất lượng bản đợt 14 và các lỗi tái hiện được trước khi mở rộng.
 2. Thực hiện 15A trên các câu thất bại. So lại cùng tập câu và dữ liệu. Dừng để kế toán đánh giá trước khi triển khai 15B.
 3. Mỗi đợt sau bàn giao riêng. Đo từ đợt 14 để có số liệu so sánh. Đợt 19 bổ sung chỉ số chất lượng và chi phí vào phần quản trị AI đã có.
 

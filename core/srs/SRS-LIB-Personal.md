@@ -2,7 +2,7 @@
 
 **Mở rộng ngoài 38 chức năng MVP · Chờ người dùng nghiệm thu.** Dọn tự động mặc định tắt khi chưa chốt chính sách xóa.
 
-[Kho hiện tại](SRS-LIB.md) · [Tổng quan](SRS-Overview.md) · [Kịch bản nghiệm thu](../testing/Acceptance-Personal.md) · [Chatbot](SRS-AI.md)
+[Kho hiện tại](SRS-LIB.md) · [Tổng quan](SRS-Overview.md) · [Chatbot](SRS-AI.md)
 
 ## Ranh giới với AI/RAG
 

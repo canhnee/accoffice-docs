@@ -1,6 +1,6 @@
 # AI · Trợ lý hỏi đáp nội bộ AccOffice
 
-[Kiểm thử 14 tình huống](../testing/Acceptance-AI-Next.md) · [Kế hoạch đợt 15–19](../srs/SRS-AI-Next.md)
+[Kế hoạch đợt 15–19](../srs/SRS-AI-Next.md)
 
 **Phần mở rộng ngoài MVP · Rà soát ngày 22/12/2026 · Chờ kế toán nghiệm thu**
 
@@ -14,7 +14,7 @@
 
 **Hiện trạng** · Đã có đến đợt 14 trên `main`. Nhật ký ghi nhận SIT đến đợt 4. Đợt 5–14 chờ xác nhận trên SIT. Đợt 15–19 mới là kế hoạch.
 
-[Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kịch bản nghiệm thu](../testing/Acceptance-AI.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
+[Tổng quan SRS](SRS-Overview.md) · [Nghiên cứu RAG](../research/RAG-AccOffice.md) · [Kiến trúc AI Core](../architecture/AI-Core-Architecture.md)
 
 ## Chọn nguồn trả lời · AI-002 và AI-003
 
@@ -145,41 +145,6 @@ OCR hỗ trợ điền mẫu từ cả bốn loại tài liệu. Với hóa đơ
 - **Quyền và chế độ.** Giữ giới hạn của Tài liệu nội bộ và Chat thường kể cả khi hỏi tiếp. Backend kiểm tra từng bước, kể cả tải tệp và gửi nhắc. Không tiết lộ tên mục, số liệu hoặc đường dẫn ngoài quyền. Không gửi dữ liệu chỉ xử lý tại chỗ cho mô hình. Việc chọn tệp để phân tích không tự cấp quyền lập chỉ mục.
 - **Chi phí.** Ưu tiên xử lý tại chỗ cho câu rõ nghĩa. Chỉ dùng lại dữ liệu còn hiệu lực và đúng quyền. Giới hạn lịch sử theo chủ đề, tóm tắt khi cần và chọn mô hình theo độ phức tạp. Đo số lần gọi, token, thời gian và độ chính xác trên cùng bộ câu hỏi trước và sau thay đổi. Áp dụng [quy tắc tính lượt](#han-muc-ai) cho toàn bộ chuỗi xử lý một tin.
 
-### Tình huống nghiệm thu theo đợt
-
-| Ca | Thao tác và dữ liệu thử | Điều kiện đạt |
-|---|---|---|
-| D1.1 | Hỏi “Mẫu hóa đơn ở đâu?” khi album trống, sau đó “Tìm mẫu hóa đơn MISA”. Thử lại với tài khoản thiếu quyền. | Câu đầu dẫn đến album, câu sau tìm dữ liệu. Tài khoản thiếu quyền không nhận liên kết hoặc dữ liệu bị giới hạn. |
-| D1.2 | Hỏi một chức năng chưa triển khai. Sau đó giả lập VietQR hết thời gian chờ và không có dữ liệu đệm. | Phân biệt chưa hỗ trợ với lỗi tra cứu. Không bịa đường dẫn, doanh nghiệp hoặc tuyên bố đã tìm trên web. |
-| D2.1 | Tra 5 MST thử, trong đó 2 địa chỉ ở Hà Nội, 2 ở nơi khác, 1 mã lỗi. Hỏi “Trong số đó công ty nào ở Hà Nội?” rồi lặp lại ở cuộc trò chuyện mới. | Trả đúng 2 trong 4 mã tra thành công và nêu riêng 1 mã lỗi. Cuộc mới yêu cầu cung cấp danh sách. |
-| D2.2 | Hỏi “Hôm nay tôi đã tải lên bao nhiêu file PDF?” với 2 PDF đã lưu hôm nay theo giờ Việt Nam, 1 PDF hôm qua, 1 tệp Word, 1 PDF tạm và 1 PDF của người khác. | Trả 2, nêu khoảng ngày và phạm vi Tệp của tôi. Đổi tài khoản không thấy kết quả cũ. Nếu không xác định được ngày tải lên thì báo thiếu dữ liệu. |
-| D3.1 | Từ D2.1 yêu cầu “Xuất các công ty vừa lọc ra Excel”. Thử xác nhận, hủy và thu hồi quyền trước khi tải. | Tệp hợp lệ có đúng 2 doanh nghiệp. Hủy thì không tạo tệp. Mất quyền thì không tải được. |
-| D4.1 | Hỏi về một điều khoản trong tài liệu đã chọn và văn bản có hai phiên bản hiệu lực khác nhau. | Mở được đúng đoạn nguồn và chọn đúng phiên bản theo ngày hỏi. Thiếu nguồn thì nêu giới hạn xác minh. |
-| D4.2 | Lưu tùy chọn Excel, bật nhắc hạn rồi tắt, xóa tùy chọn và thử thu hồi quyền hồ sơ. | Chỉ áp dụng tùy chọn đã lưu cho đúng tài khoản. Không nhắc sau khi tắt hoặc mất quyền. |
-| D5.1 | Hỏi số tệp cá nhân, tiếp tục “Còn PDF?”, “Hôm qua thì sao?”, “Thế Word?”. | Lần cuối chỉ tính Word hôm qua. Mở cuộc mới không kế thừa bộ lọc. |
-| D5.2 | Hỏi “Tôi còn bao nhiêu lượt hỏi?” và “Còn OCR?”. | Trả đúng các bộ đếm của tài khoản đang đăng nhập, có tính lượt đang giữ. |
-| D5.3 | Sau khi tra danh sách MST, hỏi “Có bao nhiêu công ty ở Hà Nội?”. | Lọc trong tập vừa tra, không gọi lại VietQR. |
-| D5.4 | Giả lập từ khóa không có kết quả hoặc tài liệu bị thu hồi. | Tra tối đa một lần nữa bằng câu gốc và kiểm tra lại nguồn. |
-| D6.1 | “So sánh VAT 8% và 10% cho 1 triệu”, rồi “Còn 5%?” | Tổng lần lượt 1.080.000 và 1.100.000 đ, chênh 20.000 đ. Lượt sau tổng 1.050.000 đ. |
-| D6.2 | “Tách VAT 10% từ 1.100.000 đ”, rồi “Còn 8%?” | Giữ tổng 1.100.000 đ. Trước thuế 1.018.519 đ, VAT 81.481 đ. |
-| D6.3 | Thiếu căn cứ, nhiều khoản tiền, mức trùng hoặc ngoài danh sách | Hỏi lại. Chỉ dùng tối đa sáu lượt VAT thành công liên tiếp trong cùng hội thoại, trong 15 phút và cùng ngày Việt Nam. Đổi chủ đề hoặc gặp phép tính lỗi thì ngắt. |
-| D7.1 | Chọn hóa đơn, thử gửi khi chưa đồng ý, rồi xác nhận đọc một tệp. | Chỉ gửi sau xác nhận. Giữ số 0 đầu và số tiền như trên hóa đơn. Không tự điền vào hợp đồng, lưu hồ sơ hay tra cứu ngoài. |
-| D7.2 | Đổi tệp hoặc loại giấy tờ sau khi xem kết quả. | Xóa kết quả và xác nhận cũ. ĐKKD và giấy tờ tùy thân vẫn dùng luồng hiện tại. |
-| D7.3 | Chọn một tệp trên cả hai khung chat. Đổi tệp hoặc loại, thử gửi trước và sau xác nhận. | Mỗi lần đọc dùng hạn mức OCR. Chỉ gửi sau xác nhận. Đổi lựa chọn xóa kết quả và xác nhận cũ. |
-| D7.4 | Đọc hóa đơn rồi hỏi “Công ty bán hàng là ai?”. Đọc hợp đồng rồi hỏi số hợp đồng. | Trả đúng trường đã đọc ngay trên máy. Thiếu dữ liệu thì báo rõ. Với MST doanh nghiệp hợp lệ, chọn đúng bên rồi bấm tra VietQR. Chỉ gửi mã đã chọn qua TAX-004. Không gửi ảnh, số CCCD hoặc tự tra. Kết quả có thể lấy từ bộ nhớ đệm. |
-| D7.5 | Thử chứng từ không nhận diện được, hết lượt, đóng khi đang đọc và mở lại. | Báo lỗi phù hợp, bỏ phản hồi cũ. Đóng trình xem, đổi hội thoại hoặc đăng xuất sẽ xóa dữ liệu tạm. |
-| D7.6 | Hỏi “Ai bán?”, “MST của họ?”, “Còn bên mua?”, đổi tệp hoặc đóng. | Kế thừa đúng bên và nội dung vừa hỏi. Xóa ngữ cảnh khi đổi chứng từ. Không gọi OCR lần hai. |
-| D8.1 | Đối chiếu hai bên, thử tên khác, mã thiếu hoặc sai định dạng, dịch vụ lỗi. | Không tự gọi VietQR. Chỉ so kết quả đúng bên đã chọn, không coi lỗi là khớp. |
-| D8.2 | Tiền trước thuế 1.000.000, VAT 80.000, tổng 1.080.000, chọn 8%, sau đó thử sai số hoặc thiếu tiền. | Báo chênh lệch tổng và VAT riêng. Không tự gán thuế suất hoặc coi ô trống là 0. |
-| D9.1 | Chọn mẫu, xem đề xuất, sửa, bỏ chọn và áp dụng. Thử hủy, đổi mẫu và trường đã sửa rồi xóa. | Chỉ cập nhật trường đã xác nhận còn đủ điều kiện. Không đưa dữ liệu vào URL hay bộ nhớ lâu dài. |
-| D9.2 | Hủy chuyển, rời trang hoặc chờ quá 5 phút. | Xóa dữ liệu chờ chuyển. |
-| D10.1 | Hỏi “MST” khi hướng dẫn ghi “mã số thuế” ở cuối đoạn dài, thử chiều ngược lại. | Trích đúng vị trí có nội dung liên quan. Không lấy nguồn bị thu hồi hoặc ngoài quyền. |
-| D11.1 | Hỏi “Đếm tệp của tôi rồi cho biết còn bao nhiêu lượt AI”. Thêm phép tính VAT sau dấu chấm phẩy. | Kết quả đúng thứ tự trong một lượt, không gọi mô hình. |
-| D11.2 | Thử thêm lệnh xóa hoặc vượt 3 việc. Thử Chat thường và Tài liệu nội bộ. | Không chạy chuỗi ngoài phạm vi. Hai chế độ thủ công giữ cách xử lý riêng. |
-| D12.1 | Tra nhiều MST, lọc địa chỉ, loại doanh nghiệp ngừng hoạt động rồi đếm lại. Đổi chủ đề, đổi hội thoại hoặc để kết quả hết hạn. | Giữ đúng tập con và không dùng nhầm kết quả cũ. |
-| D13.1 | Mô hình đề xuất hai việc hợp lệ. Thử đổi thứ tự, chèn ID, đổi tiền hoặc gọi chức năng ngoài quyền. | Chỉ chạy khi đủ điều kiện, một lượt chat, ghi nhận token bước chọn công cụ. |
-| D14.1 | Mở hai tệp thử, tìm tiếng Việt không dấu, so số liệu, đổi tệp và đóng. Thử tệp hỏng, quá giới hạn và PDF ảnh. | Thấy kết quả kèm vị trí, báo rõ giới hạn, không gửi nội dung ra ngoài và không giữ kết quả cũ. |
-
 ### Tích hợp tra văn bản và nhắc hạn
 
 **API D4.1 đã có, cần migration V25.** `GET /api/ai/documents?date=YYYY-MM-DD` liệt kê nguồn theo ngày và quyền. `POST /api/ai/documents/review` nhận `id, version, date, phrase, consent`, giới hạn 150 ký tự, tối đa 5 đoạn, so khớp cụm từ không phân biệt dấu. Khi mở lại, gửi lại yêu cầu để kiểm tra quyền, phiên bản và ngày. Chỉ dùng bài viết hoặc tệp chung và nội bộ đã được phép, đã lập chỉ mục. Không tạo chỉ mục mới, không gọi mô hình, không lưu câu hỏi vào lịch sử. Admin xem, lưu và gỡ mốc qua GET, PUT, DELETE tại `/api/admin/ai/documents/{id}`. DELETE cần tham số `version`. Mốc duyệt gắn với phiên bản nội dung.
@@ -296,17 +261,6 @@ Các hàng mô tả từng tình huống độc lập. Ví dụ, người dùng 
 - Trước từng lần gọi, giữ phần dự kiến cho đầu vào và đầu ra tối đa, kể cả khi nhiều hội thoại chạy đồng thời. Nếu không đủ, dừng trước lần gọi đó và hoàn lượt nếu chưa trả nội dung. Một thao tác hoàn toàn tại chỗ vẫn dùng được khi còn lượt hỏi và không cần gọi mô hình.
 - Khi hoàn tất, đối soát số token thực dùng và giải phóng phần dư. Hoàn lượt hỏi không xóa chi phí token đã phát sinh. Nếu thiếu số liệu, giữ mức dự phòng và đánh dấu chờ đối soát. Nếu nhà cung cấp báo vượt dự phòng, ghi nhận chênh lệch, cảnh báo Admin và chặn lần gọi tiếp theo khi hết ngân sách. Hạn mức token không bảo đảm trần hóa đơn.
 - Khi bật giới hạn, hiển thị token còn lại riêng với lượt hỏi. Nếu còn lượt nhưng thiếu token cho yêu cầu, nêu đúng nguyên nhân. Mức token mặc định cần được duyệt trước khi bật.
-
-### Tình huống nghiệm thu
-
-| Mã | Đặc tả | Kết quả cần đạt |
-|---|---|---|
-| T1 | Cấu hình thử 2 lượt. Hỏi một câu ở cửa sổ nổi rồi hỏi tiếp trên trang AI, sau đó gửi câu thứ ba. | Còn lần lượt 1 rồi 0. Câu thứ ba bị chặn trước khi gọi công cụ. Tài khoản khác còn 2 lượt. |
-| T2 | Còn 1 lượt, hai tab đồng thời gửi hai mã khác nhau. Gửi lại mã đã được nhận. | Chỉ một yêu cầu được xử lý. Không giữ lượt lần hai hoặc phát sinh hai câu trả lời. |
-| T3 | Thử dừng trước và sau nội dung đầu tiên, thử lỗi gateway, thử thu hồi nguồn khi đang trả lời. | Lần lượt tính 0, 1, 0, 0 lượt. Không còn lượt giữ treo. Token đã phát sinh được đối soát riêng. |
-| T4 | Giữ lượt lúc 23:59, nhận kết quả lúc 00:01 giờ Việt Nam. | Ghi nhận vào ngày trước, ngày mới còn đủ hạn mức. |
-| T5 | Một câu RAG cần hai lần gọi mô hình, ngân sách chỉ đủ cho lần đầu, chưa có nội dung. | Không gọi lần hai, hoàn lượt hỏi, ghi token lần đầu và báo thiếu ngân sách. |
-| T6 | Hết lượt chat nhưng còn lượt OCR hoặc ngược lại. | Chỉ chặn chức năng đã hết lượt. Đổi chế độ tra cứu không cấp thêm lượt. |
 
 ## Hiện trạng và API
 

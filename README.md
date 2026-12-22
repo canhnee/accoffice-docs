@@ -14,12 +14,6 @@
 
 [Đăng nhập và đổi mật khẩu](core/srs/SRS-AUTH.md) · [Tìm nhanh công cụ](core/srs/SRS-DASH.md) · [Quản trị](core/srs/SRS-ADM.md) · [Tổng quan đặc tả](core/srs/SRS-Overview.md)
 
-## Kiểm tra nghiệp vụ
-
-- [Các tình huống kiểm tra chính](core/testing/Acceptance.md)
-- [Kho cá nhân và bàn giao](core/testing/Acceptance-Personal.md)
-- [OCR, trò chuyện và tra cứu theo quyền](core/testing/Acceptance-AI.md)
-
 ## Chạy local
 
 <details>

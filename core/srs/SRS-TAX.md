@@ -46,7 +46,7 @@ Mở Tổng quan → Tính đơn giá & làm tròn hoặc vào `/tax?tool=unit`.
 4. Nhân từng đơn giá đã làm tròn với số lượng, làm tròn đến đồng rồi trừ số tiền tương ứng ban đầu. Nếu lệch, hiển thị số chênh có dấu bên cạnh đơn giá. Giữ nguyên tổng gốc.
 5. Nút sao chép lấy chuỗi số theo định dạng Việt Nam, giữ đủ 4 số lẻ cho đơn giá và bỏ ký hiệu đồng.
 
-Xem [ca nghiệm thu](../testing/Acceptance.md#thuế-và-đơn-giá). Với TAX-002, trình duyệt chỉ cần đọc cấu hình VAT. Dữ liệu nhập vào phép tính không gửi lên máy chủ.
+Với TAX-002, trình duyệt chỉ cần đọc cấu hình VAT. Dữ liệu nhập vào phép tính không gửi lên máy chủ.
 
 ## TAX-003 · Công thức đối soát VAT chênh và TNDN theo gói
 

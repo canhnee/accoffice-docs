@@ -1,6 +1,6 @@
 # Nghiên cứu RAG cho trợ lý AccOffice
 
-17/12/2026 · Đề xuất kỹ thuật cho [AI-002 và AI-003](../srs/SRS-AI.md) · [Kế hoạch đo và kiểm thử](../testing/Acceptance-AI.md)
+17/12/2026 · Đề xuất kỹ thuật cho [AI-002 và AI-003](../srs/SRS-AI.md)
 
 ## Quyết định đề xuất
 
@@ -10,7 +10,7 @@ Ví dụ “USB ký số cắm rồi máy không thấy” có thể khớp bài
 
 Theo [Lewis và cộng sự, RAG](https://arxiv.org/abs/2005.11401), có thể phối hợp mô hình sinh với bộ nhớ ngoài được truy xuất khi trả lời. Trong AccOffice, bộ nhớ ngoài là những đoạn bài đã chọn. **Tìm được đoạn liên quan chưa đảm bảo kết luận đúng.** Cần đánh giá riêng chất lượng tìm nguồn, mức độ câu trả lời bám nguồn và việc chặn dữ liệu không được phép.
 
-**Ranh giới với kho cá nhân.** Xem [quyền chọn nguồn AI](../srs/SRS-AI.md) và [vòng đời tệp](../srs/SRS-LIB-Personal.md). Khi thử giai đoạn sau, gắn mỗi đoạn riêng với chủ kho, ID tệp và phiên bản. Lọc theo cả chủ kho và tập nguồn đã chọn của cuộc trò chuyện trước khi xếp hạng. Thu hồi hiệu lực ngay trong giao dịch đổi quyền. Thử riêng các trường hợp [rút nguồn và bàn giao](../testing/Acceptance-Personal.md) trước khi cho phép lập chỉ mục tài liệu thật.
+**Ranh giới với kho cá nhân.** Xem [quyền chọn nguồn AI](../srs/SRS-AI.md) và [vòng đời tệp](../srs/SRS-LIB-Personal.md). Khi thử giai đoạn sau, gắn mỗi đoạn riêng với chủ kho, ID tệp và phiên bản. Lọc theo cả chủ kho và tập nguồn đã chọn của cuộc trò chuyện trước khi xếp hạng. Thu hồi hiệu lực ngay trong giao dịch đổi quyền. Thử riêng các trường hợp rút nguồn và bàn giao trước khi cho phép lập chỉ mục tài liệu thật.
 
 ## 1. Các phương án
 
@@ -125,6 +125,6 @@ Theo [hướng dẫn bảo mật RAG của OWASP](https://cheatsheetseries.owasp
 ## 5. Thứ tự triển khai sau khi duyệt
 
 1. Chuẩn bị bài giả lập, danh mục BHXH thử và câu hỏi có đáp án. Đo tìm từ khóa, không cần mô hình sinh.
-2. Chạy riêng hai mô hình vector, so tìm kết hợp với mốc ban đầu. Nếu không cải thiện đáng kể theo [tiêu chí thử](../testing/Acceptance-AI.md), giữ cách tìm đơn giản hơn.
+2. Chạy riêng hai mô hình vector, so tìm kết hợp với mốc ban đầu. Nếu không cải thiện đáng kể về độ chính xác truy xuất, giữ cách tìm đơn giản hơn.
 3. Thử câu trả lời có trích dẫn, dừng luồng, giới hạn và lịch sử riêng. Kiểm thử thay đổi quyền trước khi cho dùng dữ liệu thật.
 4. Mời nhóm nhỏ kế toán đánh giá. Ghi rõ câu nào tìm sai, câu nào tìm đúng nhưng diễn giải sai, bài nào cần bổ sung. Chỉ cân nhắc PDF, DOCX hoặc kho nội bộ sau khi có quy trình duyệt nguồn, phân quyền và xóa dữ liệu cho từng loại.

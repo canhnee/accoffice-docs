@@ -22,7 +22,7 @@ Mỗi mã chức năng được gán **đúng một nhãn chính trên nhánh `m
 | Nhóm | Số lượng | Trạng thái (`main`) | Ghi chú |
 |---|---:|---|---|
 | `LIB-006..013` | **8** | `MISSING` | Chưa triển khai nền tảng kho cá nhân; `SigningHistoryController` local tạo một phần lưu trữ cá nhân nhưng sai kiến trúc. |
-| `AI-002`, `AI-003` | **2** | `MISSING` | Chưa triển khai; đã có đặc tả và bộ test `Acceptance-AI.md`. |
+| `AI-002`, `AI-003` | **2** | `MISSING` | Chưa triển khai; đã có đặc tả. |
 | **Tổng ngoài MVP** | **10** | **10 `MISSING`** | `38 + 10 = 48` mã toàn bộ |
 
 ### 1.3. Cờ cảnh báo riêng trên code local chưa commit & Refactors (không cộng vào bảng 48 mã)
@@ -41,5 +41,4 @@ Mỗi mã chức năng được gán **đúng một nhãn chính trên nhánh `m
 | [Gap-Analysis.md](Gap-Analysis.md) | Đối chiếu chi tiết từng mã trong 48 chức năng (SRS, BE, FE, DB, API, RBAC, Test, `main` vs local) |
 | [Technical-Debt.md](Technical-Debt.md) | Danh sách nợ kỹ thuật phân loại `Critical / High / Medium / Low` kèm bằng chứng cụ thể |
 | [Refactoring-Roadmap.md](Refactoring-Roadmap.md) | Kế hoạch triển khai theo giai đoạn, ưu tiên Core Storage sau ổn định local và tách nhánh `SIGN`/`INV`/`TAX-004` |
-| [Regression-Test-Plan.md](Regression-Test-Plan.md) | Kế hoạch kiểm thử hồi quy (tách test hiện có vs test cần viết mới, rollback, concurrency, AI revocation) |
 | [Review-Resolution.md](Review-Resolution.md) | Bảng đối chiếu xử lý 100% các findings (P0, P1, module, chất lượng tài liệu) từ đợt review độc lập |

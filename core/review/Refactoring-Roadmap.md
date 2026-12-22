@@ -25,8 +25,6 @@ Kế hoạch chia thành **Giai đoạn 0 → Giai đoạn 4** cùng **các nhá
 - **Phụ thuộc:** Không phụ thuộc đối tác ngoài; PO chốt cơ chế lưu token (`localStorage` vs `sessionStorage`).
 - **Rủi ro:** Sửa nhầm file `V5`/`V6` đã chạy sẽ làm Flyway lỗi checksum trên DB local.
 - **Migration cần thiết:** Không thêm migration mới (chỉ commit nguyên trạng `V5`, `V6`).
-- **Test cần viết:** Integration test `/api/files/search`, `/api/files/folders`, `/api/articles/search`, `/api/articles/{id}`, `/api/auth/refresh`, `ADM-001` role-change revocation; bộ test E2E/integration cho `DOC-001..006` trên mẫu thật (checkbox, bảng, hợp đồng nhiều trang, tiếng Việt, sửa tay).
-- **Điều kiện hoàn thành & nghiệm thu:** `mvn test`, `npm.cmd test`, và Playwright pass 100% trên DB `_test`; không còn lỗi SQL `internal`; không tự động upload PDF.
 - **Rollback:** Revert các commit sửa lỗi trên nhánh trước khi merge vào `main`.
 
 ---
@@ -40,7 +38,6 @@ Kế hoạch chia thành **Giai đoạn 0 → Giai đoạn 4** cùng **các nhá
 - **Phụ thuộc:** Hoàn thành Giai đoạn 0.
 - **Rủi ro:** Sai lệch quyền hoặc mất liên kết object khi backfill `templates` sang `files`, hoặc backend cũ ghi làm lệch cột `scope`/`status` khi rollback.
 - **Migration cần thiết:** `V7__storage_core_foundation.sql` (mở rộng `files` với `scope`, `owner_id`, `status`, `current_version`, `source_module`, `expires_at`, `deleted_at`, `purge_after`, `CHECK` constraints, `UNIQUE (id, owner_id)`; thêm `file_id` FK nullable cho `templates`, `signing_links`, `signing_history`; backfill **chỉ kho công ty**; cài trigger `sync_files_legacy_columns`). **Chưa** chuyển tệp `signing_history` sang `PERSONAL` tại `V7`.
-- **Test cần viết:** Test đối chiếu số bản ghi/byte `templates` trước & sau `V7`; test vòng `nâng V7 → lùi bản cũ → ghi nội bộ/tải dở/sửa bản ghi cũ → nâng lại V7` (`0` dòng lệch); **ma trận test rollback 2 `USER` + 1 `ADMIN`**; test không tạo object mồ côi khi `complete`/`delete` lỗi.
 - **Điều kiện hoàn thành & nghiệm thu:** `MinioClient` chỉ gọi trong `storage`; toàn bộ test hồi quy `LIB-001..005`, `DOC-001..006` và ma trận cô lập `scope` pass 100%.
 - **Rollback:** Trước khi phát sinh bất kỳ bản ghi `PERSONAL` nào, nếu lùi về bản trước `V7` phải chặn ghi (hoặc duy trì trigger `sync_files_legacy_columns` + đối soát `0` dòng lệch trước khi bật lại `V7`). Sau GĐ 1, đây là phiên bản tối thiểu được phép rollback về.
 
@@ -70,8 +67,6 @@ Có thể thực hiện song song theo mức độ sẵn sàng dữ liệu và �
 - **Phụ thuộc:** Hoàn thành Giai đoạn 1 (`Compatibility Release`); PO chốt hạn mức mặc định, định dạng và thời hạn lưu.
 - **Rủi ro:** Race condition khi upload song song vượt quota; khôi phục cây thư mục khi cha đã mất.
 - **Migration cần thiết:** `V8__personal_folders_and_quotas.sql` (`folders`, `storage_quotas`, `upload_sessions` tách `active_file_id`/`completed_file_id`, `storage_events`, `file_versions` với `UNIQUE(id, file_id)` + backfill version 1 cho `READY`/`TEMPORARY`/`TRASH`, composite FK cùng `owner_id`, `CREATE UNIQUE INDEX ...`; **chỉ sau đó mới chuyển tiếp `signing_history` có `minio_key` sang `PERSONAL` + cập nhật quota**).
-- **Test cần viết:** 6 ca kiểm tra chuyển `signing_history` (trống, chỉ metadata, có tệp, trùng tên, thiếu object, chạy lại idempotent + đối soát byte/version/quota); concurrency 2 luồng giữ chỗ quota (`409`); cô lập `owner_id` trả `404`; vòng đời `TEMPORARY`/`TRASH`/`PURGING`; `complete` đua với hết hạn 24h; `preview -> confirm` chống lệch token.
-- **Điều kiện hoàn thành & nghiệm thu:** Đạt ca `01`–`12` trong `Acceptance-Personal.md`.
 - **Rollback:** Tắt menu Tệp của tôi trên FE và khóa `/api/me/**`; **mốc cấm rollback về bản trước `V7` tính từ bản ghi `PERSONAL` đầu tiên (kể cả bản chuyển tự động từ `signing_history`)** — chỉ được rollback về tối thiểu Compatibility Release (GĐ 1).
 
 ---
@@ -85,8 +80,6 @@ Có thể thực hiện song song theo mức độ sẵn sàng dữ liệu và �
 - **Phụ thuộc:** Hoàn thành Giai đoạn 2 (và Track 1C nếu nối `INV-003`/`SIGN-001`).
 - **Rủi ro:** Deadlock khi bàn giao 2 chiều; lỗi từng phần khi bàn giao khối lượng lớn; duyệt công bố trên phiên bản cũ.
 - **Migration cần thiết:** `V9__publications_and_transfers.sql` (`publication_requests` dùng `source_version_id`, `transfer_requests`, `transfer_items`).
-- **Test cần viết:** Ca `13`–`18` trong `Acceptance-Personal.md` (idempotency lưu từ công cụ, bản sao độc lập khi công bố, chặn duyệt bản cũ, bàn giao đồng thời chống deadlock & retry mục lỗi).
-- **Điều kiện hoàn thành & nghiệm thu:** Đạt ca `13`–`18` của `Acceptance-Personal.md`.
 - **Rollback:** Đóng nút lưu từ công cụ và endpoint `/publications`, `/transfers`.
 
 ---
@@ -100,6 +93,5 @@ Có thể thực hiện song song theo mức độ sẵn sàng dữ liệu và �
 - **Phụ thuộc:** Hoàn thành GĐ 1–3 (`file_versions` và cơ chế thu hồi quyền tức thì); PO chốt chính sách gửi dữ liệu ra LLM ngoài; hoàn tất benchmark từ khóa/`pg_trgm` và test backup/restore trước khi chọn công nghệ vector.
 - **Rủi ro:** Rò rỉ tài liệu cá nhân hoặc mở lại trích dẫn của nguồn đã bị thu hồi.
 - **Migration cần thiết:** `V10__ai_rag_foundation.sql` (`pg_trgm` + các bảng `ai_*` bao gồm `ai_conversation_sources`; cột vector chỉ thêm sau khi chốt kết quả benchmark và đường rollback image DB).
-- **Test cần viết:** Đủ 20 ca trong `Acceptance-AI.md` + ca `19`–`20` trong `Acceptance-Personal.md` + kiểm thử thu hồi nguồn khi mở lại hội thoại cũ.
 - **Điều kiện hoàn thành & nghiệm thu:** Đạt ngưỡng bộ đo 100 câu (**0 vi phạm quyền**, p95 ≤ 5s ý đầu / ≤ 20s toàn câu).
 - **Rollback:** Tắt module `ai` qua cấu hình; hoàn toàn không ảnh hưởng nghiệp vụ kế toán MVP.

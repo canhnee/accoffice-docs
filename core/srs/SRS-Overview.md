@@ -34,8 +34,8 @@ flowchart TD
     Preview --> I[Lưu DOCX vào Tệp của tôi nếu cần]
 ```
 
-- [Tệp của tôi](SRS-LIB-Personal.md) dùng cho bản nháp và tệp riêng. Muốn đưa bản sao vào kho chung, chủ tệp gửi đề nghị để Admin duyệt. [Kiểm tra quyền và bàn giao](../testing/Acceptance-Personal.md).
-- [Trợ lý AI](SRS-AI.md) hỗ trợ đọc giấy tờ, tra cứu và xuất danh sách doanh nghiệp. Đếm tệp cá nhân không cấp quyền đọc nội dung tệp. [Kiểm tra trợ lý](../testing/Acceptance-AI.md).
+- [Tệp của tôi](SRS-LIB-Personal.md) dùng cho bản nháp và tệp riêng. Muốn đưa bản sao vào kho chung, chủ tệp gửi đề nghị để Admin duyệt.
+- [Trợ lý AI](SRS-AI.md) hỗ trợ đọc giấy tờ, tra cứu và xuất danh sách doanh nghiệp. Đếm tệp cá nhân không cấp quyền đọc nội dung tệp.
 
 ## Tác nhân và quyền
 
@@ -120,9 +120,8 @@ Sơ đồ chỉ ghi các cột chính. V3 thêm email tùy chọn và hai bảng
 
 </details>
 
-## Quy ước kiểm thử chung
+## Quy ước chung
 
 - Mọi đường dẫn API đã có trong các đặc tả đều bắt đầu bằng /api. Dữ liệu thành công có ok=true và data nếu có. Lỗi nghiệp vụ có ok=false, code, message. UI xử lý cả phản hồi chỉ có mã HTTP.
 - Dùng Bearer JWT, 401 khi hết phiên, 403 khi thiếu quyền, 400 nếu dữ liệu sai, 409 khi trùng thông tin và 429 khi vượt ngưỡng. Không ghi mật khẩu hay JWT vào nhật ký.
-- Trình bày thời gian theo giờ Việt Nam, tiền theo đồng nguyên. Kiểm thử bàn phím và màn hình 375px, 1280px. Có thông báo lỗi và cách thử lại.
-- [Các ca nghiệm thu](../testing/Acceptance.md) và các giả định ghi trong từng SRS là cơ sở để kế toán xem xét. Việc có tài liệu hoặc giao diện chưa xác nhận chức năng đã nghiệm thu.
+- Trình bày thời gian theo giờ Việt Nam, tiền theo đồng nguyên. Giao diện hỗ trợ bàn phím, điện thoại và máy tính. Có thông báo lỗi và cách thử lại.

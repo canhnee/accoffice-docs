@@ -113,19 +113,6 @@ flowchart TD
 - Giảm hạn mức xuống dưới số đã dùng hoặc đang giữ thì hiển thị còn 0 và chặn yêu cầu mới. Không hủy yêu cầu đã nhận. Nâng hạn mức chỉ bổ sung phần chênh lệch. Khi hai Admin sửa cùng phiên bản, người lưu sau phải tải lại và xác nhận để tránh ghi đè.
 - Cả giao diện và API quản trị chỉ cho phép Admin. Kiểm thử trực tiếp bằng tài khoản Kế toán phải nhận 403 và không làm thay đổi dữ liệu.
 
-### Ví dụ nghiệm thu với dữ liệu thử
-
-Đặt mức chung 20 lượt hỏi/ngày rồi tăng lên 30 trong cùng ngày. Không có lượt đang giữ. Các số dưới đây chỉ dùng để kiểm thử.
-
-| Tài khoản | Cấu hình riêng | Đã hỏi | Còn trước khi tăng | Còn sau khi tăng |
-|---|---|---:|---:|---:|
-| A | Kế thừa tất cả | 8 | 12 | 22 |
-| B | 50 lượt hỏi/ngày | 8 | 42 | 42 |
-| C | Chỉ đặt riêng OCR | 8 | 12 | 22 |
-| D | 0 lượt hỏi/ngày | 0 | 0 | 0 |
-
-Tiếp tục giảm mức riêng của B xuống 5. B còn 0 lượt. Khôi phục mặc định cho B thì còn 22 lượt. Tải lại trang và đăng nhập ở thiết bị khác phải thấy cùng kết quả.
-
 ### API quản trị AI
 
 - `GET` và `PUT /api/admin/ai/quotas/defaults` đọc và lưu mức chung. `POST /api/admin/ai/quotas/defaults/preview` tính phạm vi tác động trước khi lưu.

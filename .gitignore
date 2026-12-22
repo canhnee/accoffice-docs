@@ -3,3 +3,11 @@ daily-report/
 .env.local
 .local/
 archive/private-notes/
+
+# Local QA files live outside this repository.
+/testing/
+/core/testing/
+/core/review/Regression-Test-Plan.md
+**/AI-Results-*.md
+**/test-results/
+**/playwright-report/
