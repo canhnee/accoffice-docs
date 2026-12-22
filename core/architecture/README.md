@@ -1,35 +1,26 @@
 # Kiến trúc hệ thống AccOffice
 
-## AI Core PROMPT 04
+[Phạm vi nghiệp vụ](../requirements/MVP-Scope.md) · [Đặc tả](../srs/SRS-Overview.md)
 
-Xem [AI-Core-Architecture.md](AI-Core-Architecture.md) cho bảy sơ đồ và mô tả triển khai Gateway, OCR, Chat, RAG, quyền, V11–V13 và các phần chưa được kiểm chứng.
+Các sơ đồ As-Is và To-Be ghi lại đợt thiết kế kho tệp ngày 17/12/2026. Đối chiếu cấu trúc đang dùng với migration trong `source/accoffice-backend/src/main/resources/db/migration`.
 
-Thư mục này chứa tài liệu Architecture Review và thiết kế kiến trúc mục tiêu cho AccOffice, đối chiếu giữa hiện trạng triển khai thực tế và bộ đặc tả hiện hành (`MVP 38 chức năng`, mở rộng `LIB-006..013`, định hướng `AI-002..003`).
-
-## 1. Bối cảnh rà soát (Baseline ngày 17/12/2026)
-
-Để đảm bảo tính chính xác, mọi phân tích đều tách bạch rõ **code đã hợp nhất trên nhánh `main`** và **code đang sửa dở ở working tree local chưa commit**:
-
-| Thành phần | Commit `main` | Thay đổi local chưa commit (đáng chú ý) |
-|---|---|---|
-| `source/accoffice-backend` | `2807beb` | Refresh token + `V6__auth_refresh_tokens.sql`; tìm kiếm phân trang `/files/search`, `/files/folders`, `/articles/search`, `/articles/{id}`; `SigningHistoryController` + `V5__signing_history.sql`; `MinioStorageService.putBytes` |
-| `source/accoffice-frontend` | `b79c890` | `httpClient.ts` (`localStorage` + `POST /auth/refresh`); phân trang `Files.tsx` & `Guides.tsx`; gom tab `DocumentsPage.tsx` + `word.ts`; `PdfWorkspace.tsx` + `signingHistoryApi.ts` tự động upload kết quả PDF lên backend; chỉnh sửa nhỏ `Activity.tsx`, `Users.tsx` |
-| `docs` | `97eb598` (`main`) | Thư mục mẫu kiểm thử `core/testing/doc-samples/` (local untracked); đợt khắc phục Prompt 01B trên nhánh `docs/architecture-review-remediation` |
-
-## 2. Danh mục tài liệu kiến trúc
+## Tài liệu kiến trúc
 
 | Tài liệu | Nội dung chính |
 |---|---|
-| [System-Architecture.md](System-Architecture.md) | Kiến trúc mục tiêu Modular Monolith, đánh giá PostgreSQL 16 & MinIO, System Context & Component Diagram |
-| [Module-Dependencies.md](Module-Dependencies.md) | Ranh giới module, ma trận phụ thuộc As-Is vs To-Be, quy tắc chống phụ thuộc vòng |
-| [Storage-Architecture.md](Storage-Architecture.md) | Nền tảng lưu trữ dùng chung (LIB, DOC, SIGN, INV, AI), đánh giá `SigningHistory` local, quota, vòng đời, MinIO tree |
-| [Database-Design.md](Database-Design.md) | Rà soát `V1–V6`, ERD As-Is & To-Be, thiết kế bảng/index/constraint, xử lý đồng thời |
-| [Permission-Matrix.md](Permission-Matrix.md) | Ma trận phân quyền RBAC + Ownership + Support Session, quy tắc 401/403/404, Use Case Diagram |
-| [API-Specification.md](API-Specification.md) | Danh mục API hiện tại (`main` vs local) và API dự kiến cho nền tảng lưu trữ, DOC, AI |
-| [Migration-Strategy.md](Migration-Strategy.md) | Lộ trình Flyway `V5–V6` & `V7+`, backfill dữ liệu cũ, nhất quán DB ↔ MinIO, rollback |
-| [AI-Integration-Readiness.md](AI-Integration-Readiness.md) | Mức độ sẵn sàng tích hợp `AI-002`, `AI-003` và liên kết nguồn cá nhân theo `RAG-AccOffice.md` |
+| [Hệ thống](System-Architecture.md) | Thành phần và ranh giới hệ thống |
+| [Module](Module-Dependencies.md) | Quan hệ phụ thuộc |
+| [Kho tệp](Storage-Architecture.md) | MinIO, hạn mức và vòng đời tệp |
+| [Cơ sở dữ liệu](Database-Design.md) | Flyway V1–V26, sơ đồ và ràng buộc |
+| [Phân quyền](Permission-Matrix.md) | Vai trò, chủ sở hữu và phiên hỗ trợ |
+| [API](API-Specification.md) | Endpoint hiện có và dự kiến |
+| [Migration](Migration-Strategy.md) | Nâng cấp, chuyển dữ liệu và rollback |
+| [Trợ lý AI](AI-Core-Architecture.md) | OCR, chat và tra cứu tài liệu theo quyền |
+| [Thiết kế tích hợp AI](AI-Integration-Readiness.md) | Phương án liên kết nguồn tài liệu |
 
-## 3. Chỉ mục 14 sơ đồ Mermaid bắt buộc
+<a id="3-chỉ-mục-14-sơ-đồ-mermaid-bắt-buộc"></a>
+
+## Sơ đồ kiến trúc
 
 | STT | Sơ đồ | Vị trí tài liệu | Ghi chú / Liên kết SRS |
 |---:|---|---|---|

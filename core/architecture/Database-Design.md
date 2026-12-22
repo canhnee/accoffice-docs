@@ -1,31 +1,32 @@
-# Thiết kế cơ sở dữ liệu (Database Design)
+# Cơ sở dữ liệu AccOffice
 
-## Bổ sung AI Core — Flyway V11 đến V13
+## Flyway V1–V26
 
-`V11__ai_core.sql` tạo các bảng hội thoại, tin nhắn, nguồn kiến thức, chunks, jobs, usage, quota và feedback. `V12__ai_knowledge_full_text.sql` thêm cột `tsvector` và GIN index. `V13__ai_pgvector.sql` bật extension `vector`, thêm `embedding_vector` kiểu không cố định dimension và backfill từ JSONB; JSONB vẫn được giữ làm bản tương thích. `V14` giữ citation khi chunk bị xóa. `V15__ai_rag_provenance_tombstone.sql` thêm cờ bất biến `knowledge_dependent`/`knowledge_invalidated`, đổi FK citation → source sang `ON DELETE SET NULL` và đánh dấu message khi source bị thu hồi/xóa. Chỉ các chunk cùng model và dimension với query mới tham gia cosine distance search; hybrid RRF kết hợp vector và full-text. Không tạo approximate index trước khi có benchmark. V13 yêu cầu PostgreSQL có pgvector; server không có extension phải dừng trước V13 và dùng profile keyword-only đã kiểm thử riêng, không chạy V13 rồi mới trông chờ V15 sửa được. Xem [AI-Core-Architecture](AI-Core-Architecture.md) để biết luồng index và fallback.
+Nguồn đối chiếu nằm tại `source/accoffice-backend/src/main/resources/db/migration`.
 
-Tài liệu rà soát toàn bộ Flyway migrations hiện có (`V1–V6`), thiết kế ERD As-Is và To-Be, đồng thời đặc tả ràng buộc, chỉ mục, xử lý đồng thời và chiến lược mở rộng không gây overengineering.
+| Phiên bản | Dữ liệu và thay đổi chính |
+|---|---|
+| V1–V6 | Tài khoản, phiên đăng nhập, cấu hình, mẫu, tệp chung và lịch sử ký |
+| V7–V9 | Phiên bản tệp, thư mục cá nhân, hạn mức, công bố và bàn giao |
+| V10 | Album mẫu hóa đơn |
+| V11–V13 | Hội thoại, nguồn tài liệu, tìm kiếm toàn văn và vector |
+| V14–V18 | Trích dẫn, thu hồi nguồn, dữ liệu hội thoại liên quan và liên kết kho tệp |
+| V19–V20 | Quyền và lịch sử tra cứu của trợ lý |
+| V21–V22 | Hạn mức AI, kiểm soát cập nhật đồng thời và ghi nhận từng lần gọi |
+| V23–V24 | Kết quả hội thoại và tệp xuất |
+| V25–V26 | Hiệu lực tài liệu và tùy chọn AI cá nhân |
 
-## 1. Rà soát Flyway Migrations hiện có
+**V13 yêu cầu pgvector** trên máy chủ PostgreSQL. Xem [nâng cấp và rollback](Migration-Strategy.md) và [cách AI tìm kiếm tài liệu](AI-Core-Architecture.md).
 
-| Migration | Trạng thái Git | Đối tượng tạo/sửa | Nhận xét kỹ thuật |
-|---|---|---|---|
-| `V1__init_core.sql` | Đã commit (`main`) | 9 bảng: `users`, `templates`, `files`, `articles`, `bhxh`, `mst_history`, `signing_links`, `system_settings`, `activity_log` | Thiếu toàn bộ `CHECK` constraint (`size >= 0`, `role IN (...)`, `status IN (...)`). Bảng `mst_history` và `signing_links` chưa có code sử dụng. |
-| `V2__seed_settings.sql` | Đã commit (`main`) | Seed `default_vat_rate`, `vat_diff_packages` | Idempotent (`ON CONFLICT DO NOTHING`), an toàn. |
-| `V3__accounts_and_sessions.sql` | Đã commit (`main`) | Thêm `users.email`, index `lower(username)`/`lower(email)`, bảng `auth_sessions`, `login_attempts`, seed `legal_entities` | `login_attempts` chưa có PK (chỉ có 3 index); chấp nhận được cho bảng append-only có dọn theo `ts`. |
-| `V4__library_uploads.sql` | Đã commit (`main`) | Thêm `files.ready` + partial index `idx_files_pending`; bảng `library_cleanup` | Thiết kế outbox rất tốt. |
-| `V5__signing_history.sql` | **Local untracked (đã chạy trên DB local: `success = t`)** | Bảng `signing_history(id, user_id, tool, filename, detail, mime, size, minio_key, created_at)` | Tự giữ `minio_key` riêng ngoài `files`; giữ nguyên file/checksum đã chạy, bổ sung `file_id` ở `V7`. |
-| `V6__auth_refresh_tokens.sql` | **Local untracked (đã chạy trên DB local: `success = t`)** | Thêm `refresh_token_hash`, `refresh_expires_at` + partial unique index trên `auth_sessions` | Thiết kế tốt (lưu SHA-256 hash, hỗ trợ rotation); commit nguyên trạng ở Giai đoạn 0. |
-
----
+Các mục dưới lưu thiết kế kho tệp theo từng giai đoạn. Khi triển khai, đối chiếu với SQL của phiên bản tương ứng.
 
 ## 2. ERD hiện tại (As-Is)
 
-Sơ đồ dưới đây phản ánh chính xác toàn bộ bảng vật lý đang có trong `V1–V4` (và đánh dấu phần `V5–V6` ở local):
+Sơ đồ nền V1–V6 trước khi bổ sung kho cá nhân.
 
 ```mermaid
 erDiagram
-    USERS ||--o{ AUTH_SESSIONS : "có phiên (V3 + V6 local)"
+    USERS ||--o{ AUTH_SESSIONS : "có phiên (V3 + V6)"
     USERS ||--o{ LOGIN_ATTEMPTS : "chống dò mật khẩu (V3, khóa theo key)"
     USERS o|--o{ ACTIVITY_LOG : "thực hiện"
     USERS o|--o{ SYSTEM_SETTINGS : "cập nhật"
@@ -34,7 +35,7 @@ erDiagram
     USERS o|--o{ ARTICLES : "viết bài"
     USERS o|--o{ MST_HISTORY : "chưa dùng"
     USERS o|--o{ SIGNING_LINKS : "chưa dùng"
-    USERS ||--o{ SIGNING_HISTORY : "local V5"
+    USERS ||--o{ SIGNING_HISTORY : "V5"
 
     USERS {
         bigint id PK
@@ -47,8 +48,8 @@ erDiagram
         uuid id PK
         bigint user_id FK
         timestamptz expires_at
-        varchar refresh_token_hash "local V6"
-        timestamptz refresh_expires_at "local V6"
+        varchar refresh_token_hash "V6"
+        timestamptz refresh_expires_at "V6"
     }
     LOGIN_ATTEMPTS {
         varchar key "V3: user:<name> hoặc ip:<addr>"
@@ -83,7 +84,7 @@ erDiagram
         varchar tool
         varchar filename
         bigint size
-        varchar minio_key "local V5"
+        varchar minio_key "V5"
     }
     ARTICLES {
         bigint id PK
@@ -104,7 +105,7 @@ erDiagram
 
 ## 3. ERD đề xuất (To-Be)
 
-Thiết kế mở rộng có chọn lọc để phục vụ nền tảng lưu trữ chung (`LIB`, `DOC`, `SIGN`, `INV`) và sẵn sàng cho `LIB-006..013`, `AI-002..003`:
+Mô hình thiết kế kho tệp cho LIB, DOC, SIGN và INV.
 
 ```mermaid
 erDiagram

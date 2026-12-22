@@ -2,10 +2,6 @@
 
 Xem [hướng dẫn theo công việc](../../README.md) hoặc tra từng mã trong [danh mục 38 chức năng](../requirements/Feature-Catalog.csv). [Phạm vi MVP](../requirements/MVP-Scope.md) tách các chức năng chờ đối tác và hai nhóm mở rộng.
 
-## Cách đọc bộ SRS
-
-Đọc cột **Đặc tả** để biết ai làm, nhập gì và nhận kết quả nào. Đối chiếu cột **Điều kiện nghiệm thu** với kết quả trên màn hình. Phần hiện trạng cho biết giới hạn của từng công cụ.
-
 ## Các nhóm nghiệp vụ
 
 | Nhóm | Đặc tả | Số chức năng | Kết quả mong đợi |
